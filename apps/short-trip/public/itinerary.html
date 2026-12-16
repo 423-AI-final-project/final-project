@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>当天行程与时间表 · 行间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#9CD9BD"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#F4B45F"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="短途出行功能导航">
+          <a href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a class="is-active" href="itinerary.html">行程</a>
+          <a href="checklist.html">清单</a>
+          <a href="expenses.html">记账</a>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          首页
+        </a>
+        <div class="module-switch" aria-label="出行模块">
+          <span class="is-current" aria-current="page">短途出行</span>
+          <a href="http://localhost:3102/itinerary.html" title="切换到长途远行">长途远行</a>
+        </div>
+        <div class="plan-pill" title="当前旅行规划">
+          <i></i><span>当前规划</span><strong>杭州 · 一日短途</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">05 / Day planner · 当天行程</div>
+          <h1>一天刚刚好，不必把时间塞满</h1>
+          <p>2026年12月15日 周二 · 09:00—21:00 · 小雨 3.7°C · 已优先安排室内点位并预留 1 小时 30 分钟空闲</p>
+        </div>
+        <div class="page-tools">
+          <span class="pill mint"><i></i>路线松紧：适中</span>
+          <button class="btn btn-primary" type="button" id="optimize-button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.8L9.7 5.6L13.8 6.1L10.8 8.9L11.6 13L8 10.9L4.4 13L5.2 8.9L2.2 6.1L6.3 5.6L8 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            按天气优化
+          </button>
+        </div>
+      </section>
+
+      <section class="itinerary-layout" aria-label="杭州一日行程表">
+        <article class="card schedule-card">
+          <div class="schedule-head">
+            <div class="schedule-title-row">
+              <h2>今天的路线</h2>
+              <span>3 个景点 · 1 个商场 · 2 次正餐 · 2 段空闲</span>
+            </div>
+            <div class="schedule-head-tools">
+              <span class="pill"><i></i>交通时长：模拟</span>
+              <span class="pill mint"><i></i>已自动保存</span>
+            </div>
+          </div>
+
+          <div class="schedule-list">
+            <div class="schedule-row">
+              <div class="schedule-time">09:00–10:15</div>
+              <div class="schedule-node"><i>1</i></div>
+              <div class="schedule-content"><strong>黄龙洞</strong><span>小景点 · 停留 1 小时 15 分</span></div>
+              <div class="schedule-side-meta"><span class="pill amber"><i></i>预估排队 10–15 分</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">10:15–10:25</div>
+              <div class="schedule-node"><i>车</i></div>
+              <div class="schedule-content"><strong>打车前往杭州植物园</strong><span>约 3.6 km · 车上收好雨具</span></div>
+              <div class="schedule-side-meta"><span>约 10 分钟</span></div>
+            </div>
+
+            <div class="schedule-row">
+              <div class="schedule-time">10:25–11:55</div>
+              <div class="schedule-node"><i>2</i></div>
+              <div class="schedule-content"><strong>杭州植物园</strong><span>大景点 · 停留 1 小时 30 分</span></div>
+              <div class="schedule-side-meta"><span class="pill mint"><i></i>预估排队 5–10 分</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">11:55–12:05</div>
+              <div class="schedule-node"><i>车</i></div>
+              <div class="schedule-content"><strong>前往青芝坞</strong><span>步行或打车约 1.8 km</span></div>
+              <div class="schedule-side-meta"><span>约 10 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-food">
+              <div class="schedule-time">12:05–13:05</div>
+              <div class="schedule-node"><i>食</i></div>
+              <div class="schedule-content"><strong>午餐 · 青芝坞</strong><span>热汤面 / 杭帮家常菜 · 用餐 1 小时</span></div>
+              <div class="schedule-side-meta"><span>已留足 60 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">13:05–13:20</div>
+              <div class="schedule-node"><i>车</i></div>
+              <div class="schedule-content"><strong>打车前往浙江省博物馆</strong><span>孤山馆区 · 雨天优先走室内</span></div>
+              <div class="schedule-side-meta"><span>约 15 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-indoor">
+              <div class="schedule-time">13:20–15:20</div>
+              <div class="schedule-node"><i>3</i></div>
+              <div class="schedule-content"><strong>浙江省博物馆 · 孤山馆区</strong><span>大景点 · 室内 · 停留 2 小时</span></div>
+              <div class="schedule-side-meta"><span class="pill coral"><i></i>预估排队 15–25 分</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">15:20–15:35</div>
+              <div class="schedule-node"><i>车</i></div>
+              <div class="schedule-content"><strong>打车前往湖滨银泰 in77</strong><span>约 4.5 km · 雨天避免长距离步行</span></div>
+              <div class="schedule-side-meta"><span>约 15 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-indoor">
+              <div class="schedule-time">15:35–17:05</div>
+              <div class="schedule-node"><i>逛</i></div>
+              <div class="schedule-content"><strong>湖滨银泰 in77</strong><span>附近商场 · 室内休息 / 逛街 1 小时 30 分</span></div>
+              <div class="schedule-side-meta"><span>无需预约</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">17:05–17:15</div>
+              <div class="schedule-node"><i>走</i></div>
+              <div class="schedule-content"><strong>步行前往知味观 · 湖滨总店</strong><span>约 650 m · 沿途有室内通道</span></div>
+              <div class="schedule-side-meta"><span>约 10 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-food">
+              <div class="schedule-time">17:15–18:15</div>
+              <div class="schedule-node"><i>食</i></div>
+              <div class="schedule-content"><strong>晚餐 · 知味观湖滨总店</strong><span>杭帮小吃与热菜 · 用餐 1 小时</span></div>
+              <div class="schedule-side-meta"><span>建议 17:15 前到店</span></div>
+            </div>
+
+            <div class="schedule-row is-free">
+              <div class="schedule-time">18:15–18:45</div>
+              <div class="schedule-node"><i>闲</i></div>
+              <div class="schedule-content"><strong>空闲 · 湖滨咖啡或商场休息</strong><span>30 分钟缓冲，不安排新任务</span></div>
+              <div class="schedule-side-meta"><span>自由时间</span></div>
+            </div>
+
+            <div class="schedule-row">
+              <div class="schedule-time">18:45–19:45</div>
+              <div class="schedule-node"><i>夜</i></div>
+              <div class="schedule-content"><strong>湖滨步行街 · 雨夜西湖</strong><span>视雨势缩短或改为商场内活动</span></div>
+              <div class="schedule-side-meta"><span class="pill coral"><i></i>天气弹性 1 小时</span></div>
+            </div>
+
+            <div class="schedule-row is-transport">
+              <div class="schedule-time">19:45–20:00</div>
+              <div class="schedule-node"><i>车</i></div>
+              <div class="schedule-content"><strong>前往返程点 / 地铁站</strong><span>龙翔桥站或打车返回住处</span></div>
+              <div class="schedule-side-meta"><span>约 15 分钟</span></div>
+            </div>
+
+            <div class="schedule-row is-free">
+              <div class="schedule-time">20:00–21:00</div>
+              <div class="schedule-node"><i>闲</i></div>
+              <div class="schedule-content"><strong>自由休息</strong><span>整理照片、记账或提前回酒店</span></div>
+              <div class="schedule-side-meta"><span>60 分钟缓冲</span></div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="itinerary-side">
+          <article class="card budget-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M9 5V9L11.8 10.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                时间体检
+              </h2>
+              <span class="pill mint"><i></i>剩余 1 小时 30 分</span>
+            </div>
+            <div class="budget-main">
+              <div class="budget-ring">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="budgetGradient" x1="0" y1="0" x2="1" y2="1">
+                      <stop stop-color="#F4B45F"/>
+                      <stop offset="1" stop-color="#9CD9BD"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="49" fill="none" stroke="rgba(245,240,229,.08)" stroke-width="9"/>
+                  <circle cx="60" cy="60" r="49" fill="none" stroke="url(#budgetGradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="39"/>
+                </svg>
+                <div class="budget-ring-copy">
+                  <strong>10h30</strong>
+                  <span>已安排 / 共 12 小时</span>
+                </div>
+              </div>
+              <div class="budget-legend">
+                <div class="budget-row"><i></i><span>景点与商场</span><b>7h15</b></div>
+                <div class="budget-row"><i></i><span>用餐</span><b>2h00</b></div>
+                <div class="budget-row"><i></i><span>交通</span><b>1h15</b></div>
+                <div class="budget-row"><i></i><span>空闲缓冲</span><b>1h30</b></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card conflict-card">
+            <div class="conflict-title"><span>!</span>再加入灵隐寺，会超时</div>
+            <p><strong>灵隐寺至少需要 2 小时，</strong>加上从湖滨往返约 20 分钟，会挤占现有缓冲并<strong>超出约 50 分钟</strong>。</p>
+            <div class="conflict-actions">
+              <div class="conflict-action"><span>推荐移除：黄龙洞（含转场）</span><strong>释放约 1h25</strong></div>
+              <div class="conflict-action"><span>替代方案：缩短湖滨银泰 45 分钟</span><strong>仍较紧</strong></div>
+            </div>
+          </article>
+
+          <article class="card estimate-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 15V9M9 15V3M15 15V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                热度与排队预估
+              </h2>
+              <span class="card-subtitle">估算值</span>
+            </div>
+            <div class="estimate-list">
+              <div class="estimate-row"><span>黄龙洞</span><b>热度中 · 周二</b><em>10–15 分</em></div>
+              <div class="estimate-row"><span>杭州植物园</span><b>热度中低</b><em>5–10 分</em></div>
+              <div class="estimate-row is-high"><span>浙江省博物馆</span><b>雨天室内热门</b><em>15–25 分</em></div>
+              <div class="estimate-row"><span>湖滨银泰 in77</span><b>傍晚客流较高</b><em>无需排队</em></div>
+            </div>
+            <div class="estimate-note">
+              <i>i</i>
+              <span>数值按周二、冬季和小雨天气规律估算，不是实时客流；交通时长为模拟数据。</span>
+            </div>
+          </article>
+        </aside>
+      </section>
+    </main>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const toast = document.querySelector(".toast");
+    let toastTimer;
+    document.querySelector("#optimize-button").addEventListener("click", () => {
+      toast.textContent = "静态效果图：正式版本会结合实时天气、热度与交通重新排程，并自动保存到 SQLite。";
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2500);
+    });
+  </script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

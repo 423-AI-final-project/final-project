@@ -1,0 +1,1041 @@
+/* Module 02 · long-trip components layered on the bright travel theme */
+.trip-search {
+  width: 690px;
+  height: 58px;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.54fr 0.9fr 92px;
+  align-items: stretch;
+  gap: 5px;
+  border: 1px solid rgba(23, 61, 57, 0.11);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.91);
+  box-shadow: 0 10px 22px rgba(46, 77, 67, 0.10), 0 3px 0 rgba(255, 178, 30, 0.13);
+}
+
+.trip-input {
+  min-width: 0;
+  padding: 6px 11px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgba(23, 61, 57, 0.075);
+  border-radius: 11px;
+  background: rgba(255, 250, 239, 0.86);
+}
+
+.trip-input span {
+  color: rgba(23, 61, 57, 0.46);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.trip-input input {
+  min-width: 0;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #173d39;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.trip-search-btn {
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--coral), #ff8e4b 58%, var(--amber));
+  box-shadow: 0 7px 15px rgba(255, 105, 87, 0.23);
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Multi-day weather */
+.trip-days-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+  margin-bottom: 13px;
+}
+
+.trip-day {
+  position: relative;
+  min-width: 0;
+  height: 116px;
+  padding: 12px 13px 10px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 61, 57, 0.09);
+  border-radius: 20px;
+  color: #173d39;
+  background: rgba(255, 255, 255, 0.79);
+  box-shadow: 0 9px 18px rgba(50, 80, 70, 0.08);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.trip-day:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 105, 87, 0.25);
+}
+
+.trip-day.is-selected {
+  border-color: rgba(255, 105, 87, 0.44);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.58), transparent 38%),
+    linear-gradient(135deg, #ffe47d, #ffc594 54%, #a9eddb);
+  box-shadow: 0 12px 23px rgba(255, 138, 77, 0.20), 0 4px 0 rgba(255, 105, 87, 0.17);
+  transform: translateY(-2px);
+}
+
+.trip-day::after {
+  content: "";
+  position: absolute;
+  right: -24px;
+  bottom: -31px;
+  width: 90px;
+  height: 90px;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  border-radius: 50%;
+  box-shadow: 0 0 0 17px rgba(255, 255, 255, 0.11);
+}
+
+.trip-day-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trip-day-head strong {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.trip-day-head span {
+  color: rgba(23, 61, 57, 0.53);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.trip-day-theme {
+  position: relative;
+  z-index: 1;
+  margin-top: 3px;
+  color: rgba(23, 61, 57, 0.56);
+  font-size: 8px;
+  line-height: 1.2;
+}
+
+.trip-day-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.trip-day-weather {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.trip-day-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.trip-day-weather span {
+  display: block;
+  color: rgba(23, 61, 57, 0.64);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.trip-day-weather strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.trip-day-weather small {
+  margin-left: 3px;
+  color: rgba(23, 61, 57, 0.52);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.trip-day-extra {
+  text-align: right;
+}
+
+.trip-day-extra b {
+  display: block;
+  color: #167ca8;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.trip-day-extra span {
+  display: block;
+  margin-top: 4px;
+  color: #168b73;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.long-weather-grid {
+  display: grid;
+  grid-template-columns: 1.07fr 1.38fr 0.88fr;
+  gap: 15px;
+  min-height: 590px;
+}
+
+.long-day-hero {
+  padding: 23px 23px 20px;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255, 178, 30, 0.34), transparent 29%),
+    linear-gradient(135deg, #fff9df 0%, #fff0b7 46%, #d9f7ed 100%);
+}
+
+.long-day-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.long-day-top .day-label {
+  color: #d75231;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.long-day-top h2 {
+  margin: 6px 0 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.long-day-top p {
+  margin: 4px 0 0;
+  color: rgba(23, 61, 57, 0.58);
+  font-size: 9px;
+}
+
+.long-day-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-height: 245px;
+}
+
+.long-day-temp .condition {
+  margin-bottom: 4px;
+  color: #d75231;
+  font-size: 15px;
+}
+
+.long-day-temp .temp-row {
+  margin: 0;
+}
+
+.long-day-temp .temp-big {
+  font-size: 76px;
+}
+
+.long-day-temp .temp-unit {
+  color: #d75231;
+}
+
+.long-day-temp .temp-meta {
+  margin-top: 7px;
+}
+
+.long-day-aqi {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+}
+
+.long-day-aqi svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.long-day-aqi circle:first-child {
+  fill: rgba(255, 255, 255, 0.60);
+  stroke: rgba(23, 61, 57, 0.09);
+}
+
+.long-day-aqi-copy {
+  position: relative;
+  text-align: center;
+}
+
+.long-day-aqi-copy strong {
+  display: block;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.long-day-aqi-copy span {
+  display: block;
+  margin-top: 4px;
+  color: #a35c00;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.long-day-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.long-metric {
+  padding: 10px 12px;
+  border: 1px solid rgba(23, 61, 57, 0.085);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.long-metric span {
+  display: block;
+  color: rgba(23, 61, 57, 0.46);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.long-metric strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.long-hourly-card {
+  padding: 21px 21px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hourly7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.hourly7-item {
+  padding: 11px 5px 10px;
+  border: 1px solid rgba(23, 61, 57, 0.075);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.60);
+  text-align: center;
+}
+
+.hourly7-item.is-peak {
+  border-color: rgba(255, 105, 87, 0.25);
+  background: linear-gradient(180deg, rgba(255, 178, 30, 0.19), rgba(255, 255, 255, 0.68));
+}
+
+.hourly7-item span {
+  color: rgba(23, 61, 57, 0.5);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.hourly7-item .mini-sun {
+  width: 27px;
+  height: 27px;
+  margin: 9px auto 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 212, 71, 0.38);
+}
+
+.hourly7-item strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hourly7-item small {
+  display: block;
+  margin-top: 6px;
+  color: #1a88b4;
+  font-size: 7px;
+}
+
+.long-trend {
+  position: relative;
+  flex: 1;
+  min-height: 215px;
+  margin-top: 16px;
+  padding: 14px 14px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 61, 57, 0.075);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(224, 251, 245, 0.60), rgba(255, 255, 255, 0.52));
+}
+
+.long-trend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(23, 61, 57, 0.53);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.long-trend svg {
+  width: 100%;
+  height: 152px;
+  margin-top: 7px;
+  overflow: visible;
+}
+
+.long-weather-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.long-wind-card {
+  height: 286px;
+  flex: 0 0 auto;
+  padding: 18px 18px 15px;
+}
+
+.long-wind-body {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  align-items: center;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+.long-wind-body .compass {
+  width: 123px;
+  height: 123px;
+}
+
+.long-wind-body .compass-core {
+  width: 92px;
+  height: 92px;
+}
+
+.long-wind-body .compass-needle {
+  height: 82px;
+}
+
+.long-wind-body .compass-center strong {
+  font-size: 20px;
+}
+
+.long-wind-body .wind-stat {
+  padding: 7px 0;
+}
+
+.long-wind-body .wind-stat strong {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.long-wind-note {
+  margin-top: 8px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  color: #8e4d18;
+  background: rgba(255, 178, 30, 0.14);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.long-humidity-card {
+  flex: 1;
+  min-height: 292px;
+  padding: 18px;
+}
+
+.long-humidity-body {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 13px;
+  margin-top: 8px;
+}
+
+.long-humidity-body .gauge {
+  width: 108px;
+  height: 108px;
+}
+
+.long-humidity-body .gauge-center strong {
+  font-size: 24px;
+}
+
+.uv-scale {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(23, 61, 57, 0.085);
+}
+
+.uv-scale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(23, 61, 57, 0.55);
+  font-size: 8px;
+}
+
+.uv-scale-head b {
+  color: #b25325;
+  font-weight: 700;
+}
+
+.uv-bar {
+  position: relative;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #42c9a8 0 26%, #ffcf46 26% 50%, #ff9650 50% 72%, #ef5a68 72% 100%);
+}
+
+.uv-bar i {
+  position: absolute;
+  top: -4px;
+  left: 48%;
+  width: 2px;
+  height: 15px;
+  border-radius: 2px;
+  background: #173d39;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Long itinerary */
+.multi-trip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  gap: 16px;
+  min-height: 742px;
+}
+
+.multi-trip-main {
+  min-width: 0;
+  padding: 16px 18px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.trip-day-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(23, 61, 57, 0.085);
+}
+
+.trip-day-tab {
+  min-width: 0;
+  height: 57px;
+  padding: 8px 9px;
+  border: 1px solid rgba(23, 61, 57, 0.08);
+  border-radius: 13px;
+  color: #173d39;
+  background: rgba(255, 255, 255, 0.62);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.trip-day-tab:hover {
+  transform: translateY(-2px);
+}
+
+.trip-day-tab.is-active {
+  border-color: rgba(255, 105, 87, 0.35);
+  background: linear-gradient(135deg, rgba(255, 212, 71, 0.39), rgba(255, 155, 99, 0.21), rgba(104, 219, 192, 0.19));
+  box-shadow: 0 7px 14px rgba(255, 118, 82, 0.12);
+}
+
+.trip-day-tab span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: rgba(23, 61, 57, 0.52);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.trip-day-tab span b {
+  color: #167ca8;
+  font-weight: 700;
+}
+
+.trip-day-tab strong {
+  display: block;
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-trip-main .schedule-head {
+  padding: 11px 0 8px;
+}
+
+.multi-trip-main .schedule-title-row h2 {
+  font-size: 18px;
+}
+
+.multi-trip-main .schedule-list {
+  padding-top: 0;
+}
+
+.multi-trip-main .schedule-row {
+  min-height: 42px;
+}
+
+.multi-trip-main .schedule-row.is-transport,
+.multi-trip-main .schedule-row.is-free {
+  min-height: 27px;
+}
+
+.trip-side {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.trip-health-card {
+  height: 190px;
+  flex: 0 0 auto;
+  padding: 17px 18px;
+}
+
+.trip-health-main {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.trip-health-main .budget-ring {
+  width: 110px;
+  height: 110px;
+}
+
+.trip-health-main .budget-ring-copy strong {
+  font-size: 22px;
+}
+
+.ai-suggest-card {
+  min-height: 242px;
+  flex: 0 0 auto;
+  padding: 16px 18px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(38, 185, 154, 0.13), transparent 34%),
+    linear-gradient(155deg, #ffffff, #f5fff9);
+}
+
+.ai-suggest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-suggest-head h2 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ai-suggest-card > p {
+  margin: 9px 0 0;
+  color: rgba(23, 61, 57, 0.64);
+  font-size: 8.5px;
+  line-height: 1.6;
+}
+
+.suggest-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.suggest-row {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid rgba(23, 61, 57, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.suggest-row > i {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--coral), var(--amber));
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.suggest-row:nth-child(2) > i {
+  color: #0e5147;
+  background: linear-gradient(135deg, #c3f4e2, #72ddc0);
+}
+
+.suggest-row:nth-child(3) > i {
+  color: #fff;
+  background: linear-gradient(135deg, #67c6ed, #44a8df);
+}
+
+.suggest-copy {
+  min-width: 0;
+}
+
+.suggest-copy strong {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.suggest-copy span {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: rgba(23, 61, 57, 0.50);
+  font-size: 7.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggest-add {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 105, 87, 0.20);
+  border-radius: 8px;
+  color: #b1432e;
+  background: rgba(255, 178, 30, 0.14);
+  font-size: 7px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trip-side .conflict-card {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 18px;
+}
+
+.trip-side .conflict-card > p {
+  margin-top: 7px;
+  font-size: 8.5px;
+}
+
+.trip-side .conflict-actions {
+  margin-top: 9px;
+}
+
+/* Long checklist */
+.long-checklist .check-main {
+  padding: 18px 20px 16px;
+}
+
+.check-groups-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 10px;
+}
+
+.long-checklist .check-group {
+  padding: 12px 12px 9px;
+  min-width: 0;
+}
+
+.long-checklist .check-group-head {
+  margin-bottom: 7px;
+  padding-bottom: 8px;
+}
+
+.long-checklist .check-items {
+  gap: 4px;
+}
+
+.long-checklist .check-item {
+  min-height: 45px;
+  padding: 5px 7px;
+}
+
+.long-checklist .check-copy strong {
+  font-size: 10px;
+}
+
+.long-checklist .check-copy small {
+  font-size: 8px;
+}
+
+.long-custom-add {
+  height: 43px;
+  margin-top: 10px;
+  padding: 4px 5px 4px 6px;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 98px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 105, 87, 0.21);
+  border-radius: 13px;
+  background: linear-gradient(90deg, rgba(255, 178, 30, 0.17), rgba(104, 219, 192, 0.13));
+}
+
+.long-custom-select {
+  height: 31px;
+  padding: 0 27px 0 10px;
+  border: 1px solid rgba(23, 61, 57, 0.10);
+  border-radius: 9px;
+  outline: 0;
+  color: #173d39;
+  background: rgba(255, 255, 255, 0.82);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.long-custom-input {
+  min-width: 0;
+  height: 31px;
+  border: 0;
+  outline: 0;
+  color: #173d39;
+  background: transparent;
+  font-size: 9px;
+}
+
+.long-custom-input::placeholder {
+  color: rgba(23, 61, 57, 0.42);
+}
+
+.long-custom-btn {
+  height: 31px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--coral), #ff8e4b);
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.long-checklist .check-footer {
+  margin-top: 9px;
+  padding-top: 9px;
+}
+
+.long-pack-facts {
+  margin-top: auto;
+}
+
+/* Multi-day expenses */
+.expense-day-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.expense-day-tab {
+  height: 76px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  border: 1px solid rgba(23, 61, 57, 0.09);
+  border-radius: 17px;
+  color: #173d39;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 8px 17px rgba(50, 80, 70, 0.07);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 170ms ease, border-color 170ms ease, background 170ms ease;
+}
+
+.expense-day-tab:hover {
+  transform: translateY(-2px);
+}
+
+.expense-day-tab.is-active {
+  border-color: rgba(255, 105, 87, 0.38);
+  background: linear-gradient(135deg, #ffe685, #ffc295 57%, #a9eddb);
+  box-shadow: 0 10px 20px rgba(255, 121, 82, 0.16);
+}
+
+.expense-day-tab-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.expense-day-tab-top strong {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.expense-day-tab-top span {
+  color: rgba(23, 61, 57, 0.5);
+  font-size: 8px;
+}
+
+.expense-day-tab-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.expense-day-tab-bottom span {
+  color: rgba(23, 61, 57, 0.54);
+  font-size: 8px;
+}
+
+.expense-day-tab-bottom b {
+  color: #c94d28;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.long-expense-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  gap: 16px;
+  min-height: 658px;
+}
+
+.long-expense-layout .expense-card {
+  padding: 17px 19px 15px;
+}
+
+.long-expense-layout .expense-row {
+  height: 52px;
+}
+
+.long-expense-side {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.trip-total-card {
+  height: 214px;
+  flex: 0 0 auto;
+  padding: 16px 18px 14px;
+  background:
+    radial-gradient(circle at 94% 4%, rgba(255, 255, 255, 0.48), transparent 35%),
+    linear-gradient(140deg, #ffe271 0%, #ffb26e 48%, #9fe8d5 100%);
+}
+
+.trip-total-card .total-amount strong {
+  font-size: 43px;
+}
+
+.trip-total-card .total-amount-label {
+  margin-top: 9px;
+}
+
+.trip-total-card .budget-line {
+  margin-top: 10px;
+}
+
+.trip-total-card .total-stats {
+  margin-top: 10px;
+  padding-top: 9px;
+}
+
+.long-category-card {
+  height: 228px;
+  flex: 0 0 auto;
+  padding: 15px 18px;
+}
+
+.long-category-card .category-breakdown {
+  gap: 9px 17px;
+  margin-top: 11px;
+}
+
+.long-quick-add {
+  flex: 1;
+  min-height: 0;
+  padding: 15px 18px 13px;
+}
+
+.long-quick-add .quick-form {
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.long-quick-add .quick-submit {
+  height: 38px;
+}
+
+.long-quick-add .quick-tip {
+  margin-top: 8px;
+}
+
+.expense-category.hotel i {
+  color: #6e4b00;
+  background: linear-gradient(135deg, #ffe083, #ffc14b);
+}

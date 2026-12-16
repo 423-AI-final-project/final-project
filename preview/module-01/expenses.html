@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>当天记账 · 行间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="../home-cover-bright.html" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#9CD9BD"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#F4B45F"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="短途出行功能导航">
+          <a href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a href="itinerary.html">行程</a>
+          <a href="checklist.html">清单</a>
+          <a class="is-active" href="expenses.html">记账</a>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <div class="module-switch" aria-label="出行模块">
+          <span class="is-current">短途出行</span>
+          <span>长途远行</span>
+        </div>
+        <div class="plan-pill" title="当前旅行规划">
+          <i></i><span>当前规划</span><strong>杭州 · 一日短途</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">07 / Day expense book · 当天记账</div>
+          <h1>今天的每一步，都花得明白</h1>
+          <p>2026年12月15日 周二 · 杭州一日短途 · 每一笔消费都会自动保存到当前旅程</p>
+        </div>
+        <div class="page-tools">
+          <span class="pill mint"><i></i>SQLite · 已自动保存</span>
+          <button class="btn btn-primary" type="button" id="header-add-button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.2V13.8M2.2 8H13.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            记一笔
+          </button>
+        </div>
+      </section>
+
+      <section class="expense-layout" aria-label="杭州一日短途记账">
+        <article class="card expense-card">
+          <div class="expense-head">
+            <div class="expense-head-title">
+              <h2>今天的消费明细</h2>
+              <span>共 9 笔 · 含备注</span>
+            </div>
+            <div class="filter-tabs" id="filter-tabs" aria-label="按消费类别筛选">
+              <button class="is-active" type="button" data-filter="all">全部</button>
+              <button type="button" data-filter="food">餐饮</button>
+              <button type="button" data-filter="shopping">购物</button>
+              <button type="button" data-filter="transport">交通</button>
+              <button type="button" data-filter="fun">娱乐</button>
+              <button type="button" data-filter="medical">医疗</button>
+              <button type="button" data-filter="other">其他</button>
+            </div>
+          </div>
+
+          <div class="expense-table">
+            <div class="expense-table-head">
+              <span>时间</span><span>类型</span><span>备注与说明</span><span>金额</span>
+            </div>
+
+            <div class="expense-row" data-category="transport">
+              <span class="expense-time">08:15</span>
+              <span class="expense-category transport"><i>交</i>交通</span>
+              <div class="expense-note"><strong>地铁 1 号线</strong><small>杭州东站 → 凤起路站，单程票</small></div>
+              <span class="expense-amount">− ¥4.00</span>
+            </div>
+            <div class="expense-row" data-category="transport">
+              <span class="expense-time">09:40</span>
+              <span class="expense-category transport"><i>交</i>交通</span>
+              <div class="expense-note"><strong>网约车至黄龙洞</strong><small>雨天短途，使用优惠券后实付</small></div>
+              <span class="expense-amount">− ¥18.50</span>
+            </div>
+            <div class="expense-row" data-category="food">
+              <span class="expense-time">12:25</span>
+              <span class="expense-category food"><i>餐</i>餐饮</span>
+              <div class="expense-note"><strong>午餐 · 青芝坞</strong><small>片儿川 + 热豆浆，朋友 AA 后个人部分</small></div>
+              <span class="expense-amount">− ¥68.00</span>
+            </div>
+            <div class="expense-row" data-category="fun">
+              <span class="expense-time">14:15</span>
+              <span class="expense-category fun"><i>娱</i>娱乐</span>
+              <div class="expense-note"><strong>博物馆讲解器与纪念章</strong><small>浙江省博物馆孤山馆区，文化体验</small></div>
+              <span class="expense-amount">− ¥10.00</span>
+            </div>
+            <div class="expense-row" data-category="shopping">
+              <span class="expense-time">16:30</span>
+              <span class="expense-category shopping"><i>购</i>购物</span>
+              <div class="expense-note"><strong>湖滨银泰 in77 · 小物</strong><small>桂花香氛蜡烛，给朋友的伴手礼</small></div>
+              <span class="expense-amount">− ¥129.00</span>
+            </div>
+            <div class="expense-row" data-category="food">
+              <span class="expense-time">17:55</span>
+              <span class="expense-category food"><i>餐</i>餐饮</span>
+              <div class="expense-note"><strong>晚餐 · 知味观湖滨总店</strong><small>小笼、猫耳朵与热菜，2 人分摊</small></div>
+              <span class="expense-amount">− ¥96.00</span>
+            </div>
+            <div class="expense-row" data-category="shopping">
+              <span class="expense-time">19:10</span>
+              <span class="expense-category shopping"><i>购</i>购物</span>
+              <div class="expense-note"><strong>明信片与伴手礼</strong><small>湖滨步行街，西湖主题明信片 4 张</small></div>
+              <span class="expense-amount">− ¥18.00</span>
+            </div>
+            <div class="expense-row" data-category="medical">
+              <span class="expense-time">19:35</span>
+              <span class="expense-category medical"><i>医</i>医疗</span>
+              <div class="expense-note"><strong>热敷贴与创可贴</strong><small>便利店购买，长时间步行备用</small></div>
+              <span class="expense-amount">− ¥22.00</span>
+            </div>
+            <div class="expense-row" data-category="other">
+              <span class="expense-time">20:05</span>
+              <span class="expense-category other"><i>他</i>其他</span>
+              <div class="expense-note"><strong>商场寄存柜</strong><small>湖滨银泰 in77，使用 3 小时</small></div>
+              <span class="expense-amount">− ¥12.00</span>
+            </div>
+          </div>
+
+          <div class="expense-table-foot">
+            <span>当天合计 · 已自动归入“杭州一日短途”</span>
+            <strong>¥377.50</strong>
+          </div>
+        </article>
+
+        <aside class="expense-side">
+          <article class="card total-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <rect x="2.2" y="3.2" width="13.6" height="11.6" rx="2.6" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M4.5 7H13.5M4.5 10.2H9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                今日总消费
+              </h2>
+              <span class="pill mint"><i></i>预算内</span>
+            </div>
+            <div class="total-amount-label">2026.12.15 · 杭州</div>
+            <div class="total-amount"><span>¥</span><strong>377.50</strong></div>
+            <div class="budget-line"><span>今日预算 ¥500.00</span><b>剩余 ¥122.50</b></div>
+            <div class="budget-track"><i></i></div>
+            <div class="total-stats">
+              <div class="total-stat"><span>消费笔数</span><strong>9 笔</strong></div>
+              <div class="total-stat"><span>平均每笔</span><strong>¥41.94</strong></div>
+              <div class="total-stat"><span>预算使用</span><strong>75.5%</strong></div>
+            </div>
+          </article>
+
+          <article class="card category-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 15V9.5M9 15V3.5M15 15V6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                分类占比
+              </h2>
+              <span class="card-subtitle">By category</span>
+            </div>
+            <div class="category-breakdown">
+              <div class="category-row"><div class="category-row-top"><span><i></i>餐饮</span><b>¥164.00</b></div><div class="category-bar"><i style="width:100%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>购物</span><b>¥147.00</b></div><div class="category-bar"><i style="width:90%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>交通</span><b>¥22.50</b></div><div class="category-bar"><i style="width:14%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>娱乐</span><b>¥10.00</b></div><div class="category-bar"><i style="width:6%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>医疗</span><b>¥22.00</b></div><div class="category-bar"><i style="width:13%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>其他</span><b>¥12.00</b></div><div class="category-bar"><i style="width:7%"></i></div></div>
+            </div>
+          </article>
+
+          <article class="card quick-add-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M9 5.3V12.7M5.3 9H12.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                快速记一笔
+              </h2>
+              <span class="card-subtitle">Quick add</span>
+            </div>
+            <form class="quick-form" id="quick-form">
+              <div class="amount-row">
+                <div class="amount-input-wrap">
+                  <span>¥</span>
+                  <input class="field" type="number" min="0" step="0.01" placeholder="0.00" aria-label="消费金额">
+                </div>
+                <select class="field category-select" aria-label="消费类型">
+                  <option>餐饮</option>
+                  <option>购物</option>
+                  <option>交通</option>
+                  <option>娱乐</option>
+                  <option>医疗</option>
+                  <option>其他</option>
+                </select>
+              </div>
+              <input class="field note-field" placeholder="备注：例如 午餐、地铁、伴手礼…" aria-label="消费备注">
+              <button class="btn btn-primary quick-submit" type="submit">保存这一笔</button>
+            </form>
+            <div class="quick-tip"><i></i><span>正式版本提交后会立即写入 SQLite，并同步更新当天总额与分类占比。</span></div>
+          </article>
+        </aside>
+      </section>
+    </main>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const toast = document.querySelector(".toast");
+    const rows = [...document.querySelectorAll(".expense-row")];
+    const filterButtons = [...document.querySelectorAll("[data-filter]")];
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2300);
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        filterButtons.forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+        rows.forEach((row) => {
+          row.style.display = button.dataset.filter === "all" || row.dataset.category === button.dataset.filter ? "" : "none";
+        });
+      });
+    });
+
+    document.querySelector("#quick-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      showToast("这是静态效果图；正式版本会校验金额、写入 SQLite 并更新总额。");
+    });
+
+    document.querySelector("#header-add-button").addEventListener("click", () => {
+      document.querySelector(".amount-input-wrap input").focus();
+      showToast("已定位到“快速记一笔”，输入金额和备注即可。");
+    });
+  </script>
+</body>
+</html>

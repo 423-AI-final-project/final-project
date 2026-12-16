@@ -1,0 +1,11 @@
+{
+  "name": "xingjian-travel-competition",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "check:amap": "node scripts/check-amap.mjs",
+    "check": "node --check apps/short-trip/server.mjs && node --check apps/long-trip/server.mjs && node --check apps/short-trip/public/assets/app.js && node --check apps/long-trip/public/assets/app.js"
+  }
+}

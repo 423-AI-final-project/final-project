@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成都美食转盘 · 行间长途远行</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/module2.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#9CD9BD"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#F4B45F"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="长途远行功能导航">
+          <a href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="transport.html">交通</a>
+          <a class="is-active" href="food-wheel.html">美食</a>
+          <a href="itinerary.html">行程</a>
+          <a href="checklist.html">清单</a>
+          <a href="expenses.html">记账</a>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          首页
+        </a>
+        <div class="module-switch" aria-label="出行模块">
+          <a href="http://localhost:3101/food-wheel.html" title="切换到短途出行">短途出行</a>
+          <span class="is-current" aria-current="page">长途远行</span>
+        </div>
+        <div class="plan-pill" title="当前旅行规划">
+          <i></i><span>当前规划</span><strong>成都 · 5天4晚</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">04 / Chengdu food roulette · 成都美食转盘</div>
+          <h1>成都 5 天，每天吃什么靠转盘</h1>
+          <p>基于成都本地经典美食与常见餐食生成 · 麻辣、酸甜、咸鲜、微苦都有，接下来 5 天不重样</p>
+        </div>
+        <div class="page-tools">
+          <span class="pill mint"><i></i>成都 · 12 道候选</span>
+          <span class="pill amber"><i></i>经典川味 9 道 + 甜点小吃 3 道</span>
+        </div>
+      </section>
+
+      <section class="food-layout" aria-label="成都美食转盘">
+        <article class="card wheel-card">
+          <div class="wheel-heading">
+            <div>
+              <h2>成都五日 · 吃什么转盘</h2>
+              <p>每道都附推荐理由，从麻辣到微苦回甘都有</p>
+            </div>
+            <span class="pill coral"><i></i>不重样</span>
+          </div>
+
+          <div class="wheel-stage">
+            <span class="wheel-pointer" aria-hidden="true"></span>
+            <div class="wheel-rim">
+              <div class="wheel-disc" id="wheel-disc">
+                <div id="wheel-labels"></div>
+              </div>
+            </div>
+            <button class="wheel-center" id="spin-button" type="button" aria-label="转动美食转盘">
+              <span>
+                <strong>转一下</strong>
+                <span>帮你决定</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="wheel-result" id="wheel-result">
+            <div class="result-icon" id="result-icon">？</div>
+            <div class="result-copy">
+              <span id="result-kicker">还没开始选择</span>
+              <strong id="result-name">交给今天的运气</strong>
+              <p id="result-reason">点击中间的“转一下”，转盘会从 12 道候选中随机选出一份。</p>
+            </div>
+            <span class="result-badge" id="result-badge">等待转动</span>
+          </div>
+        </article>
+
+        <article class="card food-board">
+          <div class="food-board-head">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M3 8H15V12.5C15 14.4 13.4 16 11.5 16H6.5C4.6 16 3 14.4 3 12.5V8Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M1.5 8H16.5M5 5.2C5 3.8 6 3.5 6 2M9 5.2C9 3.8 10 3.5 10 2M13 5.2C13 3.8 14 3.5 14 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              转盘上的 12 种味道
+            </h2>
+            <div class="flavor-legend" aria-label="风味标签">
+              <span>麻辣</span><span>酸甜</span><span>咸鲜</span><span>微苦</span><span>回甘</span>
+            </div>
+          </div>
+
+          <div class="food-grid" id="food-grid">
+            <article class="food-tile" data-flavor-mark="麻">
+              <div class="food-tile-top"><h3>成都火锅</h3><span class="food-tile-index">01</span></div>
+              <div class="food-flavors"><span>麻辣</span><span>经典必吃</span></div>
+              <p>牛油锅底香而不只是辣，涮毛肚和鸭肠最有成都气氛，适合第一晚聚餐。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="辣">
+              <div class="food-tile-top"><h3>串串香</h3><span class="food-tile-index">02</span></div>
+              <div class="food-flavors"><span>香辣</span><span>随选随吃</span></div>
+              <p>一串一串自己选，荤素和辣度都好控制，适合想多尝几种味道时。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="面">
+              <div class="food-tile-top"><h3>担担面</h3><span class="food-tile-index">03</span></div>
+              <div class="food-flavors"><span>咸鲜微辣</span><span>面食</span></div>
+              <p>肉臊、芽菜和花生碎拌出香气，分量不大，适合当作早餐或加餐。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="饺">
+              <div class="food-tile-top"><h3>钟水饺</h3><span class="food-tile-index">04</span></div>
+              <div class="food-flavors"><span>甜辣</span><span>成都小吃</span></div>
+              <p>红油香里带一点复制酱油的甜，不吃重辣也能感受到成都味型。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="抄">
+              <div class="food-tile-top"><h3>龙抄手</h3><span class="food-tile-index">05</span></div>
+              <div class="food-flavors"><span>鲜香</span><span>清汤可选</span></div>
+              <p>皮薄馅嫩，清汤或红油都合适；怕辣时选原汤，暖胃又不刺激。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="肺">
+              <div class="food-tile-top"><h3>夫妻肺片</h3><span class="food-tile-index">06</span></div>
+              <div class="food-flavors"><span>麻辣鲜香</span><span>凉菜</span></div>
+              <p>牛肉与牛杂切得薄，红油芝麻香突出，适合多人分享的一道开胃凉菜。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="豆">
+              <div class="food-tile-top"><h3>麻婆豆腐</h3><span class="food-tile-index">07</span></div>
+              <div class="food-flavors"><span>麻辣烫香</span><span>下饭菜</span></div>
+              <p>豆腐嫩、肉臊香，麻味比辣味更突出，配一碗米饭就是稳妥的一餐。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="甜">
+              <div class="food-tile-top"><h3>甜水面</h3><span class="food-tile-index">08</span></div>
+              <div class="food-flavors"><span>甜辣</span><span>粗面</span></div>
+              <p>粗面有嚼劲，复制酱油的甜和红油的辣叠在一起，口味很成都。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="果">
+              <div class="food-tile-top"><h3>糖油果子</h3><span class="food-tile-index">09</span></div>
+              <div class="food-flavors"><span>甜</span><span>街头小吃</span></div>
+              <p>外脆里糯、裹着红糖和芝麻，适合边走边吃，也给辣味行程换个口味。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="糕">
+              <div class="food-tile-top"><h3>蛋烘糕</h3><span class="food-tile-index">10</span></div>
+              <div class="food-flavors"><span>甜咸皆可</span><span>现做</span></div>
+              <p>小饼松软，可夹奶油、肉松或麻辣馅；选择困难时也能一次满足不同口味。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="酸">
+              <div class="food-tile-top"><h3>酸辣粉</h3><span class="food-tile-index">11</span></div>
+              <div class="food-flavors"><span>酸辣</span><span>开胃</span></div>
+              <p>酸味先打开胃口，红薯粉爽滑有嚼劲，天冷时来一碗很舒服。</p>
+            </article>
+            <article class="food-tile" data-flavor-mark="苦">
+              <div class="food-tile-top"><h3>陈皮兔丁</h3><span class="food-tile-index">12</span></div>
+              <div class="food-flavors"><span>微苦回甘</span><span>香辣</span></div>
+              <p>陈皮带一点微苦和果香，能平衡红油的厚重，适合想尝试特色川味的人。</p>
+            </article>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let foods = [
+      { name: "成都火锅", flavor: "麻辣 · 经典必吃", icon: "锅", reason: "牛油锅底香而不只是辣，适合第一晚聚餐。" },
+      { name: "串串香", flavor: "香辣 · 随选随吃", icon: "串", reason: "一串一串自己选，荤素和辣度都好控制。" },
+      { name: "担担面", flavor: "咸鲜微辣 · 面食", icon: "面", reason: "肉臊、芽菜和花生碎拌出香气，分量不大。" },
+      { name: "钟水饺", flavor: "甜辣 · 成都小吃", icon: "饺", reason: "红油香里带一点甜，不吃重辣也能尝试。" },
+      { name: "龙抄手", flavor: "鲜香 · 清汤可选", icon: "汤", reason: "皮薄馅嫩，怕辣时选原汤也很舒服。" },
+      { name: "夫妻肺片", flavor: "麻辣鲜香 · 凉菜", icon: "肺", reason: "红油芝麻香突出，适合多人分享开胃。" },
+      { name: "麻婆豆腐", flavor: "麻辣烫香 · 下饭", icon: "豆", reason: "豆腐嫩、肉臊香，麻味比辣味更突出。" },
+      { name: "甜水面", flavor: "甜辣 · 粗面", icon: "甜", reason: "粗面有嚼劲，甜酱油和红油叠在一起。" },
+      { name: "糖油果子", flavor: "甜 · 街头小吃", icon: "果", reason: "外脆里糯、裹着红糖芝麻，边走边吃正合适。" },
+      { name: "蛋烘糕", flavor: "甜咸皆可 · 现做", icon: "糕", reason: "小饼松软，可选奶油、肉松或麻辣馅。" },
+      { name: "酸辣粉", flavor: "酸辣 · 开胃", icon: "酸", reason: "酸味先打开胃口，红薯粉爽滑有嚼劲。" },
+      { name: "陈皮兔丁", flavor: "微苦回甘 · 香辣", icon: "陈", reason: "陈皮微苦带果香，能平衡红油的厚重。" }
+    ];
+
+    const wheelDisc = document.querySelector("#wheel-disc");
+    const wheelLabels = document.querySelector("#wheel-labels");
+    const spinButton = document.querySelector("#spin-button");
+    const tiles = [...document.querySelectorAll(".food-tile")];
+    let rotation = 0;
+    let spinning = false;
+    const labelMarkup = (food, index) => {
+      const rad = (index * 30) * Math.PI / 180;
+      const x = Math.sin(rad) * 150, y = -Math.cos(rad) * 150;
+      return `<span class="wheel-label" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);transform:translate(-50%,-50%) rotate(${-(rotation % 360)}deg)">${String(food.name).slice(0, 7)}</span>`;
+    };
+
+    window.xjSetFoods = (next) => {
+      foods.splice(0, foods.length, ...next);
+      wheelLabels.innerHTML = foods.map((food, index) => labelMarkup(food, index)).join("");
+      tiles.forEach((tile, index) => {
+        const food = foods[index]; if (!food) return;
+        tile.dataset.group = food.category || "";
+        const title = tile.querySelector("h3"); if (title) title.textContent = food.name;
+        const desc = tile.querySelector("p"); if (desc) desc.textContent = food.reason;
+        const flavors = tile.querySelectorAll(".food-flavors span");
+        if (flavors.length) flavors[0].textContent = food.flavor.split(" · ")[0];
+        tile.style.display = "";
+      });
+    };
+
+    wheelLabels.innerHTML = foods.map((food, index) => labelMarkup(food, index)).join("");
+
+    spinButton.addEventListener("click", () => {
+      if (spinning) return;
+      spinning = true;
+      const index = Math.floor(Math.random() * foods.length);
+      const targetCenter = index * 30;
+      const current = ((rotation % 360) + 360) % 360;
+      const delta = (360 - targetCenter - current + 360) % 360;
+      rotation += 360 * 5 + delta;
+      wheelDisc.style.transform = `rotate(${rotation}deg)`;
+      wheelLabels.querySelectorAll(".wheel-label").forEach((label) => {
+        label.style.transform = `translate(-50%,-50%) rotate(${-(rotation % 360)}deg)`;
+      });
+      tiles.forEach((tile, tileIndex) => tile.classList.toggle("is-winner", tileIndex === index));
+      document.querySelector("#result-kicker").textContent = "转盘帮你选中了";
+      document.querySelector("#result-name").textContent = foods[index].name;
+      document.querySelector("#result-reason").textContent = foods[index].reason;
+      document.querySelector("#result-icon").textContent = foods[index].icon;
+      document.querySelector("#result-badge").textContent = foods[index].flavor.split(" · ")[0];
+      setTimeout(() => { spinning = false; }, 950);
+    });
+  </script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

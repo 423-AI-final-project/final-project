@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行间 · 首页封面预览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --night: #0b1d1e;
+      --night-soft: #11292a;
+      --panel: rgba(18, 43, 43, 0.76);
+      --cream: #f5f0e5;
+      --cream-dim: rgba(245, 240, 229, 0.68);
+      --line: rgba(245, 240, 229, 0.14);
+      --mint: #9cd9bd;
+      --mint-deep: #66b69a;
+      --amber: #f4b45f;
+      --amber-soft: #ffd18c;
+      --coral: #e78f70;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--night);
+    }
+
+    body {
+      color: var(--cream);
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: 100vh;
+      padding: 28px 64px 30px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(224, 137, 88, 0.2), transparent 31%),
+        radial-gradient(circle at 7% 96%, rgba(66, 132, 118, 0.22), transparent 28%),
+        linear-gradient(135deg, #0a1b1c 0%, #102728 48%, #0c1f20 100%);
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: 0.2;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(7, 22, 23, 0.28), transparent 38%, transparent 75%, rgba(10, 24, 24, 0.24));
+    }
+
+    .topo {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .shell {
+      position: relative;
+      width: min(1312px, 100%);
+      min-height: calc(100vh - 58px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(245, 240, 229, 0.42);
+      border-radius: 50%;
+      background: rgba(245, 240, 229, 0.04);
+      box-shadow: inset 0 0 0 4px rgba(245, 240, 229, 0.025);
+    }
+
+    .brand-name {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-en {
+      margin-left: 3px;
+      padding-left: 13px;
+      border-left: 1px solid var(--line);
+      color: rgba(245, 240, 229, 0.48);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .header-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(245, 240, 229, 0.55);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+    }
+
+    .header-note::before {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber));
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(420px, 0.86fr);
+      align-items: center;
+      gap: 58px;
+      flex: 1;
+      min-height: 548px;
+      padding: 22px 16px 20px 12px;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      padding-bottom: 8px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      color: var(--amber-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--amber);
+    }
+
+    h1 {
+      max-width: 710px;
+      margin: 0;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: clamp(68px, 7.1vw, 104px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+      text-wrap: balance;
+    }
+
+    h1 .line {
+      display: block;
+    }
+
+    h1 .accent {
+      position: relative;
+      display: inline-block;
+      color: var(--amber-soft);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: -0.07em;
+    }
+
+    h1 .accent::after {
+      content: "";
+      position: absolute;
+      left: 0.05em;
+      right: 0.01em;
+      bottom: 0.02em;
+      height: 0.07em;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--coral) 76%, transparent 100%);
+      opacity: 0.78;
+      transform: rotate(-1.4deg);
+    }
+
+    .lead {
+      max-width: 530px;
+      margin: 24px 0 23px;
+      color: var(--cream-dim);
+      font-size: 16px;
+      line-height: 1.9;
+      letter-spacing: 0.035em;
+    }
+
+    .scope-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      color: rgba(245, 240, 229, 0.55);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+    }
+
+    .scope {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .scope-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(156, 217, 189, 0.1);
+    }
+
+    .scope:nth-child(2) .scope-dot {
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(231, 143, 112, 0.1);
+    }
+
+    .scope-divider {
+      width: 1px;
+      height: 15px;
+      background: var(--line);
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 520px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: rise-in 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      top: 50%;
+      left: 52%;
+      border: 1px solid rgba(245, 240, 229, 0.07);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow:
+        0 0 0 56px rgba(245, 240, 229, 0.018),
+        0 0 0 112px rgba(245, 240, 229, 0.012);
+      pointer-events: none;
+    }
+
+    .arch-shell {
+      position: relative;
+      width: 430px;
+      height: 492px;
+      padding: 1px;
+      border-radius: 220px 220px 28px 28px;
+      background: linear-gradient(150deg, rgba(255, 208, 140, 0.8), rgba(255, 255, 255, 0.16) 32%, rgba(156, 217, 189, 0.36) 75%, rgba(255, 255, 255, 0.13));
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.38),
+        0 2px 16px rgba(0, 0, 0, 0.22);
+      transform: rotate(1.25deg);
+    }
+
+    .arch {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 219px 219px 27px 27px;
+      background: #17373a;
+    }
+
+    .arch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(9, 27, 29, 0.08), transparent 42%, rgba(8, 25, 26, 0.5) 100%),
+        radial-gradient(circle at 63% 29%, rgba(255, 211, 138, 0.14), transparent 32%);
+      mix-blend-mode: normal;
+    }
+
+    .landscape {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .photo-caption {
+      position: absolute;
+      z-index: 3;
+      left: 28px;
+      right: 28px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--cream);
+    }
+
+    .photo-caption .time {
+      color: var(--amber-soft);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .photo-caption .place {
+      margin-top: 5px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+    }
+
+    .photo-caption .coords {
+      padding-bottom: 3px;
+      color: rgba(245, 240, 229, 0.62);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    .weather-card {
+      position: absolute;
+      z-index: 4;
+      top: 34px;
+      left: -3px;
+      width: 148px;
+      padding: 14px 15px 13px;
+      border: 1px solid rgba(245, 240, 229, 0.10);
+      border-radius: 18px;
+      background: rgba(14, 37, 38, 0.76);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(16px);
+      transform: rotate(-3deg);
+      animation: float 5.5s ease-in-out infinite;
+    }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(245, 240, 229, 0.55);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 7px;
+    }
+
+    .temperature {
+      font-family: "Avenir Next", sans-serif;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .weather-meta {
+      margin-top: 9px;
+      color: rgba(245, 240, 229, 0.68);
+      font-size: 10px;
+    }
+
+    .route-ticket {
+      position: absolute;
+      z-index: 4;
+      right: -22px;
+      bottom: 63px;
+      width: 202px;
+      padding: 14px 16px;
+      border: 1px solid rgba(245, 240, 229, 0.13);
+      border-radius: 15px;
+      color: var(--cream);
+      background: rgba(16, 39, 40, 0.86);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(16px);
+      transform: rotate(-2deg);
+    }
+
+    .route-ticket::before,
+    .route-ticket::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0c2021;
+      transform: translateY(-50%);
+    }
+
+    .route-ticket::before {
+      left: -7px;
+    }
+
+    .route-ticket::after {
+      right: -7px;
+    }
+
+    .ticket-label {
+      color: rgba(245, 240, 229, 0.48);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .ticket-route {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .ticket-route .dash {
+      flex: 1;
+      height: 1px;
+      background-image: linear-gradient(90deg, var(--mint) 42%, transparent 42%, transparent 55%, var(--mint) 55%);
+      background-size: 10px 1px;
+      opacity: 0.75;
+    }
+
+    .entries-wrap {
+      margin-top: auto;
+      animation: rise-in 700ms 100ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    }
+
+    .entries-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .entries-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(245, 240, 229, 0.72);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .entries-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(156, 217, 189, 0.1);
+    }
+
+    .entries-en {
+      color: rgba(245, 240, 229, 0.33);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .entries {
+      display: grid;
+      grid-template-columns: 1.15fr 0.93fr 0.93fr;
+      gap: 16px;
+    }
+
+    .entry {
+      position: relative;
+      min-width: 0;
+      min-height: 154px;
+      padding: 20px 21px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 0;
+      border-radius: 23px;
+      text-align: left;
+      cursor: pointer;
+      isolation: isolate;
+      transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+    }
+
+    .entry:hover {
+      transform: translateY(-4px);
+    }
+
+    .entry:active {
+      transform: translateY(-1px) scale(0.995);
+    }
+
+    .entry:focus-visible {
+      outline: 3px solid var(--cream);
+      outline-offset: 4px;
+    }
+
+    .entry-primary {
+      color: #172a28;
+      background:
+        radial-gradient(circle at 88% 0%, rgba(255, 244, 212, 0.62), transparent 36%),
+        linear-gradient(135deg, #f8c878 0%, #efaa58 100%);
+      box-shadow: 0 22px 44px rgba(232, 158, 78, 0.15);
+    }
+
+    .entry-primary:hover {
+      box-shadow: 0 26px 54px rgba(232, 158, 78, 0.24);
+    }
+
+    .entry-plan {
+      color: var(--cream);
+      border: 1px solid rgba(156, 217, 189, 0.17);
+      background:
+        radial-gradient(circle at 100% 5%, rgba(121, 207, 174, 0.16), transparent 34%),
+        linear-gradient(145deg, rgba(23, 58, 55, 0.96), rgba(14, 39, 40, 0.96));
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.15);
+    }
+
+    .entry-memory {
+      color: var(--cream);
+      border: 1px solid rgba(231, 143, 112, 0.19);
+      background:
+        radial-gradient(circle at 95% 0%, rgba(244, 158, 111, 0.2), transparent 36%),
+        linear-gradient(145deg, rgba(64, 43, 38, 0.94), rgba(34, 35, 35, 0.97));
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.15);
+    }
+
+    .entry-primary::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -46px;
+      bottom: -70px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(23, 42, 40, 0.12);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 26px rgba(23, 42, 40, 0.035),
+        0 0 0 52px rgba(23, 42, 40, 0.025);
+    }
+
+    .entry-plan::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -46px;
+      bottom: -72px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(156, 217, 189, 0.09);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 26px rgba(156, 217, 189, 0.025),
+        0 0 0 52px rgba(156, 217, 189, 0.018);
+    }
+
+    .entry-memory::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -46px;
+      bottom: -72px;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(231, 143, 112, 0.10);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 26px rgba(231, 143, 112, 0.028),
+        0 0 0 52px rgba(231, 143, 112, 0.018);
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .entry-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.62;
+    }
+
+    .entry-index::before {
+      content: "";
+      width: 15px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.6;
+    }
+
+    .entry-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      opacity: 0.8;
+      transition: transform 220ms ease, opacity 220ms ease;
+    }
+
+    .entry:hover .entry-icon {
+      transform: rotate(8deg) scale(1.04);
+      opacity: 1;
+    }
+
+    .entry-main {
+      margin-top: 11px;
+    }
+
+    .entry-name {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .entry-desc {
+      max-width: 94%;
+      margin: 8px 0 0;
+      font-size: 11px;
+      line-height: 1.65;
+      letter-spacing: 0.025em;
+      opacity: 0.66;
+    }
+
+    .entry-arrow {
+      position: absolute;
+      right: 20px;
+      bottom: 16px;
+      width: 18px;
+      height: 18px;
+      opacity: 0.5;
+      transition: transform 220ms ease, opacity 220ms ease;
+    }
+
+    .entry:hover .entry-arrow {
+      opacity: 0.9;
+      transform: translate(3px, -3px);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 26px;
+      padding: 11px 18px;
+      border: 1px solid rgba(245, 240, 229, 0.16);
+      border-radius: 99px;
+      color: var(--cream);
+      background: rgba(10, 28, 29, 0.94);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.35);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      backdrop-filter: blur(14px);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .side-note {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      color: rgba(245, 240, 229, 0.26);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateY(0) rotate(-3deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(-2.3deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .page {
+        padding-inline: 38px;
+      }
+
+      .hero {
+        gap: 28px;
+        grid-template-columns: minmax(0, 1fr) minmax(370px, 0.8fr);
+      }
+
+      .arch-shell {
+        width: 370px;
+        height: 452px;
+      }
+
+      .route-ticket {
+        right: -10px;
+      }
+
+      .entries {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        overflow-y: auto;
+      }
+
+      .page {
+        min-height: 100vh;
+        padding: 24px 26px 28px;
+      }
+
+      .shell {
+        min-height: auto;
+      }
+
+      .header-note,
+      .side-note {
+        display: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 48px 0 34px;
+      }
+
+      .hero-copy {
+        text-align: center;
+      }
+
+      .eyebrow,
+      .scope-row {
+        justify-content: center;
+      }
+
+      h1,
+      .lead {
+        margin-inline: auto;
+      }
+
+      .hero-visual {
+        height: 540px;
+      }
+
+      .entries {
+        grid-template-columns: 1fr;
+      }
+
+      .entries-wrap {
+        margin-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <svg class="topo" viewBox="0 0 1440 1000" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#e9d8be" stroke-width="1">
+        <path d="M-80 147 C120 86 211 198 359 159 S624 96 757 160 S1047 224 1182 132 S1390 32 1538 99"/>
+        <path d="M-92 177 C115 118 224 226 361 189 S617 126 748 187 S1044 253 1194 165 S1391 62 1545 130"/>
+        <path d="M-70 474 C95 431 162 519 273 489 S487 428 584 480 S824 564 981 468 S1230 433 1492 502"/>
+        <path d="M-70 510 C88 469 167 550 279 520 S486 462 589 512 S821 594 988 501 S1237 468 1498 533"/>
+        <path d="M-68 544 C91 506 170 582 285 552 S492 494 592 544 S817 625 994 533 S1240 502 1502 565"/>
+        <path d="M670 887 C809 839 913 916 1042 882 S1258 825 1502 907"/>
+        <path d="M662 920 C805 875 914 948 1049 913 S1261 857 1507 936"/>
+      </g>
+    </svg>
+
+    <div class="shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#9CD9BD"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#F4B45F"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-en">Between<br>Journeys</span>
+        </a>
+
+        <div class="header-note">把每一次出发，留在故事里</div>
+      </header>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow">Travel journal · Vol. 01</div>
+          <h1 id="hero-title">
+            <span class="line">把日常，</span>
+            <span class="line">走成<span class="accent">远方。</span></span>
+          </h1>
+          <p class="lead">一日往返，也有风景；跨越昼夜，去见更大的世界。每一次从这里出发，都值得被好好记住。</p>
+          <div class="scope-row" aria-label="网站包含两类旅程">
+            <span class="scope"><i class="scope-dot"></i>一日短途 · SHORT ESCAPE</span>
+            <span class="scope-divider" aria-hidden="true"></span>
+            <span class="scope"><i class="scope-dot"></i>多日远行 · LONG VOYAGE</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="清晨山海公路插画">
+          <div class="arch-shell">
+            <div class="arch">
+              <svg class="landscape" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="太阳从群山与海面之间升起的公路旅行风景">
+                <defs>
+                  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0F2C31"/>
+                    <stop offset="35%" stop-color="#21484B"/>
+                    <stop offset="65%" stop-color="#8C6A58"/>
+                    <stop offset="82%" stop-color="#E49A66"/>
+                    <stop offset="100%" stop-color="#F6C77D"/>
+                  </linearGradient>
+                  <radialGradient id="sunGlow">
+                    <stop offset="0%" stop-color="#FFD58E" stop-opacity="0.9"/>
+                    <stop offset="38%" stop-color="#F7B462" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#EF9860" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="sun">
+                    <stop offset="0%" stop-color="#FFF0C7"/>
+                    <stop offset="70%" stop-color="#FFD18A"/>
+                    <stop offset="100%" stop-color="#F4AC62"/>
+                  </radialGradient>
+                  <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#51716D"/>
+                    <stop offset="100%" stop-color="#25494A"/>
+                  </linearGradient>
+                  <linearGradient id="midHill" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1D4645"/>
+                    <stop offset="100%" stop-color="#0D2C2F"/>
+                  </linearGradient>
+                  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#BB9074"/>
+                    <stop offset="28%" stop-color="#567B75"/>
+                    <stop offset="100%" stop-color="#173D40"/>
+                  </linearGradient>
+                  <linearGradient id="road" x1="0.2" y1="0" x2="0.8" y2="1">
+                    <stop offset="0%" stop-color="#B89C82"/>
+                    <stop offset="42%" stop-color="#6F6E65"/>
+                    <stop offset="100%" stop-color="#263B3A"/>
+                  </linearGradient>
+                  <linearGradient id="foreground" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#163A3A"/>
+                    <stop offset="100%" stop-color="#091F22"/>
+                  </linearGradient>
+                  <filter id="blur2" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="2"/>
+                  </filter>
+                  <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="8"/>
+                  </filter>
+                  <filter id="grain" x="0" y="0" width="100%" height="100%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise"/>
+                    <feColorMatrix in="noise" type="saturate" values="0" result="grayNoise"/>
+                    <feBlend in="SourceGraphic" in2="grayNoise" mode="soft-light"/>
+                  </filter>
+                  <clipPath id="frame">
+                    <path d="M0 720V220C0 98 98 0 220 0H420C542 0 640 98 640 220V720H0Z"/>
+                  </clipPath>
+                </defs>
+
+                <g clip-path="url(#frame)">
+                  <rect width="640" height="720" fill="url(#sky)"/>
+
+                  <g fill="#F5F0E5" opacity="0.52">
+                    <circle cx="100" cy="90" r="1.3"/>
+                    <circle cx="155" cy="137" r="0.9"/>
+                    <circle cx="252" cy="76" r="1"/>
+                    <circle cx="356" cy="116" r="1.2"/>
+                    <circle cx="482" cy="68" r="0.8"/>
+                    <circle cx="564" cy="127" r="1.1"/>
+                    <circle cx="300" cy="167" r="0.7"/>
+                  </g>
+
+                  <circle cx="414" cy="265" r="170" fill="url(#sunGlow)"/>
+                  <circle cx="414" cy="265" r="82" fill="url(#sun)"/>
+
+                  <g fill="#E8BF9E" opacity="0.2" filter="url(#blur8)">
+                    <ellipse cx="110" cy="294" rx="128" ry="19"/>
+                    <ellipse cx="552" cy="245" rx="112" ry="15"/>
+                    <ellipse cx="333" cy="339" rx="146" ry="13"/>
+                  </g>
+
+                  <path d="M-30 423L74 352L139 393L235 307L334 394L409 348L486 405L568 343L684 414V520H-30V423Z" fill="url(#farHill)" opacity="0.82"/>
+                  <path d="M-25 472L76 410L156 447L246 388L325 447L412 406L494 457L583 398L671 462V550H-25V472Z" fill="#1C4445" opacity="0.94"/>
+                  <path d="M235 307L259 332L238 340L218 329L235 307Z" fill="#DEC09B" opacity="0.34"/>
+                  <path d="M76 410L100 429L80 437L58 426L76 410Z" fill="#B6C7B6" opacity="0.18"/>
+
+                  <rect x="0" y="465" width="640" height="180" fill="url(#water)"/>
+                  <g fill="#F9C982" opacity="0.43" filter="url(#blur2)">
+                    <rect x="340" y="482" width="149" height="4" rx="2"/>
+                    <rect x="359" y="500" width="111" height="3" rx="1.5"/>
+                    <rect x="329" y="520" width="173" height="4" rx="2"/>
+                    <rect x="369" y="543" width="93" height="3" rx="1.5"/>
+                    <rect x="315" y="568" width="200" height="4" rx="2"/>
+                  </g>
+                  <g stroke="#C4D5C3" stroke-width="1" opacity="0.16">
+                    <path d="M0 506H250"/>
+                    <path d="M516 524H640"/>
+                    <path d="M0 560H187"/>
+                    <path d="M565 590H640"/>
+                  </g>
+
+                  <path d="M-25 597C83 541 170 555 252 595C342 638 420 622 497 588C556 562 611 571 671 606V742H-25V597Z" fill="url(#foreground)"/>
+                  <path d="M-15 621C92 579 177 591 257 630C342 671 419 648 505 618C559 599 606 605 660 632V742H-15V621Z" fill="#0A2224" opacity="0.85"/>
+
+                  <path d="M385 720C383 650 361 597 365 550C369 505 403 471 422 443C443 413 439 387 426 360C446 387 456 415 439 447C421 481 393 508 393 550C393 601 432 659 468 720H385Z" fill="url(#road)"/>
+                  <path d="M404 720C405 656 383 605 389 553C393 514 425 479 439 448C447 432 450 416 448 403C454 415 454 432 448 448C436 480 406 515 404 553C402 603 426 658 448 720H404Z" fill="#DAB987" opacity="0.13"/>
+                  <path d="M424 716C421 659 400 608 411 556C420 512 456 465 448 405" fill="none" stroke="#F3D49B" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="12 16" opacity="0.74"/>
+
+                  <g transform="translate(242 530)">
+                    <ellipse cx="31" cy="57" rx="47" ry="12" fill="#F3AE61" opacity="0.28" filter="url(#blur8)"/>
+                    <path d="M2 53L31 8L61 53H2Z" fill="#E8915A"/>
+                    <path d="M31 8L42 53H2L31 8Z" fill="#F5B46A"/>
+                    <path d="M31 8L42 53H59L31 8Z" fill="#C86D4A" opacity="0.72"/>
+                    <path d="M31 8L44 53" stroke="#723F35" stroke-width="1.5" opacity="0.55"/>
+                    <path d="M0 55H65" stroke="#0F2E2F" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="62" cy="53" r="3.4" fill="#FFD38C"/>
+                  </g>
+
+                  <g fill="#061A1C" opacity="0.88">
+                    <path d="M548 625L560 569L573 625H548Z"/>
+                    <path d="M573 625L586 558L601 625H573Z"/>
+                    <path d="M522 625L533 586L545 625H522Z"/>
+                  </g>
+                  <rect width="640" height="720" fill="transparent" filter="url(#grain)" opacity="0.12"/>
+                </g>
+              </svg>
+
+              <div class="photo-caption">
+                <div>
+                  <div class="time">06:40 · Golden Hour</div>
+                  <div class="place">沿海公路，风从海上来</div>
+                </div>
+                <div class="coords">24.4°N<br>117.8°E</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="weather-card" aria-label="目的地天气示意">
+            <div class="weather-top">
+              <span>路上天气</span>
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="3.2" fill="#F4B45F"/>
+                <g stroke="#F4B45F" stroke-width="1.3" stroke-linecap="round">
+                  <path d="M9 1.5V3.2M9 14.8V16.5M1.5 9H3.2M14.8 9H16.5M3.7 3.7L4.9 4.9M13.1 13.1L14.3 14.3M14.3 3.7L13.1 4.9M4.9 13.1L3.7 14.3"/>
+                </g>
+              </svg>
+            </div>
+            <div class="weather-main">
+              <span class="temperature">18°</span>
+              <svg width="42" height="28" viewBox="0 0 42 28" fill="none" aria-hidden="true">
+                <path d="M10 23H31.5C36 23 39 20.2 39 16.7C39 13.4 36.4 10.7 33.1 10.5C31.8 5.6 27.4 2 22.2 2C16.4 2 11.6 6.4 11.1 12C7.8 12.2 5 14.6 5 17.8C5 20.8 7.2 23 10 23Z" fill="#F5F0E5" fill-opacity=".9"/>
+                <path d="M22 17.5V25M22 25L18.8 22M22 25L25.2 22" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="weather-meta">微风 2 级 · 适合出发</div>
+          </div>
+
+          <div class="route-ticket" aria-label="旅程路线示意">
+            <div class="ticket-label">Your next route</div>
+            <div class="ticket-route">
+              <span>日常</span>
+              <span class="dash"></span>
+              <span>远方</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="entries-wrap" aria-labelledby="entries-title">
+        <div class="entries-head">
+          <div class="entries-title" id="entries-title">从这里，开始你的下一程</div>
+          <div class="entries-en">Three ways to go</div>
+        </div>
+
+        <div class="entries">
+          <button class="entry entry-primary" type="button" data-entry="开启新旅程" aria-describedby="desc-new">
+            <span class="entry-top">
+              <span class="entry-index">01 · Start fresh</span>
+              <span class="entry-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none">
+                  <path d="M4.3 15.7L15.7 4.3M15.7 4.3H7.1M15.7 4.3V12.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="entry-main">
+              <span class="entry-name" style="display:block">开启新旅程</span>
+              <span class="entry-desc" id="desc-new" style="display:block">从一张空白地图开始。中途退出也没关系，未完成的路线会被妥善收好。</span>
+            </span>
+            <svg class="entry-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 16L16 4M16 4H8M16 4V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="entry entry-plan" type="button" data-entry="规划旅程" aria-describedby="desc-plan">
+            <span class="entry-top">
+              <span class="entry-index">02 · Keep planning</span>
+              <span class="entry-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M3 14.5C4.8 9.1 8.5 7.5 11 9.4C13.9 11.6 15.4 6.6 17 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.2 3"/>
+                  <circle cx="3" cy="14.5" r="1.8" fill="currentColor"/>
+                  <path d="M15.1 3.8L18.2 5L16.6 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="entry-main">
+              <span class="entry-name" style="display:block">规划旅程</span>
+              <span class="entry-desc" id="desc-plan" style="display:block">继续上次未完成的路线。每一点修改都会自动保存，随时回来都能接着规划。</span>
+            </span>
+            <svg class="entry-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 16L16 4M16 4H8M16 4V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="entry entry-memory" type="button" data-entry="旅游经历" aria-describedby="desc-memory">
+            <span class="entry-top">
+              <span class="entry-index">03 · Travel memories</span>
+              <span class="entry-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="3" y="5.2" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.45"/>
+                  <path d="M6.2 13L8.8 10.5L10.8 12.2L13.1 9.7L15.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12.9" cy="8.2" r="2.2" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M6 3.4H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
+            <span class="entry-main">
+              <span class="entry-name" style="display:block">旅游经历</span>
+              <span class="entry-desc" id="desc-memory" style="display:block">打开被好好保存的回忆。经历可以修改，也会一直留存，成为属于你的旅行故事。</span>
+            </span>
+            <svg class="entry-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 16L16 4M16 4H8M16 4V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="side-note">Keep the way, keep the day</div>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const toast = document.querySelector(".toast");
+    let toastTimer;
+
+    document.querySelectorAll("[data-entry]").forEach((button) => {
+      button.addEventListener("click", () => {
+        toast.textContent = `“${button.dataset.entry}”入口已预留，内部页面将在封面确认后继续设计。`;
+        toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600);
+      });
+    });
+  </script>
+</body>
+</html>
