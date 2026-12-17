@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编辑旅程规划 · 行间概念稿</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 388px;gap:16px;min-height:742px}
+    .editor-left,.editor-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .save-btn{height:42px;padding:0 16px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);box-shadow:0 9px 18px rgba(255,105,87,.22);font-size:10px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+    .plan-summary{padding:20px 21px;min-height:196px}
+    .summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-top:14px}
+    .summary-item{padding:12px;border:1px solid rgba(23,61,57,.08);border-radius:13px;background:rgba(255,255,255,.62)}
+    .summary-item span{display:block;color:rgba(23,61,57,.46);font-size:8px;font-weight:800;letter-spacing:.08em}.summary-item strong{display:block;margin-top:6px;font-size:14px}
+    .overall-progress{margin-top:16px}.overall-progress .line{height:9px;border-radius:99px;background:rgba(23,61,57,.08);overflow:hidden}.overall-progress .line i{display:block;width:57%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#36a9df,#68d9bc)}
+    .feature-card{padding:18px 20px;flex:1}
+    .feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .feature-item{position:relative;min-height:104px;padding:12px;border:1px solid rgba(23,61,57,.08);border-radius:15px;background:rgba(255,255,255,.62)}
+    .feature-item b{display:block;font-size:10px}.feature-item span{display:block;margin-top:6px;color:rgba(23,61,57,.53);font-size:8px;line-height:1.45}.feature-item em{position:absolute;right:9px;top:9px;padding:4px 6px;border-radius:99px;background:rgba(38,185,154,.13);color:#08745f;font-size:7px;font-style:normal;font-weight:800}.feature-item.editing{border-color:rgba(255,105,87,.28);background:linear-gradient(145deg,#fffdf6,#fff0df)}.feature-item.editing em{background:rgba(255,178,30,.18);color:#a05d00}
+    .edit-preview{padding:17px 20px;min-height:250px}
+    .edit-table{display:grid;gap:7px;margin-top:12px}.edit-row{display:grid;grid-template-columns:82px 1fr 74px;align-items:center;gap:9px;padding:9px 11px;border:1px solid rgba(23,61,57,.075);border-radius:11px;background:rgba(255,255,255,.6);font-size:9px}.edit-row span{color:rgba(23,61,57,.48)}.edit-row b{font-weight:700}.edit-row input{width:100%;border:0;outline:0;background:transparent;color:#173d39;font:inherit}.edit-row button{border:0;border-radius:8px;background:rgba(255,178,30,.16);color:#a65c00;padding:6px;font-size:8px;font-weight:700}
+    .autosave-card{padding:19px 20px;height:258px}.autosave-main{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:18px;margin-top:13px}.countdown-ring{position:relative;width:122px;height:122px;display:grid;place-items:center}.countdown-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.countdown-ring strong{display:block;text-align:center;font-size:29px;line-height:1}.countdown-ring span{display:block;margin-top:5px;text-align:center;font-size:8px;color:#08745f;font-weight:700}.save-facts{display:grid;gap:9px}.save-fact{font-size:9px;color:rgba(23,61,57,.6)}.save-fact b{display:block;margin-top:3px;color:#173d39;font-size:11px}
+    .reminder-card{padding:19px 20px;flex:1;background:linear-gradient(155deg,#fffdf6,#fff4e6);border-color:rgba(255,105,87,.18)}
+    .reminder-title{display:flex;gap:9px;align-items:center;font-family:"Songti SC","STSong",serif;font-size:18px;font-weight:700}.reminder-title i{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#ffb21e;color:#533500;font-style:normal;font-size:14px}
+    .reminder-card p{margin:10px 0 0;color:rgba(23,61,57,.64);font-size:9px;line-height:1.65}.modal-demo{margin-top:14px;padding:14px;border-radius:15px;background:#fff;border:1px solid rgba(23,61,57,.09);box-shadow:0 12px 24px rgba(48,80,69,.11)}
+    .modal-demo strong{display:block;font-size:11px}.modal-demo p{margin-top:5px;font-size:8px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.modal-actions button{height:31px;border:1px solid rgba(23,61,57,.12);border-radius:9px;background:rgba(23,61,57,.035);font-size:8px;font-weight:700}.modal-actions button.primary{border:0;background:linear-gradient(135deg,#ff6957,#ff9f1c);color:#fff}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="#"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅程规划 / 正在编辑</span></div>
+      <div class="topbar-spacer"></div><a class="home-button" href="#">⌂ 首页</a><span class="pill mint"><i></i>5 秒自动保存已开启</span><button class="save-btn" type="button">▣ 立即保存</button>
+    </div></header>
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title"><div class="eyebrow2">JOURNEY PLAN · 成都 5 天 4 晚慢旅行</div><h1>继续完善这趟成都旅程</h1><p>来自 2026-12-15 22:18 的保存版本 · 修改后每 5 秒自动写入草稿</p></div>
+        <div class="page-tools"><span class="pill amber"><i></i>上次编辑：昨天 22:18</span><span class="pill mint"><i></i>草稿完整度 57%</span></div>
+      </section>
+      <section class="editor-layout">
+        <div class="editor-left">
+          <article class="card plan-summary">
+            <div class="card-head"><h2 class="card-title">当前规划信息</h2><span class="card-subtitle">Editable overview</span></div>
+            <div class="summary-grid"><div class="summary-item"><span>目的地</span><strong>成都</strong></div><div class="summary-item"><span>出行日期</span><strong>12/20—12/24</strong></div><div class="summary-item"><span>旅行天数</span><strong>5 天 4 晚</strong></div><div class="summary-item"><span>出行人数</span><strong>2 人</strong></div></div>
+            <div class="overall-progress"><div class="card-head" style="margin-bottom:7px"><span style="font-size:9px;color:rgba(23,61,57,.56)">7 个功能完成 4 个 · 正在编辑行程</span><b style="font-size:10px">57%</b></div><div class="line"><i></i></div></div>
+          </article>
+          <article class="card feature-card">
+            <div class="card-head"><h2 class="card-title">这趟旅程已经准备好什么</h2><span class="pill amber"><i></i>点击任意卡片继续编辑</span></div>
+            <div class="feature-grid">
+              <div class="feature-item"><em>已完成</em><b>天气</b><span>12/20—12/24 五日预报<br>已选择成都</span></div>
+              <div class="feature-item"><em>已完成</em><b>穿搭</b><span>按 -1—9°C 匹配<br>5 套冬季旅行穿搭</span></div>
+              <div class="feature-item"><em>已完成</em><b>交通</b><span>杭州 → 成都<br>飞机 / 高铁 / 自驾</span></div>
+              <div class="feature-item"><em>已完成</em><b>美食</b><span>已生成 12 道候选<br>六类风味交错</span></div>
+              <div class="feature-item editing"><em>编辑中</em><b>行程</b><span>已选 4 个地点<br>AI 推荐补全中</span></div>
+              <div class="feature-item"><em>待完善</em><b>清单</b><span>证件 / 电子 / 衣物<br>待确认 22 项</span></div>
+              <div class="feature-item"><em>待完善</em><b>预算</b><span>总预算待填写<br>建议比例已生成</span></div>
+              <div class="feature-item" style="border-style:dashed"><em>可继续</em><b>＋ 更多修改</b><span>返回列表后草稿仍保留</span></div>
+            </div>
+          </article>
+          <article class="card edit-preview">
+            <div class="card-head"><h2 class="card-title">行程快速编辑预览</h2><span class="card-subtitle">可手动修改</span></div>
+            <div class="edit-table">
+              <div class="edit-row"><span>Day 1 · 12/20</span><b><input value="抵达成都 → 宽窄巷子 → 火锅晚餐"></b><button>编辑</button></div>
+              <div class="edit-row"><span>Day 2 · 12/21</span><b><input value="熊猫基地 → 文殊院 → 春熙路"></b><button>编辑</button></div>
+              <div class="edit-row"><span>Day 3 · 12/22</span><b><input value="都江堰 → 灌县古城 → 南桥"></b><button>编辑</button></div>
+            </div>
+          </article>
+        </div>
+        <aside class="editor-right">
+          <article class="card autosave-card"><div class="card-head"><h2 class="card-title">自动保存</h2><span class="pill mint"><i></i>运行中</span></div><div class="autosave-main"><div class="countdown-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="rgba(23,61,57,.09)" stroke-width="9"/><circle cx="60" cy="60" r="49" fill="none" stroke="#26b99a" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="118"/></svg><div><strong>3 秒</strong><span>后自动保存</span></div></div><div class="save-facts"><div class="save-fact">上次保存<b>今天 09:41:25</b></div><div class="save-fact">保存位置<b>旅程规划 · 成都草稿</b></div><div class="save-fact">手动保存<b>右上角“立即保存”随时可用</b></div></div></div></article>
+          <article class="card reminder-card"><div class="reminder-title"><i>!</i>离开网页前，记得保存</div><p>如果关闭页面、返回首页或切换到其他系统，系统会检查是否有还没最终保存的修改。</p><div class="modal-demo"><strong>这份旅程还没有最终保存</strong><p>是否保存刚才的修改到“旅程规划”？</p><div class="modal-actions"><button>留在此页</button><button class="primary">保存并离开</button></div><div class="modal-actions"><button>不保存离开</button><button>立即保存</button></div></div><p style="margin-top:12px">点击“保存并离开”后，规划会出现在旅程规划列表最上方；选择“不保存离开”时，仍会保留最近一次 5 秒自动保存的版本。</p></article>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="assets/plan-editor.js"></script>
+</body>
+</html>

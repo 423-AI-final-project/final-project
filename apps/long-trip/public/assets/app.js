@@ -318,10 +318,52 @@
     }
   }
 
+  async function initPlanSaveButton() {
+    const bar = $(".topbar-inner"); if (!bar || $(".save-journey-btn")) return;
+    const button = document.createElement("button");
+    button.className = "save-journey-btn";
+    button.type = "button";
+    button.innerHTML = "▣ 保存到旅程规划";
+    const pill = $(".plan-pill"); if (pill) bar.insertBefore(button, pill); else bar.appendChild(button);
+    const storageKey = `xj-plan-id-${moduleKey}`;
+    let planId = localStorage.getItem(storageKey);
+    async function readState(key) { try { return (await api(`/api/state/${encodeURIComponent(moduleKey + ":" + key)}`)).value; } catch { return null; } }
+    async function savePlan(silent = false) {
+      const weather = await readState("weather");
+      const geoName = weather?.snapshot?.geo?.name || weather?.snapshot?.city || weather?.city || (moduleKey === "long-trip" ? "成都" : "杭州");
+      const city = geoName.replace(/[省市]$/, "").replace(/^.*?(省|自治区)/, "");
+      const days = Number(weather?.days || weather?.snapshot?.search?.days || (moduleKey === "long-trip" ? 5 : 1));
+      const startDate = weather?.start || weather?.snapshot?.search?.start || weather?.snapshot?.daily?.[0]?.date || "";
+      const endDate = weather?.snapshot?.daily?.at(-1)?.date || startDate;
+      const [checklist, budget, itinerary] = await Promise.all([readState("checklist"), readState("budget"), readState("itinerary-manual-long")]);
+      const features = ["天气", "穿搭"];
+      if (weather) features.push("交通");
+      if (budget) features.push("预算");
+      if (itinerary) features.push("行程");
+      if (checklist) features.push("清单");
+      if (!planId) planId = `plan-${Date.now()}`;
+      const value = {
+        title: `${city} · ${moduleKey === "long-trip" ? `${days} 天多日远行` : "一日短途"}`,
+        module: moduleKey, type: moduleKey === "long-trip" ? "long" : "short", city,
+        startDate, endDate, days, people: 1, progress: Math.round(features.length / 7 * 100),
+        features: [...new Set(features)], updatedAt: new Date().toISOString()
+      };
+      try {
+        await api(`/api/state/${encodeURIComponent(moduleKey + ":plan:" + planId)}`, { method: "PUT", body: JSON.stringify({ value }) });
+        localStorage.setItem(storageKey, planId); localStorage.setItem(storageKey + "-meta", JSON.stringify(value));
+        if (pill) pill.querySelector("strong").textContent = value.title;
+        if (!silent) notify(`已保存到旅程规划：${value.title}`);
+      } catch (e) { if (!silent) notify(`保存失败：${e.message}`); }
+    }
+    button.addEventListener("click", () => savePlan(false));
+    if (planId) setInterval(() => savePlan(true), 5000);
+    window.__xjSavePlan = savePlan;
+  }
+
   (async function boot() {
     let snapshot = null;
     try { snapshot = await ensureWeatherSnapshot(false); } catch (e) { console.warn("weather snapshot:", e.message); }
-    await Promise.all([initWeather(snapshot), initCheckboxes(), initExpenses(), initItinerary(), initAmap()]);
+    await Promise.all([initWeather(snapshot), initCheckboxes(), initExpenses(), initItinerary(), initAmap(), initPlanSaveButton()]);
     if (snapshot) await applyLiveContext(snapshot);
     async function refreshAll() {
       try {

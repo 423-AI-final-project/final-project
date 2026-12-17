@@ -27,6 +27,8 @@ const env = { ...loadEnv(path.join(ROOT, ".env")), ...process.env };
 const PORT = Number(env.PORT_LONG || DEFAULT_PORT);
 const AMAP_WEB_KEY = env.AMAP_WEB_KEY || "";
 fs.mkdirSync(path.join(APP_DIR, "data"), { recursive: true });
+const UPLOADS_DIR = path.join(APP_DIR, "data", "uploads");
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const db = new DatabaseSync(path.join(APP_DIR, "data", `${MODULE_NAME}.sqlite`));
 db.exec(`
   CREATE TABLE IF NOT EXISTS kv_state (
@@ -278,6 +280,15 @@ function optimizeRows(rows, rainfall = 0) {
 }
 
 function serveStatic(req, res, pathname) {
+  if (pathname.startsWith("/uploads/")) {
+    const upload = path.resolve(UPLOADS_DIR, `.${decodeURIComponent(pathname.slice("/uploads".length))}`);
+    if (!upload.startsWith(UPLOADS_DIR)) return sendJson(res, 403, { error: "forbidden" });
+    return fs.readFile(upload, (error, data) => {
+      if (error) return sendJson(res, 404, { error: "not found" });
+      res.writeHead(200, { "content-type": MIME[path.extname(upload)] || "application/octet-stream", "cache-control": "public, max-age=86400" });
+      res.end(data);
+    });
+  }
   let relative = pathname === "/" ? "/weather.html" : pathname;
   const target = path.resolve(PUBLIC_DIR, `.${decodeURIComponent(relative)}`);
   if (!target.startsWith(PUBLIC_DIR)) return sendJson(res, 403, { error: "forbidden" });
@@ -312,6 +323,22 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       return sendJson(res, 200, { ok: true, rows: optimizeRows(body.rows || [], Number(body.rainfall || 0)), basis: "规则模拟：按天气、室内外、用餐时段与停留时长重新排序", savedAt: new Date().toISOString() });
     }
+    if (p === "/api/items" && req.method === "GET") {
+      const prefix = url.searchParams.get("prefix") || "";
+      const rows = db.prepare("SELECT state_key, value_json, updated_at FROM kv_state WHERE state_key LIKE ? ORDER BY updated_at DESC").all(`${prefix}%`);
+      return sendJson(res, 200, { ok: true, items: rows.map((r) => ({ key: r.state_key, value: JSON.parse(r.value_json), updatedAt: r.updated_at })) });
+    }
+    if (p === "/api/upload" && req.method === "POST") {
+      const body = await readBody(req);
+      const match = String(body.dataUrl || "").match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+      if (!match) return sendJson(res, 400, { ok: false, error: "仅支持 JPG、PNG、WebP 图片" });
+      const buffer = Buffer.from(match[2], "base64");
+      if (buffer.length > 10 * 1024 * 1024) return sendJson(res, 413, { ok: false, error: "单张图片不能超过 10MB" });
+      const ext = match[1] === "image/png" ? "png" : match[1] === "image/webp" ? "webp" : "jpg";
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      fs.writeFileSync(path.join(UPLOADS_DIR, name), buffer);
+      return sendJson(res, 201, { ok: true, url: `/uploads/${name}`, name: body.name || name, size: buffer.length });
+    }
     if (p.startsWith("/api/state/")) {
       const key = decodeURIComponent(p.slice("/api/state/".length)).slice(0, 120);
       if (req.method === "GET") {
@@ -324,6 +351,10 @@ const server = http.createServer(async (req, res) => {
           ON CONFLICT(state_key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`)
           .run(key, JSON.stringify(body.value ?? body), now);
         return sendJson(res, 200, { ok: true, key, updatedAt: now });
+      }
+      if (req.method === "DELETE") {
+        db.prepare("DELETE FROM kv_state WHERE state_key = ?").run(key);
+        return sendJson(res, 200, { ok: true, key });
       }
     }
     return serveStatic(req, res, p);

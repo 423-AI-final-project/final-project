@@ -4098,6 +4098,27 @@ body {
   transform: translateY(-1px);
 }
 
+.save-journey-btn {
+  height: 36px;
+  padding: 0 12px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6957, #ff9f1c);
+  box-shadow: 0 7px 15px rgba(255, 105, 87, 0.22);
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.save-journey-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 19px rgba(255, 105, 87, 0.28);
+}
+
 .plan-pill {
   border-color: rgba(20, 58, 54, 0.11);
   color: rgba(20, 58, 54, 0.62);
