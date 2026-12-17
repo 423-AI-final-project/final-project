@@ -182,6 +182,14 @@
   async function applyLiveContext(w) {
     if (!w?.current) return;
     const city = w.search?.city || w.geo?.name || w.city || "当前城市";
+    const planPillTitle = $(".plan-pill strong");
+    if (planPillTitle) {
+      const cleanCity = String(city).replace(/[省市]$/, "").replace(/^.*?(省|自治区)/, "");
+      const planDays = Number(w.search?.days || w.daily?.length || (moduleKey === "long-trip" ? 5 : 1));
+      planPillTitle.textContent = moduleKey === "long-trip"
+        ? `${cleanCity} · ${planDays}天多日远行`
+        : `${cleanCity} · 一日短途`;
+    }
     const temp = w.current.temperature_2m, feel = w.current.apparent_temperature, code = w.current.weather_code;
     const cond = weatherText(code), rain = w.daily?.[0]?.rain ?? 0, hum = w.current.relative_humidity_2m ?? "—", wind = w.current.wind_speed_10m ?? "—";
     const summary = `${city} · ${cond} ${temp}°C · 降水 ${rain}% · 湿度 ${hum}%`;
