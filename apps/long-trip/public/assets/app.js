@@ -179,27 +179,55 @@
     }
   }
 
-  function seasonalLooks(temp, feel, rain, city) {
-    if (temp < 10 && window.__xjOriginalLooks) return window.__xjOriginalLooks;
-    const hot = temp >= 24, mild = temp < 19, extra = hot ? "冰箱里备用薄衬衫" : "早晚加一件轻薄防晒衬衫";
-    const range = hot ? `适合 ${Math.max(24, Math.round(temp - 2))}—${Math.round(temp + 4)}°C` : `适合 ${Math.max(10, Math.round(temp - 3))}—${Math.round(temp + 4)}°C`;
-    const wetTip = rain >= 50 ? "有阵雨，鞋子选快干材质并带折叠伞。" : "以透气、防晒和方便步行为主。";
-    return {
-      women: [
-        { kicker: "主题 · 海岛清凉", name: "背心短裤", image: "assets/summer-w-01.jpg", pieces: ["上衣｜黑色无袖背心", "下装｜浅蓝牛仔短裤", "鞋｜轻便运动鞋", "包｜黑色斜挎包", "防晒｜遮阳帽、防晒霜"], reason: `<strong>${city}体感 ${feel}°C，</strong>无袖背心配牛仔短裤最清爽；${wetTip}`, fit: "海边 / 城市步行", warmth: range },
-        { kicker: "主题 · 明亮假日", name: "明黄裙装", image: "assets/summer-w-02.jpg", pieces: ["连衣裙｜明黄色中长裙", "鞋｜浅色平底凉鞋", "配饰｜墨镜", "包｜迷你斜挎包", "备用｜" + extra], reason: `<strong>一件式裙装减少叠穿，</strong>明黄色在晴天更出片；进入空调餐厅时搭薄衬衫。`, fit: "咖啡店 / 旅行拍照", warmth: range },
-        { kicker: "主题 · 海风晚餐", name: "轻盈长裙", image: "assets/summer-w-03.jpg", pieces: ["连衣裙｜红色轻盈长裙", "鞋｜平底凉鞋", "配饰｜小耳饰", "备用｜薄披肩", "包｜编织手袋"], reason: `<strong>长裙遮阳又通风，</strong>适合傍晚海边散步；${hot ? "24°C 以上不要加厚外套。" : "海风大时再加薄披肩。"}`, fit: "海边日落 / 晚餐", warmth: range },
-        { kicker: "主题 · 防晒漫游", name: "浅色长裙", image: "assets/summer-w-04.jpg", pieces: ["连衣裙｜浅色透气长裙", "鞋｜平底凉鞋", "防晒｜宽檐草帽", "包｜编织手提包", "个护｜防晒霜、驱蚊液"], reason: `<strong>轻薄长袖和长裙兼顾防晒与透气，</strong>逛古城、植物园和公园都舒适。`, fit: "公园 / 文化街区", warmth: range },
-        { kicker: "主题 · 轻松转场", name: "轻装短途", image: "assets/summer-w-01.jpg", pieces: ["上衣｜速干背心", "外搭｜" + extra, "下装｜浅蓝牛仔短裤", "鞋｜白色轻便鞋", "包｜小巧双肩包"], reason: `<strong>适合高温转场：</strong>室外穿透气背心，进入高铁、商场或餐厅再套薄衬衫，避免冷热交替着凉。`, fit: "高铁 / 机场 / 市区", warmth: range }
-      ],
-      men: [
-        { kicker: "主题 · 夏日城市", name: "白T短裤", image: "assets/summer-m-01.svg", pieces: ["上衣｜速干短袖 T 恤", "下装｜浅色休闲短裤", "鞋｜透气运动鞋", "配饰｜棒球帽", "个护｜防晒霜"], reason: `<strong>${city}体感 ${feel}°C，</strong>短袖和短裤保持通风；选速干面料，出汗后更容易干。`, fit: "城市漫步 / 海边", warmth: range },
-        { kicker: "主题 · 清爽通勤", name: "Polo 轻装", image: "assets/summer-m-02.svg", pieces: ["上衣｜浅色 Polo 衫", "下装｜米色轻薄长裤", "鞋｜浅色休闲鞋", "配饰｜墨镜", "备用｜" + extra], reason: "<strong>Polo 衫比圆领更有精神，</strong>轻薄长裤防晒又适合餐厅；午间热时可换短裤。", fit: "餐厅 / 城市观光", warmth: range },
-        { kicker: "主题 · 海滩度假", name: "背心短裤", image: "assets/summer-m-03.svg", pieces: ["上衣｜浅色无袖背心", "下装｜蓝色休闲短裤", "鞋｜防滑凉鞋", "包｜轻量双肩包", "个护｜防晒、驱蚊"], reason: "<strong>无袖和短裤最适合高温海边，</strong>防滑凉鞋方便涉水；进入室内加一件薄衬衫。", fit: "沙滩 / 海滨步道", warmth: range },
-        { kicker: "主题 · 轻户外", name: "速干运动", image: "assets/summer-m-01.svg", pieces: ["上衣｜速干运动 T 恤", "下装｜轻量运动短裤", "鞋｜透气跑步鞋", "配饰｜遮阳帽", "随身｜550ml 水壶"], reason: "<strong>走路多就选速干和轻量材质，</strong>帽子、水壶和防晒比多带衣服更重要。", fit: "公园 / 半日徒步", warmth: range },
-        { kicker: "主题 · 晚间散步", name: "棉麻套装", image: "assets/summer-m-02.svg", pieces: ["上衣｜浅色棉麻短袖", "下装｜松紧腰薄长裤", "鞋｜帆布鞋", "配饰｜轻便斜挎包", "备用｜" + extra], reason: `<strong>${mild ? "早晚有温差时，薄长裤更稳妥。" : "夜间散步仍闷热，宽松版型更通风。"}棉麻材质透气，适合长时间穿着。`, fit: "夜市 / 晚间散步", warmth: range }
-      ]
-    };
+  const OUTFIT_TIERS = [
+    { min:30, label:"30℃以上", tops:["轻薄透气短袖、背心","薄衬衫 + 空调房薄开衫"], bottoms:["短裤 / 薄裙","薄长裤"], shoes:"凉鞋 / 透气鞋", extras:["防晒帽、太阳镜、防晒衣","补水用品"], note:"轻薄透气、注意防晒和补水，空调房备薄开衫。" },
+    { min:25, label:"25–30℃", tops:["短袖 / 薄 T 恤","薄衬衫 + 早晚薄外套"], bottoms:["短裤 / 裙子","薄长裤"], shoes:"休闲鞋", extras:["防晒帽、太阳镜","轻薄防晒衣"], note:"以短袖和薄衬衫为主，早晚温差大时加薄外套。" },
+    { min:20, label:"20–25℃", tops:["长袖 T 恤 / 薄针织","薄衬衫 + 风衣"], bottoms:["长裤 / 薄牛仔裤","长裙"], shoes:"运动鞋", extras:["薄外套","墨镜"], note:"薄衬衫、薄针织最合适，早晚温差大时带薄外套。" },
+    { min:15, label:"15–20℃", tops:["卫衣 / 针织衫","长袖衬衫 + 夹克"], bottoms:["长裤 / 牛仔裤"], shoes:"休闲鞋", extras:["薄围巾","薄风衣"], note:"卫衣、针织和长袖衬衫为主，怕冷可加薄围巾。" },
+    { min:10, label:"10–15℃", tops:["毛衣 / 卫衣 + 风衣","卫衣 + 轻薄羽绒"], bottoms:["长裤 / 厚牛仔裤"], shoes:"保暖休闲鞋", extras:["围巾","防风外套"], note:"毛衣或卫衣叠穿风衣、夹克，风大时加防风外套。" },
+    { min:5, label:"5–10℃", tops:["保暖内衣 + 毛衣 + 羽绒服","保暖内衣 + 抓绒 + 棉服"], bottoms:["厚长裤 / 加绒裤"], shoes:"保暖鞋", extras:["围巾、手套","防风外层"], note:"保暖内衣、毛衣和羽绒服分层穿，风大注意防风。" },
+    { min:0, label:"0–5℃", tops:["保暖内衣 + 厚毛衣 + 羽绒服","保暖内衣 + 抓绒 + 羽绒服"], bottoms:["加绒裤 / 厚裤"], shoes:"保暖鞋", extras:["帽子、手套、围巾","暖宝宝"], note:"厚毛衣或抓绒配羽绒服，重点保护头、手、脚。" },
+    { min:-5, label:"-5–0℃", tops:["加厚保暖内衣 + 羊毛中层 + 厚羽绒服","加厚保暖内衣 + 抓绒 + 长款羽绒服"], bottoms:["羽绒裤 / 加绒厚裤"], shoes:"防滑保暖靴", extras:["帽子、手套、围脖","暖宝宝"], note:"加厚分层，减少皮肤暴露，鞋底必须防滑。" },
+    { min:-10, label:"-10–-5℃", tops:["排汗内衣 + 厚抓绒 + 厚羽绒","排汗内衣 + 羊毛中层 + 防风外层"], bottoms:["厚保暖裤 / 羽绒裤"], shoes:"羊毛袜 + 防滑靴", extras:["面罩、厚手套、帽子","暖宝宝"], note:"排汗内层很重要，中层和防风外层都要到位。" },
+    { min:-99, label:"-10℃以下", tops:["排汗内层 + 厚保暖中层 + 防风厚羽绒","排汗内衣 + 羊毛层 + 重型羽绒"], bottoms:["羽绒裤 / 加厚保暖裤"], shoes:"羊毛袜 + 防滑雪地靴", extras:["面罩、护目镜/墨镜、厚手套","尽量减少皮肤暴露"], note:"极寒分层穿衣，尽量少露皮肤，注意防风和防滑。" }
+  ];
+  function tierLooks(temp, feel, rain, city, daily) {
+    const tier = OUTFIT_TIERS.find((item) => temp >= item.min) || OUTFIT_TIERS.at(-1);
+    const themes = temp >= 25 ? ["海岛清凉","明亮假日","防晒漫游","轻松转场","傍晚散步"]
+      : temp >= 20 ? ["城市轻装","薄外套叠穿","周末漫游","探店小憩","通勤出行"]
+      : temp >= 15 ? ["针织漫游","卫衣出行","轻夹克叠穿","街区探店","周末散步"]
+      : temp >= 10 ? ["风衣通勤","毛衣叠穿","轻羽绒出行","街区漫步","防风出游"]
+      : temp >= 5 ? ["保暖分层","街头漫游","雨天防风","城市通勤","周末出游"]
+      : temp >= 0 ? ["厚暖出行","城市漫游","室内外切换","防风保暖","暖意返程"]
+      : temp >= -5 ? ["加厚保暖","防滑出行","防风漫游","城市冬日","室内外切换"]
+      : temp >= -10 ? ["严寒分层","排汗保暖","风雪出行","城市冬日","防寒漫游"]
+      : ["极寒防护","重装保暖","风雪漫游","全脸防护","冰雪返程"];
+    const hotImgs = ["assets/summer-w-01.jpg","assets/summer-w-02.jpg","assets/summer-w-04.jpg","assets/summer-w-03.jpg","assets/summer-w-01.jpg"];
+    const warmW = ["assets/summer-w-02.jpg","assets/summer-w-04.jpg","assets/summer-w-02.jpg","assets/summer-w-04.jpg","assets/summer-w-01.jpg"];
+    const mildW = ["assets/outfit-w-05.jpg","assets/outfit-w-04.jpg","assets/outfit-w-03.jpg","assets/outfit-w-05.jpg","assets/outfit-w-04.jpg"];
+    const coolW = ["assets/outfit-w-04.jpg","assets/outfit-w-03.jpg","assets/outfit-w-05.jpg","assets/outfit-w-04.jpg","assets/outfit-w-03.jpg"];
+    const coolW2 = ["assets/outfit-w-01.jpg","assets/outfit-w-04.jpg","assets/outfit-w-03.jpg","assets/outfit-w-05.jpg","assets/outfit-w-01.jpg"];
+    const coldW = ["assets/outfit-w-01.jpg","assets/outfit-w-02.jpg","assets/outfit-w-03.jpg","assets/outfit-w-04.jpg","assets/outfit-w-05.jpg"];
+    const severeW = ["assets/outfit-w-02.jpg","assets/outfit-w-01.jpg","assets/outfit-w-03.jpg","assets/outfit-w-02.jpg","assets/outfit-w-04.jpg"];
+    const extremeW = ["assets/outfit-w-02.jpg","assets/outfit-w-01.jpg","assets/outfit-w-02.jpg","assets/outfit-w-03.jpg","assets/outfit-w-02.jpg"];
+    const hotM = ["assets/summer-m-01.svg","assets/summer-m-02.svg","assets/summer-m-03.svg","assets/summer-m-01.svg","assets/summer-m-02.svg"];
+    const warmM = ["assets/summer-m-02.svg","assets/summer-m-01.svg","assets/summer-m-03.svg","assets/summer-m-02.svg","assets/summer-m-01.svg"];
+    const mildM = ["assets/outfit-m-01.jpg","assets/outfit-m-05.jpg","assets/outfit-m-04.jpg","assets/outfit-m-01.jpg","assets/outfit-m-05.jpg"];
+    const coolM = ["assets/outfit-m-05.jpg","assets/outfit-m-04.jpg","assets/outfit-m-01.jpg","assets/outfit-m-05.jpg","assets/outfit-m-04.jpg"];
+    const coolM2 = ["assets/outfit-m-01.jpg","assets/outfit-m-05.jpg","assets/outfit-m-04.jpg","assets/outfit-m-01.jpg","assets/outfit-m-05.jpg"];
+    const coldM = ["assets/outfit-m-01.jpg","assets/outfit-m-04.jpg","assets/outfit-m-05.jpg","assets/outfit-m-02.jpg","assets/outfit-m-03.jpg"];
+    const severeM = ["assets/outfit-m-03.jpg","assets/outfit-m-02.jpg","assets/outfit-m-04.jpg","assets/outfit-m-03.jpg","assets/outfit-m-02.jpg"];
+    const extremeM = ["assets/outfit-m-03.jpg","assets/outfit-m-02.jpg","assets/outfit-m-03.jpg","assets/outfit-m-04.jpg","assets/outfit-m-03.jpg"];
+    const womenImages = temp >= 25 ? hotImgs : temp >= 20 ? warmW : temp >= 15 ? mildW : temp >= 10 ? coolW : temp >= 5 ? coolW2 : temp >= 0 ? coldW : temp >= -5 ? severeW : extremeW;
+    const menImages = temp >= 25 ? hotM : temp >= 20 ? warmM : temp >= 15 ? mildM : temp >= 10 ? coolM : temp >= 5 ? coolM2 : temp >= 0 ? coldM : temp >= -5 ? severeM : extremeM;
+    const dateText = daily?.date ? `${daily.date} ` : "";
+    const make = (images) => themes.map((name, i) => ({
+      kicker: `主题 · ${tier.label}`, name, image: images[i],
+      pieces: [`上衣/外套｜${tier.tops[i % tier.tops.length]}`, `下装｜${tier.bottoms[i % tier.bottoms.length]}`, `鞋｜${tier.shoes}`, `配件｜${tier.extras[i % tier.extras.length]}`, `备注｜${tier.note}`],
+      reason: `<strong>${city}${dateText}平均 ${temp}°C，体感约 ${feel}°C：</strong>${tier.note}${rain >= 50 ? "降水概率较高，带折叠伞并优先快干、防滑材质。" : ""}`,
+      fit: "按实时温度自动匹配", warmth: tier.label
+    }));
+    return { women: make(womenImages), men: make(menImages) };
   }
 
   async function applyLiveContext(w) {
@@ -235,7 +263,7 @@
       if (rules[1]) rules[1].innerHTML = `<strong>${rain >= 40 ? "今天带折叠伞：" : "伞放包里备用："}</strong>${city}降水概率 ${rain}%，${wind >= 20 ? "阵风较大，选抗风伞骨。" : "步行时注意路面湿滑。"}`;
       if (rules[2]) rules[2].innerHTML = temp >= 20 ? `<strong>防晒比叠穿更重要：</strong>准备遮阳帽、墨镜、防晒霜和驱蚊用品。` : `<strong>外层尽量耐脏：</strong>下摆容易溅水，浅色衣物可喷防水喷雾。`;
       $$(".look-footer span").forEach((el) => el.textContent = temp <= 5 ? "适合 0—6°C · 实时同步" : temp <= 15 ? "适合 5—16°C · 实时同步" : "适合 16°C 以上 · 实时同步");
-      if (window.xjSetLooks) window.xjSetLooks(seasonalLooks(temp, feel, rain, city));
+      if (window.xjSetLooks) window.xjSetLooks(tierLooks(temp, feel, rain, city, w.daily?.[0]));
       const count = $(".outfit-count span"); if (count) count.textContent = `已同步：${city} ${temp}°C ${cond}`;
     }
     if (page === "checklist.html") {
