@@ -70,13 +70,18 @@
 
   function renderShortWeather(data) {
     const c = data.current, d = data.daily[0];
-    $(".page-title h1").textContent = `${data.geo.name}此刻，${c.temperature_2m}°C 的${weatherText(c.weather_code)}`;
-    $(".page-title p").textContent = `${data.source} · ${c.time} 更新`;
-    $(".location-name").innerHTML = `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 16.2C9 16.2 14 11.7 14 7.2C14 4.3 11.8 2.1 9 2.1C6.2 2.1 4 4.3 4 7.2C4 11.7 9 16.2 9 16.2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7.1" r="1.7" fill="currentColor"/></svg>${esc(data.geo.name)}<span class="pill mint"><i></i>实时数据</span>`;
-    $(".updated-time").textContent = `${c.time.slice(11, 16)} · UTC+8`;
-    $(".condition").textContent = weatherText(c.weather_code); $(".temp-big").textContent = c.temperature_2m;
-    $$(".temp-meta strong").forEach((el, i) => el.textContent = [fmtTemp(c.apparent_temperature), fmtTemp(d.max), fmtTemp(d.min)][i] || el.textContent);
-    const values = [`${c.relative_humidity_2m}<small>%</small>`, `${Math.round(c.wind_speed_10m)}<small>km/h</small>`, `${d.rain}<small>%</small>`, `${d.uv}`];
+    const selectedDate = data.search?.start || d.date;
+    const avg = Math.round((((d.max + d.min) / 2) + Number.EPSILON) * 10) / 10;
+    $(".page-title h1").textContent = `${data.geo.name} · ${selectedDate} 约 ${avg}°C 的${weatherText(d.weatherCode)}`;
+    $(".page-title p").textContent = `${data.source} · 所选日期 ${selectedDate} · 天气数据更新于 ${c.time}`;
+    $(".location-name").innerHTML = `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 16.2C9 16.2 14 11.7 14 7.2C14 4.3 11.8 2.1 9 2.1C6.2 2.1 4 4.3 4 7.2C4 11.7 9 16.2 9 16.2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7.1" r="1.7" fill="currentColor"/></svg>${esc(data.geo.name)}<span class="pill mint"><i></i>所选日期预报</span>`;
+    $(".updated-time").textContent = selectedDate;
+    $(".condition").textContent = weatherText(d.weatherCode); $(".temp-big").textContent = avg;
+    $$(".temp-meta").forEach((el) => { el.innerHTML = `<span>平均 <strong>${avg}°</strong></span><span>最高 <strong>${d.max}°</strong></span><span>最低 <strong>${d.min}°</strong></span>`; });
+    const dayHourIndices = data.hourly.time.map((t, i) => ({ t, i })).filter((x) => x.t.startsWith(d.date));
+    const midday = dayHourIndices.find((x) => x.t.includes("T14:00")) || dayHourIndices[Math.floor(dayHourIndices.length / 2)] || { i: 0 };
+    const humidityValue = data.hourly.humidity?.[midday.i] ?? c.relative_humidity_2m ?? "—";
+    const values = [`${humidityValue}<small>%</small>`, `${Math.round(c.wind_speed_10m)}<small>km/h</small>`, `${d.rain}<small>%</small>`, `${d.uv}`];
     $$(".weather-metrics .metric strong").forEach((el, i) => el.innerHTML = values[i] || el.innerHTML);
     const aqi = data.air?.us_aqi;
     if (Number.isFinite(aqi)) {
@@ -84,21 +89,31 @@
       $(".aqi-text span").textContent = `AQI · ${aqi <= 50 ? "优" : aqi <= 100 ? "良" : aqi <= 150 ? "轻度污染" : "中度污染"}`;
       const ring = $(".aqi-badge circle:last-of-type"); if (ring) ring.style.strokeDashoffset = String(302 * (1 - Math.min(100, aqi) / 100));
     }
-    const list = $(".hourly-list"); const idx = data.hourly.time.findIndex((t) => t >= c.time.slice(0, 13) + ":00");
-    if (idx >= 0) list.innerHTML = Array.from({ length: 8 }, (_, n) => idx + n).filter((i) => i < data.hourly.time.length).map((i, n) => {
+    const list = $(".hourly-list");
+    const wantedHours = ["08","10","12","14","16","18","20","22"];
+    const selectedHours = wantedHours.map((h) => dayHourIndices.find((x) => x.t.slice(11, 13) === h)).filter(Boolean);
+    if (selectedHours.length) list.innerHTML = selectedHours.map(({ t, i }, n) => {
       const rain = data.hourly.rain[i] ?? 0;
-      return `<div class="hour ${n === 0 ? "is-now" : ""}"><div class="hour-time">${n === 0 ? "现在 " + data.hourly.time[i].slice(11,16) : data.hourly.time[i].slice(11,16)}</div><div class="hour-icon" style="font-size:22px">${iconFor(data.hourly.weatherCode[i])}</div><div class="hour-temp">${data.hourly.temperature[i]}°</div><div class="rain-meter"><i style="width:${rain}%"></i></div><div class="hour-rain">${rain}%</div></div>`;
+      return `<div class="hour ${n === 3 ? "is-now" : ""}"><div class="hour-time">${t.slice(11,16)}</div><div class="hour-icon" style="font-size:22px">${iconFor(data.hourly.weatherCode[i])}</div><div class="hour-temp">${data.hourly.temperature[i]}°</div><div class="rain-meter"><i style="width:${rain}%"></i></div><div class="hour-rain">${rain}%</div></div>`;
     }).join("");
     const windStats = $$(".wind-stats .wind-stat strong");
     if (windStats.length >= 2) { windStats[0].textContent = `${c.wind_speed_10m} km/h`; windStats[1].textContent = `${c.wind_gusts_10m} km/h`; }
     const compass = $(".compass-center strong"); if (compass) compass.textContent = `${Math.max(1, Math.min(8, Math.round(c.wind_speed_10m / 5)))}级`;
-    const humidity = $(".gauge-center strong"); if (humidity) humidity.textContent = `${c.relative_humidity_2m}%`;
+    const humidity = $(".gauge-center strong"); if (humidity) humidity.textContent = `${humidityValue}%`;
+    const comfort = $$(".comfort-row strong");
+    if (comfort.length >= 3) {
+      const dew = Math.round((avg - (100 - Number(humidityValue)) / 5) * 10) / 10;
+      comfort[0].textContent = `约 ${dew}°C`;
+      comfort[1].textContent = avg >= 25 ? "闷热，选轻薄速干衣物" : avg >= 15 ? "舒适，早晚可备薄外套" : avg >= 5 ? "偏冷，注意分层保暖" : "湿冷，注意头颈保暖";
+      comfort[2].textContent = d.rain >= 60 ? "不适宜" : "一般";
+    }
     const forecast = $(".forecast-list");
     if (forecast && data.daily.length) forecast.innerHTML = data.daily.slice(0, 4).map((day, i) => {
       const date = new Date(day.date + "T12:00:00+08:00");
-      return `<div class="forecast-day ${i === 0 ? "is-today" : ""}"><div class="forecast-date"><strong>${i === 0 ? "今天" : i === 1 ? "明天" : WEEK[date.getDay()]}</strong><span>${day.date.slice(5).replace("-","/")} · ${WEEK[date.getDay()]}</span></div><div class="forecast-middle"><div class="forecast-icon" style="font-size:27px">${iconFor(day.weatherCode)}</div><div class="forecast-temp"><strong>${day.max}°</strong><span>${day.min}°</span></div></div><div class="forecast-rain"><span>${weatherText(day.weatherCode)}</span><span>降水 ${day.rain}%</span></div></div>`;
+      return `<div class="forecast-day ${i === 0 ? "is-today" : ""}"><div class="forecast-date"><strong>${i === 0 ? "所选日" : i === 1 ? "后一天" : WEEK[date.getDay()]}</strong><span>${day.date.slice(5).replace("-","/")} · ${WEEK[date.getDay()]}</span></div><div class="forecast-middle"><div class="forecast-icon" style="font-size:27px">${iconFor(day.weatherCode)}</div><div class="forecast-temp"><strong>${day.max}°</strong><span>${day.min}°</span></div></div><div class="forecast-rain"><span>${weatherText(day.weatherCode)}</span><span>降水 ${day.rain}%</span></div></div>`;
     }).join("");
-    $(".advice-strip p").innerHTML = `<strong>${esc(data.geo.name)}实时提示：</strong>${weatherText(c.weather_code)}，体感 ${c.apparent_temperature}°C，降水概率 ${d.rain}%。${d.rain >= 50 ? "优先室内点位并带伞。" : "适合按原计划步行。"}`;
+    $(".advice-strip p").innerHTML = `<strong>${esc(data.geo.name)} ${selectedDate} 提示：</strong>${weatherText(d.weatherCode)}，平均 ${avg}°C（最高 ${d.max}° / 最低 ${d.min}°），降水概率 ${d.rain}%。${d.rain >= 50 ? "优先室内点位并带伞。" : "适合按原计划步行。"}`;
+    const footerSpans = $$(".hourly-footer > span"); if (footerSpans.length) footerSpans[footerSpans.length - 1].textContent = `所选日期午后约 ${d.max}°C`;
   }
 
   async function initWeather(existing) {
@@ -144,15 +159,23 @@
     } else {
       window.__xjWeatherRender = renderShortWeather;
       const form = $("#weather-search");
+      const cityInput = $('input[aria-label="目的地城市"]', form);
+      const dateInput = $('.date-filter input', form);
+      const todayShanghai = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+      if (dateInput && !dateInput.value) dateInput.value = todayShanghai;
       form.addEventListener("submit", async (e) => {
-        e.preventDefault(); e.stopImmediatePropagation(); const city = $("input", form).value.trim() || "杭州"; notify("正在获取实时天气并同步到全部功能…");
+        e.preventDefault(); e.stopImmediatePropagation(); const city = cityInput.value.trim() || "杭州"; const start = dateInput.value || todayShanghai; notify(`正在获取${start} 的天气并同步到全部功能…`);
         try {
-          const data = await api(`/api/weather?city=${encodeURIComponent(city)}&days=4`); data.fetchedAt = new Date().toISOString(); data.search = { city, days: 4, start: "" };
-          renderShortWeather(data); await saveState("weather", { city, days: 4, start: "", updatedAt: data.current.time, snapshot: data });
-          applyLiveContext(data); notify("实时天气已更新，穿搭、清单、交通、行程等页面已同步。");
+          const data = await api(`/api/weather?city=${encodeURIComponent(city)}&days=4&start=${encodeURIComponent(start)}`); data.fetchedAt = new Date().toISOString(); data.search = { city, days: 4, start };
+          renderShortWeather(data); await saveState("weather", { city, days: 4, start, updatedAt: data.current.time, snapshot: data });
+          applyLiveContext(data); notify(`${start} 的天气已更新，穿搭、清单、交通、行程等页面已同步。`);
         } catch (e) { console.error(e); notify(`天气获取失败：${e.message}`); }
       }, true);
-      if (existing?.current) { $("input", form).value = existing.search?.city || existing.city; renderShortWeather(existing); }
+      if (existing?.current) {
+        cityInput.value = existing.search?.city || existing.city;
+        dateInput.value = existing.search?.start || existing.daily?.[0]?.date || todayShanghai;
+        renderShortWeather(existing);
+      }
     }
   }
 
@@ -190,7 +213,10 @@
         ? `${cleanCity} · ${planDays}天多日远行`
         : `${cleanCity} · 一日短途`;
     }
-    const temp = w.current.temperature_2m, feel = w.current.apparent_temperature, code = w.current.weather_code;
+    const selectedDay = w.daily?.[0];
+    const temp = selectedDay ? Math.round(((selectedDay.max + selectedDay.min) / 2) * 10) / 10 : w.current.temperature_2m;
+    const feel = selectedDay ? Math.round((temp - 0.8) * 10) / 10 : w.current.apparent_temperature;
+    const code = selectedDay?.weatherCode ?? w.current.weather_code;
     const cond = weatherText(code), rain = w.daily?.[0]?.rain ?? 0, hum = w.current.relative_humidity_2m ?? "—", wind = w.current.wind_speed_10m ?? "—";
     const summary = `${city} · ${cond} ${temp}°C · 降水 ${rain}% · 湿度 ${hum}%`;
     if (page === "outfits.html") {

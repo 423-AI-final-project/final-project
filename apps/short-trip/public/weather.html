@@ -6,6 +6,15 @@
   <title>天气实况 · 行间</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    .searchbox { min-width: 610px; }
+    .searchbox .date-filter {
+      display: flex; align-items: center; gap: 7px; padding: 0 10px;
+      border-left: 1px solid rgba(23,61,57,.12); border-right: 1px solid rgba(23,61,57,.12);
+    }
+    .searchbox .date-filter span { color: rgba(23,61,57,.48); font-size: 8px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+    .searchbox .date-filter input { width: 126px; font-size: 10px; font-weight: 700; }
+  </style>
 </head>
 <body>
   <div class="m1-page">
@@ -66,6 +75,7 @@
             <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
           <input value="杭州" aria-label="目的地城市" placeholder="输入国内目的地，例如：成都">
+          <label class="date-filter"><span>日期</span><input type="date" aria-label="选择出行日期"></label>
           <button type="submit">查看天气</button>
         </form>
       </section>
