@@ -7,11 +7,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body data-food-city="杭州">
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
           <span class="brand-mark" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
@@ -25,14 +25,15 @@
         <nav class="main-nav" aria-label="短途出行功能导航">
           <a href="weather.html">天气</a>
           <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
           <a href="transport.html">交通</a>
           <a class="is-active" href="food-wheel.html">美食</a>
-          <a href="itinerary.html">行程</a>
           <a href="checklist.html">清单</a>
           <a href="budget.html">预算</a>
         </nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
@@ -51,7 +52,7 @@
         <div class="page-title">
           <div class="eyebrow2">04 / Food roulette · 美食转盘</div>
           <h1>今天吃什么？让转盘替你决定</h1>
-          <p>基于杭州本地特色与常见餐食生成 · 覆盖酸、甜、苦、辣、鲜、咸，选择困难时直接转一下</p>
+          <p>只推荐真实菜名与地方风味 · 覆盖酸、甜、苦、辣、鲜、咸，点击任意美食再查看对应店铺</p>
         </div>
         <div class="page-tools">
           <span class="pill mint"><i></i>杭州 · 12 道候选</span>
@@ -90,6 +91,7 @@
               <span id="result-kicker">还没开始选择</span>
               <strong id="result-name">交给今天的运气</strong>
               <p id="result-reason">点击中间的“转一下”，转盘会从 12 道候选中随机选出一份。</p>
+              <button class="result-shops-btn" id="result-shops" type="button" disabled>先转或点一道菜</button>
             </div>
             <span class="result-badge" id="result-badge">等待转动</span>
           </div>
@@ -105,7 +107,7 @@
               转盘上的 12 种味道
             </h2>
             <div class="flavor-legend" aria-label="风味标签">
-              <span>酸甜</span><span>清鲜</span><span>微苦</span><span>香辣</span><span>甜糯</span>
+              <span>酸甜</span><span>清鲜</span><span>微苦</span><span>香辣</span><span>甜糯</span><span class="food-click-hint">点击菜名看店铺</span>
             </div>
           </div>
 
@@ -174,73 +176,22 @@
         </article>
       </section>
     </main>
+
+    <div class="food-shop-modal" id="food-shop-modal" aria-hidden="true">
+      <div class="food-shop-backdrop" data-close-food-modal></div>
+      <section class="food-shop-dialog" role="dialog" aria-modal="true" aria-labelledby="food-shop-title">
+        <button class="food-shop-close" id="food-shop-close" type="button" aria-label="关闭店铺列表">×</button>
+        <div class="food-shop-head">
+          <span class="food-shop-city" id="food-shop-city">当前城市 · 点击美食后展示门店</span>
+          <h2 id="food-shop-title">对应店铺</h2>
+          <p id="food-shop-sub">点击某道美食后，再按城市检索对应餐饮门店。</p>
+        </div>
+        <div class="food-shop-list" id="food-shop-list"></div>
+      </section>
+    </div>
   </div>
 
-  <script>
-    let foods = [
-      { name: "西湖醋鱼", flavor: "酸甜 · 杭帮经典", icon: "鱼", reason: "鱼肉鲜嫩，糖醋汁开胃，想吃招牌杭帮菜时选它。" },
-      { name: "片儿川", flavor: "鲜咸 · 热汤面食", icon: "面", reason: "笋片、雪菜和瘦肉组成杭州日常面食，一碗就很暖。" },
-      { name: "龙井虾仁", flavor: "清鲜 · 茶香", icon: "虾", reason: "虾仁弹嫩带茶香，不吃辣、偏爱清淡时最合适。" },
-      { name: "定胜糕", flavor: "甜 · 软糯", icon: "糕", reason: "小巧不撑，适合作为饭后甜点或路上加餐。" },
-      { name: "桂花糖藕", flavor: "甜 · 桂花香", icon: "藕", reason: "甜润软糯，是很有江南气质的传统小吃。" },
-      { name: "葱包桧", flavor: "咸香 · 街头小吃", icon: "饼", reason: "薄饼卷油条和葱段，拿着就能吃，适合边走边逛。" },
-      { name: "酸菜鱼", flavor: "酸辣 · 开胃", icon: "酸", reason: "酸香带辣、鱼肉细嫩，想吃点刺激味道时选它。" },
-      { name: "川味火锅", flavor: "麻辣 · 热闹", icon: "辣", reason: "选择丰富、热气足，适合多人同行时吃一顿热锅。" },
-      { name: "宋嫂鱼羹", flavor: "酸鲜 · 热汤", icon: "羹", reason: "细滑鱼羹带酸鲜味，湿冷天气里喝一碗尤其舒服。" },
-      { name: "叫花鸡", flavor: "咸香 · 经典菜", icon: "鸡", reason: "带荷叶清香的经典菜，适合坐下来认真吃一顿正餐。" },
-      { name: "抹茶提拉米苏", flavor: "微苦 · 甜点", icon: "茶", reason: "茶香压住奶油的甜，适合下午找家店坐下休息。" },
-      { name: "陈皮红豆沙", flavor: "微甜 · 微苦回甘", icon: "豆", reason: "红豆绵密、陈皮回甘，是冷天里温和的热甜品。" }
-    ];
-
-    const wheelDisc = document.querySelector("#wheel-disc");
-    const wheelLabels = document.querySelector("#wheel-labels");
-    const spinButton = document.querySelector("#spin-button");
-    const tiles = [...document.querySelectorAll(".food-tile")];
-    let rotation = 0;
-    let spinning = false;
-    const labelMarkup = (food, index) => {
-      const rad = (index * 30) * Math.PI / 180;
-      const x = Math.sin(rad) * 150, y = -Math.cos(rad) * 150;
-      return `<span class="wheel-label" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);transform:translate(-50%,-50%) rotate(${-(rotation % 360)}deg)">${String(food.name).slice(0, 7)}</span>`;
-    };
-
-    window.xjSetFoods = (next) => {
-      foods.splice(0, foods.length, ...next);
-      wheelLabels.innerHTML = foods.map((food, index) => labelMarkup(food, index)).join("");
-      tiles.forEach((tile, index) => {
-        const food = foods[index]; if (!food) return;
-        tile.dataset.group = food.category || "";
-        const title = tile.querySelector("h3"); if (title) title.textContent = food.name;
-        const desc = tile.querySelector("p"); if (desc) desc.textContent = food.reason;
-        const flavors = tile.querySelectorAll(".food-flavors span");
-        if (flavors.length) flavors[0].textContent = food.flavor.split(" · ")[0];
-        tile.style.display = "";
-      });
-    };
-
-    wheelLabels.innerHTML = foods.map((food, index) => labelMarkup(food, index)).join("");
-
-    spinButton.addEventListener("click", () => {
-      if (spinning) return;
-      spinning = true;
-      const index = Math.floor(Math.random() * foods.length);
-      const targetCenter = index * 30;
-      const current = ((rotation % 360) + 360) % 360;
-      const delta = (360 - targetCenter - current + 360) % 360;
-      rotation += 360 * 5 + delta;
-      wheelDisc.style.transform = `rotate(${rotation}deg)`;
-      wheelLabels.querySelectorAll(".wheel-label").forEach((label) => {
-        label.style.transform = `translate(-50%,-50%) rotate(${-(rotation % 360)}deg)`;
-      });
-      tiles.forEach((tile, tileIndex) => tile.classList.toggle("is-winner", tileIndex === index));
-      document.querySelector("#result-kicker").textContent = "转盘帮你选中了";
-      document.querySelector("#result-name").textContent = foods[index].name;
-      document.querySelector("#result-reason").textContent = foods[index].reason;
-      document.querySelector("#result-icon").textContent = foods[index].icon;
-      document.querySelector("#result-badge").textContent = foods[index].flavor.split(" · ")[0];
-      setTimeout(() => { spinning = false; }, 950);
-    });
-  </script>
+  <script src="assets/food-wheel.js"></script>
   <script src="assets/app.js" defer></script>
 </body>
 </html>

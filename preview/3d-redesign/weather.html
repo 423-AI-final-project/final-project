@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原天气页 · 动态天气叠加层 · 竞赛效果稿</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #fff8e8;
+    }
+
+    .original-page {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: url("screenshots/_original-weather-base.png") center / 100% 100% no-repeat;
+    }
+
+    .weather-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .sky-tint {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .4s ease;
+      background: linear-gradient(180deg, rgba(55, 136, 181, .24), rgba(125, 191, 215, .08) 46%, rgba(255, 255, 255, 0) 74%);
+      mix-blend-mode: multiply;
+    }
+
+    [data-weather="light"] .sky-tint { opacity: .3; }
+    [data-weather="partly"] .sky-tint { opacity: .12; }
+    [data-weather="overcast"] .sky-tint {
+      opacity: .42;
+      background: linear-gradient(180deg, rgba(95, 139, 160, .2), rgba(198, 218, 225, .08) 48%, rgba(255, 255, 255, 0) 76%);
+    }
+    [data-weather="fog"] .sky-tint {
+      opacity: .52;
+      background: linear-gradient(180deg, rgba(151, 183, 195, .32), rgba(238, 244, 245, .22) 52%, rgba(255, 255, 255, 0) 84%);
+    }
+    [data-weather="snow"] .sky-tint {
+      opacity: .34;
+      background: linear-gradient(180deg, rgba(128, 175, 200, .22), rgba(255, 255, 255, .05) 66%, transparent 84%);
+    }
+    [data-weather="sleet"] .sky-tint { opacity: .44; }
+    [data-weather="mid"] .sky-tint { opacity: .55; }
+    [data-weather="storm"] .sky-tint { opacity: .92; }
+    [data-weather="windy"] .sky-tint { opacity: .16; }
+
+    .sun-rays {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: repeating-conic-gradient(
+        from 205deg at calc(100% - 56px) 98px,
+        rgba(255, 242, 172, .24) 0deg 4deg,
+        transparent 4deg 16deg
+      );
+      -webkit-mask-image: radial-gradient(circle at calc(100% - 56px) 98px, #000 0 7%, rgba(0, 0, 0, .72) 18%, transparent 62%);
+      mask-image: radial-gradient(circle at calc(100% - 56px) 98px, #000 0 7%, rgba(0, 0, 0, .72) 18%, transparent 62%);
+      mix-blend-mode: screen;
+      transition: opacity .4s ease;
+      animation: sunRayTurn 32s linear infinite;
+    }
+
+    [data-weather="sunny"] .sun-rays { opacity: .48; }
+    [data-weather="partly"] .sun-rays { opacity: .36; }
+    [data-weather="windy"] .sun-rays { opacity: .24; }
+    [data-weather="overcast"] .sun-rays { opacity: .10; }
+    [data-weather="fog"] .sun-rays { opacity: 0; }
+    [data-weather="snow"] .sun-rays { opacity: .04; }
+    [data-weather="sleet"] .sun-rays { opacity: .02; }
+    [data-weather="light"] .sun-rays { opacity: .12; }
+    [data-weather="mid"] .sun-rays { opacity: .04; }
+    [data-weather="storm"] .sun-rays { opacity: 0; }
+
+    @keyframes sunRayTurn {
+      to { transform: rotate(6deg); }
+    }
+
+    .sun-glow {
+      position: absolute;
+      right: 64px;
+      top: 54px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 244, 175, .90) 0, rgba(255, 219, 91, .48) 27%, rgba(255, 213, 87, .14) 48%, transparent 70%);
+      filter: blur(7px);
+      mix-blend-mode: screen;
+      opacity: .5;
+      transition: opacity .4s ease, transform .4s ease;
+      animation: sunBreath 6s ease-in-out infinite;
+    }
+
+    [data-weather="sunny"] .sun-glow { opacity: 1; transform: scale(1.14); }
+    [data-weather="partly"] .sun-glow { opacity: .78; transform: scale(1.02); }
+    [data-weather="windy"] .sun-glow { opacity: .52; transform: scale(.96); }
+    [data-weather="overcast"] .sun-glow { opacity: .16; transform: scale(.8); }
+    [data-weather="fog"] .sun-glow { opacity: .1; transform: scale(.8); }
+    [data-weather="snow"] .sun-glow { opacity: .14; transform: scale(.8); }
+    [data-weather="sleet"] .sun-glow { opacity: .05; transform: scale(.76); }
+    [data-weather="light"] .sun-glow { opacity: .38; transform: scale(.92); }
+    [data-weather="mid"] .sun-glow { opacity: .16; transform: scale(.78); }
+    [data-weather="storm"] .sun-glow { opacity: .02; transform: scale(.68); }
+
+    @keyframes sunBreath {
+      0%, 100% { filter: blur(7px); }
+      50% { filter: blur(11px); }
+    }
+
+    .sun-disc {
+      position: absolute;
+      z-index: 4;
+      right: 19px;
+      top: 63px;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #fffde8 0 14%, #ffe67a 37%, #ffc645 66%, #f2a02e 100%);
+      box-shadow:
+        inset -8px -10px 15px rgba(211, 111, 28, .38),
+        inset 5px 5px 10px rgba(255, 255, 255, .55),
+        0 0 0 9px rgba(255, 235, 139, .22),
+        0 0 42px rgba(255, 218, 97, .72);
+      opacity: 0;
+      transform: scale(.86);
+      transition: opacity .4s ease, transform .4s ease;
+    }
+
+    .sun-disc::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .34);
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, .22);
+    }
+
+    [data-weather="sunny"] .sun-disc { opacity: .96; transform: scale(1); }
+    [data-weather="partly"] .sun-disc { opacity: .92; transform: scale(.98); }
+    [data-weather="windy"] .sun-disc { opacity: .62; transform: scale(.94); }
+    [data-weather="overcast"] .sun-disc { opacity: .18; transform: scale(.88); }
+    [data-weather="fog"] .sun-disc { opacity: .08; transform: scale(.82); }
+    [data-weather="snow"] .sun-disc { opacity: .1; transform: scale(.82); }
+    [data-weather="sleet"] .sun-disc { opacity: 0; }
+    [data-weather="light"] .sun-disc { opacity: .28; transform: scale(.84); }
+    [data-weather="mid"] .sun-disc { opacity: .08; transform: scale(.78); }
+    [data-weather="storm"] .sun-disc { opacity: 0; }
+
+    .cloud-veil {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .52);
+      filter: blur(28px);
+      opacity: .28;
+      transition: opacity .4s ease, background .4s ease;
+      animation: cloudDrift 11s ease-in-out infinite;
+    }
+
+    .veil-a {
+      right: 70px;
+      top: 90px;
+      width: 420px;
+      height: 150px;
+    }
+
+    .veil-b {
+      left: 46%;
+      top: 300px;
+      width: 310px;
+      height: 110px;
+      opacity: .2;
+      animation-direction: reverse;
+      animation-duration: 14s;
+    }
+
+    [data-weather="light"] .cloud-veil { opacity: .36; }
+    [data-weather="overcast"] .cloud-veil { opacity: .42; background: rgba(244, 250, 251, .66); }
+    [data-weather="partly"] .cloud-veil { opacity: .22; }
+    [data-weather="fog"] .cloud-veil { opacity: .55; background: rgba(240, 247, 249, .8); }
+    [data-weather="snow"] .cloud-veil { opacity: .42; }
+    [data-weather="sleet"] .cloud-veil { opacity: .48; }
+    [data-weather="windy"] .cloud-veil { opacity: .3; }
+    [data-weather="mid"] .cloud-veil { opacity: .44; }
+    [data-weather="storm"] .cloud-veil { opacity: .5; background: rgba(226, 240, 243, .56); }
+
+    @keyframes cloudDrift {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 22px -8px; }
+    }
+
+    .floating-cloud {
+      position: absolute;
+      z-index: 7;
+      border-radius: 999px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .99), rgba(226, 242, 247, .88) 64%, rgba(188, 219, 231, .68));
+      box-shadow:
+        inset 0 -8px 13px rgba(128, 172, 190, .32),
+        0 15px 24px rgba(66, 109, 125, .18);
+      opacity: 0;
+      filter: blur(.08px);
+      transition: opacity .45s ease;
+      animation: floatingCloud 8s ease-in-out infinite;
+    }
+
+    .floating-cloud::before,
+    .floating-cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .99), rgba(220, 238, 244, .88));
+      box-shadow: inset -6px -7px 11px rgba(139, 180, 195, .32);
+    }
+
+    .cloud-a {
+      left: 536px;
+      top: 91px;
+      width: 210px;
+      height: 43px;
+      --cloud-op: .86;
+      --drift: 28px;
+      animation-delay: -1.2s;
+    }
+
+    .cloud-a::before { left: 33px; top: -25px; width: 92px; height: 61px; }
+    .cloud-a::after { right: 31px; top: -19px; width: 78px; height: 52px; }
+
+    .cloud-b {
+      right: 18px;
+      top: 96px;
+      width: 156px;
+      height: 36px;
+      --cloud-op: .82;
+      --drift: -22px;
+      animation-direction: reverse;
+      animation-delay: -3.7s;
+      animation-duration: 9.4s;
+    }
+
+    .cloud-b::before { left: 24px; top: -20px; width: 70px; height: 47px; }
+    .cloud-b::after { right: 22px; top: -14px; width: 56px; height: 38px; }
+
+    .cloud-c {
+      left: 691px;
+      top: 102px;
+      width: 112px;
+      height: 29px;
+      --cloud-op: .76;
+      --drift: 20px;
+      animation-delay: -5s;
+      animation-duration: 10.6s;
+      filter: blur(.55px);
+    }
+
+    .cloud-c::before { left: 17px; top: -15px; width: 50px; height: 35px; }
+    .cloud-c::after { right: 16px; top: -11px; width: 43px; height: 29px; }
+
+    .cloud-d {
+      left: 418px;
+      top: 68px;
+      width: 128px;
+      height: 28px;
+      --cloud-op: .70;
+      --drift: -18px;
+      animation-direction: reverse;
+      animation-delay: -2.4s;
+      animation-duration: 9.8s;
+    }
+
+    .cloud-d::before { left: 18px; top: -15px; width: 58px; height: 38px; }
+    .cloud-d::after { right: 18px; top: -11px; width: 48px; height: 31px; }
+
+    .cloud-e {
+      left: 1034px;
+      top: 67px;
+      width: 138px;
+      height: 29px;
+      --cloud-op: .64;
+      --drift: 24px;
+      animation-delay: -6.1s;
+      animation-duration: 11.2s;
+    }
+
+    .cloud-e::before { left: 20px; top: -16px; width: 62px; height: 40px; }
+    .cloud-e::after { right: 20px; top: -12px; width: 52px; height: 32px; }
+
+    .cloud-f {
+      left: 112px;
+      bottom: 16px;
+      width: 154px;
+      height: 27px;
+      --cloud-op: .56;
+      --drift: -20px;
+      animation-direction: reverse;
+      animation-delay: -4.4s;
+      animation-duration: 12s;
+      filter: blur(.38px);
+    }
+
+    .cloud-f::before { left: 22px; top: -15px; width: 64px; height: 38px; }
+    .cloud-f::after { right: 20px; top: -10px; width: 50px; height: 30px; }
+
+    .cloud-g {
+      right: 76px;
+      bottom: 24px;
+      width: 132px;
+      height: 25px;
+      --cloud-op: .52;
+      --drift: 16px;
+      animation-delay: -7.5s;
+      animation-duration: 12.8s;
+      filter: blur(.45px);
+    }
+
+    .cloud-g::before { left: 19px; top: -14px; width: 55px; height: 35px; }
+    .cloud-g::after { right: 18px; top: -10px; width: 46px; height: 28px; }
+
+    [data-weather="overcast"] .floating-cloud { opacity: var(--cloud-op, .58); }
+    [data-weather="partly"] .floating-cloud { opacity: calc(var(--cloud-op) * .72); }
+    [data-weather="fog"] .floating-cloud { opacity: .24; }
+    [data-weather="snow"] .floating-cloud { opacity: calc(var(--cloud-op) * .74); }
+    [data-weather="sleet"] .floating-cloud { opacity: calc(var(--cloud-op) * .62); }
+    [data-weather="windy"] .floating-cloud { opacity: calc(var(--cloud-op) * .7); animation-duration: 4.6s; }
+    [data-weather="sunny"] .cloud-b { opacity: .20; }
+    [data-weather="light"] .cloud-c { opacity: .18; }
+
+    @keyframes floatingCloud {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-.4deg); }
+      50% { transform: translate3d(var(--drift, 22px), -8px, 0) rotate(.8deg); }
+    }
+
+    .fog-layer,
+    .wind-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .45s ease;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .fog-band {
+      position: absolute;
+      left: -22%;
+      width: 145%;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, .84) 0, rgba(238, 246, 248, .56) 44%, transparent 72%);
+      filter: blur(22px);
+      animation: fogDrift 10s ease-in-out infinite alternate;
+    }
+    .fog-band:nth-child(1) { top: 11%; animation-delay: -2s; }
+    .fog-band:nth-child(2) { top: 39%; width: 132%; left: -10%; animation-delay: -5s; opacity: .86; }
+    .fog-band:nth-child(3) { top: 64%; width: 152%; left: -30%; animation-delay: -8s; opacity: .74; }
+    [data-weather="fog"] .fog-layer { opacity: 1; }
+    [data-weather="overcast"] .fog-layer { opacity: .18; }
+    [data-weather="sleet"] .fog-layer { opacity: .25; }
+
+    @keyframes fogDrift {
+      0% { transform: translateX(-5%) scaleY(.88); }
+      100% { transform: translateX(8%) scaleY(1.12); }
+    }
+
+    .wind-streak {
+      position: absolute;
+      left: -34%;
+      width: var(--w, 360px);
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .86), rgba(75, 142, 173, .48), transparent);
+      filter: blur(.35px);
+      animation: windSweep var(--dur, 3.2s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    .wind-streak:nth-child(1) { top: 15%; --w: 330px; --dur: 3.4s; }
+    .wind-streak:nth-child(2) { top: 34%; --w: 440px; --dur: 2.8s; --delay: -1.1s; opacity: .75; }
+    .wind-streak:nth-child(3) { top: 58%; --w: 280px; --dur: 3.8s; --delay: -2.3s; opacity: .58; }
+    .wind-streak:nth-child(4) { top: 78%; --w: 510px; --dur: 3s; --delay: -.7s; opacity: .7; }
+    [data-weather="windy"] .wind-layer { opacity: .95; }
+    [data-weather="storm"] .wind-layer { opacity: .3; }
+
+    @keyframes windSweep {
+      0% { transform: translateX(0) skewX(-8deg); }
+      100% { transform: translateX(170vw) skewX(-8deg); }
+    }
+
+    .snow-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flake {
+      position: absolute;
+      top: -8vh;
+      left: var(--x);
+      width: var(--size, 5px);
+      height: var(--size, 5px);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .95);
+      box-shadow: 0 0 7px rgba(255, 255, 255, .78);
+      opacity: var(--op, .82);
+      animation: snowFall var(--dur, 6s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10vh, 0); opacity: 0; }
+      10% { opacity: var(--op, .82); }
+      100% { transform: translate3d(var(--drift, 34px), 112vh, 0); opacity: .72; }
+    }
+
+    [data-weather="snow"] .puddle-sheen,
+    [data-weather="sleet"] .puddle-sheen {
+      opacity: .72;
+      background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .78));
+    }
+
+    .rain-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .drop {
+      position: absolute;
+      top: -24vh;
+      left: var(--x);
+      width: var(--w, 1.7px);
+      height: var(--len, 32px);
+      border-radius: 99px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(46, 130, 182, .92));
+      opacity: var(--op, .66);
+      filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .55));
+      animation: rainFall var(--dur, 1s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    [data-weather="storm"] .drop {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .02), rgba(31, 105, 159, .98));
+    }
+
+    @keyframes rainFall {
+      0% { transform: translate3d(0, -26vh, 0) rotate(6deg); opacity: 0; }
+      9% { opacity: var(--op, .66); }
+      100% { transform: translate3d(-82px, 128vh, 0) rotate(6deg); opacity: .7; }
+    }
+
+    .puddle-sheen {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 128px;
+      opacity: 0;
+      transition: opacity .35s ease;
+      background:
+        radial-gradient(ellipse at 21% 100%, rgba(140, 204, 222, .32), transparent 32%),
+        radial-gradient(ellipse at 63% 100%, rgba(114, 188, 211, .30), transparent 36%),
+        linear-gradient(180deg, transparent, rgba(108, 176, 199, .16));
+      mix-blend-mode: multiply;
+    }
+
+    [data-weather="light"] .puddle-sheen { opacity: .42; }
+    [data-weather="mid"] .puddle-sheen { opacity: .7; }
+    [data-weather="storm"] .puddle-sheen { opacity: 1; }
+
+    .ripple {
+      position: absolute;
+      bottom: var(--bottom, 22px);
+      left: var(--x, 50%);
+      width: var(--size, 34px);
+      height: calc(var(--size, 34px) * .34);
+      border: 2px solid rgba(255, 255, 255, .82);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      animation: rippleOut 2.2s ease-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes rippleOut {
+      0% { transform: translateX(-50%) scale(.3); opacity: .86; }
+      100% { transform: translateX(-50%) scale(2.5); opacity: 0; }
+    }
+
+    .lightning {
+      position: absolute;
+      z-index: 12;
+      right: 34px;
+      top: 78px;
+      width: 70px;
+      height: 136px;
+      opacity: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 246, 180, .95));
+    }
+
+    [data-weather="storm"] .lightning {
+      opacity: .82;
+      animation: lightningPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes lightningPulse {
+      0%, 100% { opacity: .84; transform: scale(1); }
+      43% { opacity: 1; transform: scale(1.04); }
+      52% { opacity: .58; }
+      61% { opacity: .98; }
+    }
+
+    .sunny-motes {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+
+    [data-weather="sunny"] .sunny-motes { opacity: 1; }
+
+    .sunny-motes i {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 247, 182, .86);
+      box-shadow: 0 0 12px rgba(255, 225, 103, .75);
+      animation: moteFloat 4.8s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .sunny-motes i:nth-child(1) { left: 76%; top: 20%; }
+    .sunny-motes i:nth-child(2) { left: 84%; top: 31%; animation-delay: .8s; }
+    .sunny-motes i:nth-child(3) { left: 69%; top: 37%; animation-delay: 1.5s; }
+    .sunny-motes i:nth-child(4) { left: 91%; top: 18%; animation-delay: 2.1s; }
+    .sunny-motes i:nth-child(5) { left: 58%; top: 17%; animation-delay: 2.8s; }
+
+    @keyframes moteFloat {
+      0%, 100% { transform: translateY(0) scale(.75); opacity: .4; }
+      50% { transform: translateY(-13px) scale(1.15); opacity: .96; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body data-weather="mid">
+  <div class="original-page" aria-hidden="true"></div>
+
+  <div class="weather-layer" aria-hidden="true">
+    <div class="sky-tint"></div>
+    <div class="sun-rays"></div>
+    <div class="sun-glow"></div>
+    <div class="sun-disc"></div>
+    <div class="cloud-veil veil-a"></div>
+    <div class="cloud-veil veil-b"></div>
+    <div class="fog-layer"><i class="fog-band"></i><i class="fog-band"></i><i class="fog-band"></i></div>
+    <div class="wind-layer"><i class="wind-streak"></i><i class="wind-streak"></i><i class="wind-streak"></i><i class="wind-streak"></i></div>
+    <div class="floating-cloud cloud-a"></div>
+    <div class="floating-cloud cloud-b"></div>
+    <div class="floating-cloud cloud-c"></div>
+    <div class="floating-cloud cloud-d"></div>
+    <div class="floating-cloud cloud-e"></div>
+    <div class="floating-cloud cloud-f"></div>
+    <div class="floating-cloud cloud-g"></div>
+    <div class="sunny-motes"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="rain-layer" id="rain-layer"></div>
+    <div class="snow-layer" id="snow-layer"></div>
+    <div class="puddle-sheen">
+      <span class="ripple" style="--x:10%;--bottom:18px;--size:36px;--delay:.1s;"></span>
+      <span class="ripple" style="--x:27%;--bottom:38px;--size:28px;--delay:.8s;"></span>
+      <span class="ripple" style="--x:43%;--bottom:14px;--size:44px;--delay:1.4s;"></span>
+      <span class="ripple" style="--x:58%;--bottom:32px;--size:30px;--delay:.4s;"></span>
+      <span class="ripple" style="--x:73%;--bottom:20px;--size:40px;--delay:1.8s;"></span>
+      <span class="ripple" style="--x:88%;--bottom:42px;--size:27px;--delay:2.2s;"></span>
+    </div>
+    <svg class="lightning" viewBox="0 0 96 172" fill="none">
+      <path d="M58 2L20 86H49L37 170L82 66H53L58 2Z" fill="#fff8b8" stroke="#ffe06a" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const states = {
+        sunny: { body: "sunny", drops: 0, splash: 0 },
+        partly: { body: "partly", drops: 0, splash: 0 },
+        overcast: { body: "overcast", drops: 0, splash: 0 },
+        fog: { body: "fog", drops: 0, splash: 0 },
+        light: { body: "light", drops: 28, splash: 2 },
+        mid: { body: "mid", drops: 66, splash: 4 },
+        storm: { body: "storm", drops: 122, splash: 6 },
+        snow: { body: "snow", drops: 0, flakes: 68, splash: 0 },
+        sleet: { body: "sleet", drops: 26, flakes: 38, splash: 2 },
+        windy: { body: "windy", drops: 0, splash: 0 }
+      };
+
+      let seed = 20261220;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      function applyState(key) {
+        const config = states[key] || states.mid;
+        const storm = key === "storm";
+        const light = key === "light";
+        document.body.dataset.weather = config.body;
+
+        const layer = document.getElementById("rain-layer");
+        layer.innerHTML = "";
+        for (let i = 0; i < config.drops; i++) {
+          const drop = document.createElement("span");
+          drop.className = "drop";
+          const len = (storm ? 40 : light ? 16 : 26) + rand() * (storm ? 42 : light ? 12 : 22);
+          const dur = (storm ? .48 : light ? 1.25 : .88) + rand() * (storm ? .26 : light ? .42 : .34);
+          drop.style.setProperty("--x", `${-4 + rand() * 108}%`);
+          drop.style.setProperty("--len", `${len}px`);
+          drop.style.setProperty("--w", `${storm ? 2.1 + rand() * .4 : light ? 1.15 : 1.55}px`);
+          drop.style.setProperty("--dur", `${dur}s`);
+          drop.style.setProperty("--delay", `${-rand() * 2.2}s`);
+          drop.style.setProperty("--op", `${(storm ? .70 : light ? .44 : .58) + rand() * .26}`);
+          layer.appendChild(drop);
+        }
+
+        const snowLayer = document.getElementById("snow-layer");
+        snowLayer.innerHTML = "";
+        for (let i = 0; i < (config.flakes || 0); i++) {
+          const flake = document.createElement("span");
+          flake.className = "flake";
+          flake.style.setProperty("--x", `${rand() * 102}%`);
+          flake.style.setProperty("--size", `${3 + rand() * 4}px`);
+          flake.style.setProperty("--dur", `${5 + rand() * 5}s`);
+          flake.style.setProperty("--delay", `${-rand() * 7}s`);
+          flake.style.setProperty("--op", `${.45 + rand() * .45}`);
+          flake.style.setProperty("--drift", `${-70 + rand() * 140}px`);
+          snowLayer.appendChild(flake);
+        }
+
+        document.querySelectorAll(".ripple").forEach((ripple, index) => {
+          ripple.style.display = index < config.splash ? "block" : "none";
+        });
+      }
+
+      applyState(params.get("state") || "mid");
+    })();
+  </script>
+</body>
+</html>

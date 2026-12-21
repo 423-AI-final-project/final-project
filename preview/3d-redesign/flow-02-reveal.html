@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录后 · 旅行桌面浮现 · 流程效果稿</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .reveal-page {
+      background:
+        radial-gradient(circle at 93% 9%, rgba(255, 212, 71, .20), transparent 26%),
+        radial-gradient(circle at 86% 24%, rgba(255, 105, 87, .17) 0 135px, transparent 137px),
+        radial-gradient(circle at 5% 92%, rgba(51, 195, 162, .20) 0 185px, transparent 187px),
+        radial-gradient(circle at 68% 86%, rgba(66, 180, 226, .13), transparent 29%),
+        linear-gradient(140deg, #fffaf0 0%, #fff2ce 44%, #e9faf3 100%);
+    }
+
+    .reveal-layout {
+      position: relative;
+      min-height: calc(100vh - 106px);
+      display: grid;
+      grid-template-columns: 470px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 24px;
+    }
+
+    .page-route {
+      position: absolute;
+      z-index: 0;
+      inset: -72px -40px -30px;
+      width: calc(100% + 80px);
+      height: calc(100% + 102px);
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .page-route .route-main {
+      stroke-dasharray: 9 13;
+      animation: routeDash 5.5s linear infinite;
+    }
+
+    .page-route .route-soft {
+      stroke-dasharray: 3 14;
+      animation: routeDash 7.5s linear infinite reverse;
+    }
+
+    .page-route .route-plane {
+      animation: planeFloat 5s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .bg-cloud {
+      position: absolute;
+      z-index: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .68);
+      filter: blur(12px);
+      pointer-events: none;
+      animation: cloudDriftSoft 9s ease-in-out infinite;
+    }
+
+    .bg-cloud::before, .bg-cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .72);
+    }
+
+    .bg-cloud-a {
+      left: 470px;
+      top: 130px;
+      width: 140px;
+      height: 38px;
+      opacity: .56;
+    }
+
+    .bg-cloud-a::before { width: 64px; height: 50px; left: 22px; top: -23px; }
+    .bg-cloud-a::after { width: 52px; height: 40px; right: 22px; top: -17px; }
+
+    .bg-cloud-b {
+      right: 90px;
+      bottom: 124px;
+      width: 155px;
+      height: 38px;
+      opacity: .38;
+      animation-delay: -3s;
+      animation-direction: reverse;
+    }
+
+    .bg-cloud-b::before { width: 64px; height: 48px; left: 24px; top: -21px; }
+    .bg-cloud-b::after { width: 48px; height: 36px; right: 22px; top: -14px; }
+
+    @keyframes cloudDriftSoft {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 16px -7px; }
+    }
+
+    @keyframes planeFloat {
+      0%, 100% { translate: 0 0; rotate: 0deg; }
+      50% { translate: -8px -8px; rotate: -4deg; }
+    }
+
+    .reveal-copy {
+      position: relative;
+      z-index: 8;
+      padding: 10px 0 18px 9px;
+    }
+
+    .reveal-title {
+      margin: 16px 0 0;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: clamp(58px, 5.4vw, 78px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -.06em;
+    }
+
+    .reveal-title em {
+      display: inline-block;
+      color: #ed5b43;
+      font-style: italic;
+      text-shadow: 4px 4px 0 #ffd75e, 8px 8px 0 rgba(255, 255, 255, .72);
+      transform: rotate(-1.4deg);
+    }
+
+    .reveal-lead {
+      max-width: 445px;
+      margin: 23px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 23px;
+    }
+
+    .flow-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px 7px 7px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .74);
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 800;
+      box-shadow: 0 5px 0 rgba(23, 61, 57, .05);
+    }
+
+    .flow-step b {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(23, 61, 57, .36);
+      font-size: 8px;
+    }
+
+    .flow-step.done b { background: var(--mint); }
+    .flow-step.current {
+      color: #a23d2c;
+      border-color: rgba(255, 108, 87, .2);
+      background: rgba(255, 245, 226, .86);
+    }
+    .flow-step.current b { background: linear-gradient(135deg, var(--coral), var(--orange)); box-shadow: 0 4px 10px rgba(255, 105, 87, .22); }
+
+    .reveal-cta {
+      position: relative;
+      height: 64px;
+      margin-top: 29px;
+      padding: 0 23px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      border: 0;
+      border-radius: 20px;
+      color: #fff;
+      background: radial-gradient(circle at 88% 0%, rgba(255, 245, 204, .48), transparent 34%), linear-gradient(135deg, #ff6654, #ff9146 60%, #ffb731);
+      box-shadow: 0 8px 0 #d9563a, 0 25px 40px rgba(255, 105, 87, .27);
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reveal-cta small {
+      display: block;
+      margin-top: 4px;
+      font-family: "Avenir Next", "PingFang SC", sans-serif;
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      opacity: .76;
+    }
+
+    .reveal-cta .cta-arrow {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .22);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32);
+    }
+
+    .reveal-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 21px;
+      color: var(--faint);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .reveal-hint i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 5px rgba(255, 108, 87, .13);
+      animation: pulseDot 2s ease-out infinite;
+    }
+
+    @keyframes pulseDot {
+      50% { box-shadow: 0 0 0 10px rgba(255, 108, 87, 0); }
+    }
+
+    .module-preview {
+      width: min(458px, 100%);
+      margin-top: 23px;
+      padding: 14px 16px 13px;
+      border: 1px solid rgba(255, 255, 255, .82);
+      border-radius: 21px;
+      background: rgba(255, 255, 255, .62);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .06), 0 18px 28px rgba(48, 79, 70, .10);
+      backdrop-filter: blur(14px);
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(23, 61, 57, .48);
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .11em;
+    }
+
+    .preview-head b {
+      color: var(--ink);
+      font-size: 9px;
+      letter-spacing: 0;
+    }
+
+    .preview-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 11px;
+    }
+
+    .preview-track::before {
+      content: "";
+      position: absolute;
+      left: 25px;
+      right: 25px;
+      top: 17px;
+      border-top: 2px dashed rgba(23, 61, 57, .15);
+    }
+
+    .preview-node {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .preview-node i {
+      --node: #ff6c57;
+      --node-edge: #d9573b;
+      width: 35px;
+      height: 35px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, .82);
+      border-radius: 50%;
+      color: #fff;
+      background: var(--node);
+      box-shadow: 0 4px 0 var(--node-edge), 0 9px 12px rgba(48, 79, 70, .14);
+      font-style: normal;
+    }
+
+    .preview-node:nth-child(2) i { --node: #33c3a2; --node-edge: #2a9881; }
+    .preview-node:nth-child(3) i { --node: #42b4e2; --node-edge: #318caf; }
+    .preview-node:nth-child(4) i { --node: #ee7da7; --node-edge: #bd6186; }
+
+    .preview-node svg { width: 17px; height: 17px; }
+
+    .preview-node span {
+      display: block;
+      margin-top: 7px;
+      color: rgba(23, 61, 57, .64);
+      font-size: 7px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .reveal-stage {
+      position: relative;
+      z-index: 3;
+      height: 776px;
+      perspective: 1400px;
+    }
+
+    .scene-halo {
+      position: absolute;
+      right: 40px;
+      top: 40px;
+      width: 720px;
+      height: 700px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 68% 26%, rgba(255, 212, 71, .25), transparent 27%),
+        radial-gradient(circle at 36% 74%, rgba(51, 195, 162, .16), transparent 30%),
+        radial-gradient(circle at 78% 78%, rgba(66, 180, 226, .14), transparent 28%);
+      filter: blur(8px);
+      animation: haloBreath 6s ease-in-out infinite;
+    }
+
+    .scene-sun-back {
+      position: absolute;
+      z-index: 1;
+      right: 26px;
+      top: 128px;
+      width: 446px;
+      height: 446px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #fff8be 0, #ffdb50 43%, #ffb53e 76%, #ff865b 100%);
+      box-shadow:
+        0 0 0 28px rgba(255, 255, 255, .20),
+        0 0 0 65px rgba(255, 255, 255, .09),
+        inset -18px -24px 44px rgba(226, 119, 43, .16);
+      opacity: .94;
+      animation: sunFloat 6.4s ease-in-out infinite;
+    }
+
+    .scene-sun-back::before, .scene-sun-back::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, .32);
+    }
+
+    .scene-sun-back::before { inset: -46px; }
+    .scene-sun-back::after { inset: -74px; border-style: solid; border-color: rgba(255, 255, 255, .13); }
+
+    @keyframes sunFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.025); }
+    }
+
+    .scene-rays {
+      position: absolute;
+      z-index: 1;
+      right: -128px;
+      top: 30px;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 185deg at 50% 50%,
+        rgba(255, 238, 157, .22) 0deg 4deg,
+        transparent 4deg 16deg
+      );
+      -webkit-mask-image: radial-gradient(circle, #000 0 13%, rgba(0, 0, 0, .65) 30%, transparent 68%);
+      mask-image: radial-gradient(circle, #000 0 13%, rgba(0, 0, 0, .65) 30%, transparent 68%);
+      mix-blend-mode: screen;
+      opacity: .52;
+      animation: raysTurn 30s linear infinite;
+    }
+
+    @keyframes raysTurn {
+      to { transform: rotate(8deg); }
+    }
+
+    @keyframes haloBreath {
+      50% { transform: scale(1.035); opacity: .86; }
+    }
+
+    .visual-crop {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 50%;
+      width: 800px;
+      height: 790px;
+      overflow: visible;
+      transform: translate(-50%, -50%);
+    }
+
+    .visual-image {
+      position: absolute;
+      inset: 0;
+      background: url("assets/desk-scene-transparent.png") center / contain no-repeat;
+      filter: drop-shadow(0 32px 38px rgba(48, 79, 70, .14));
+      animation: sceneReveal 1.1s cubic-bezier(.2, .78, .2, 1) both;
+    }
+
+    @keyframes sceneReveal {
+      0% { opacity: 0; filter: blur(18px) drop-shadow(0 32px 38px rgba(48, 79, 70, .06)); transform: translate3d(56px, 34px, 0) scale(.93); }
+      100% { opacity: 1; filter: blur(0) drop-shadow(0 32px 38px rgba(48, 79, 70, .14)); transform: none; }
+    }
+
+    .click-target {
+      position: absolute;
+      z-index: 10;
+      left: 46%;
+      top: 42%;
+      width: 88px;
+      height: 88px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .84);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 8px 0 rgba(23, 61, 57, .1), 0 22px 34px rgba(48, 79, 70, .18);
+      backdrop-filter: blur(10px);
+      animation: targetFloat 3.8s ease-in-out infinite;
+    }
+
+    .click-target::before, .click-target::after {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 108, 87, .38);
+      animation: clickPulse 2.4s ease-out infinite;
+    }
+
+    .click-target::after { animation-delay: 1.2s; }
+
+    @keyframes clickPulse {
+      0% { transform: scale(.78); opacity: .82; }
+      100% { transform: scale(1.72); opacity: 0; }
+    }
+
+    @keyframes targetFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .click-target svg {
+      width: 34px;
+      height: 34px;
+      transform: rotate(-8deg);
+      filter: drop-shadow(0 4px 5px rgba(48, 79, 70, .18));
+    }
+
+    .click-caption {
+      position: absolute;
+      z-index: 11;
+      left: 46%;
+      top: calc(42% + 112px);
+      transform: translateX(-50%);
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 99px;
+      color: #fff;
+      background: rgba(23, 61, 57, .78);
+      box-shadow: 0 8px 18px rgba(23, 61, 57, .2);
+      backdrop-filter: blur(10px);
+      font-size: 9px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .emerge-spark {
+      position: absolute;
+      z-index: 12;
+      color: var(--orange);
+      font-size: 22px;
+      text-shadow: 0 3px 8px rgba(255, 162, 45, .25);
+      animation: sparkTwinkle 3s ease-in-out infinite;
+    }
+
+    .spark-1 { right: 76px; top: 64px; }
+    .spark-2 { left: 84px; top: 146px; font-size: 16px; animation-delay: .8s; }
+    .spark-3 { right: 38px; bottom: 178px; font-size: 18px; animation-delay: 1.5s; }
+    .spark-4 { left: 120px; bottom: 88px; font-size: 13px; animation-delay: 2.1s; }
+    .spark-5 { right: 46%; top: 88px; font-size: 14px; color: var(--mint); animation-delay: .4s; }
+    .spark-6 { right: 42px; bottom: 80px; font-size: 18px; color: var(--rose); animation-delay: 1.1s; }
+    .spark-7 { left: 128px; top: 46px; font-size: 15px; color: var(--sky); animation-delay: 2.6s; }
+
+    @keyframes sparkTwinkle {
+      0%, 100% { opacity: .45; transform: scale(.86) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.12) rotate(12deg); }
+    }
+
+    .desk-tag {
+      position: absolute;
+      z-index: 14;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, .82);
+      border-radius: 99px;
+      color: var(--ink);
+      background: rgba(255, 253, 246, .86);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .08), 0 14px 21px rgba(48, 79, 70, .12);
+      backdrop-filter: blur(10px);
+      font-size: 8px;
+      font-weight: 900;
+    }
+
+    .desk-tag i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(51, 195, 162, .13);
+    }
+
+    .desk-tag.tag-top {
+      right: 28px;
+      top: 22px;
+      transform: rotate(2.5deg);
+    }
+
+    .desk-seal {
+      position: absolute;
+      z-index: 14;
+      left: 52px;
+      top: 28px;
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-content: center;
+      border: 2px dashed rgba(23, 61, 57, .22);
+      border-radius: 50%;
+      color: rgba(23, 61, 57, .48);
+      background: rgba(255, 255, 255, .24);
+      font-size: 7px;
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: .08em;
+      text-align: center;
+      transform: rotate(-10deg);
+    }
+
+    .desk-seal b {
+      display: block;
+      color: #c44c34;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body class="stage-page reveal-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/><path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/></svg>
+        </span>
+        <span class="brand-name">行间</span>
+        <span class="brand-sub">BETWEEN<br>JOURNEYS</span>
+      </a>
+      <span class="soft-chip"><i></i>登录成功 · 个人旅行空间已开启</span>
+      <div class="topbar-spacer"></div>
+      <span class="user-chip">欢迎回来，旅行者</span>
+    </div>
+  </header>
+
+  <main class="page reveal-layout">
+    <svg class="page-route" viewBox="0 0 1440 1000" fill="none" aria-hidden="true">
+      <path class="route-main" d="M-28 878C142 806 220 886 366 776C510 668 512 588 640 554C792 514 838 316 1000 252C1168 186 1286 126 1472 62" stroke="#ff7f5b" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+      <path class="route-soft" d="M18 928C178 868 284 908 422 818C554 732 582 652 700 614C850 566 906 368 1050 318C1206 264 1300 208 1428 146" stroke="#35c3a2" stroke-width="3.2" stroke-linecap="round" opacity=".40"/>
+      <g class="route-plane" transform="translate(536 646) rotate(-18)">
+        <circle r="22" fill="#fffdf6" stroke="#ff6c57" stroke-width="2"/>
+        <path d="M-11 2L12-10L3 6L6 14L-3 7L-11 10L-7 2L-11 2Z" fill="#ff6c57"/>
+      </g>
+      <g fill="#fff" stroke="#ffa62d" stroke-width="3">
+        <circle cx="366" cy="776" r="8"/><circle cx="700" cy="614" r="8"/><circle cx="1000" cy="252" r="8"/>
+      </g>
+    </svg>
+    <div class="bg-cloud bg-cloud-a"></div>
+    <div class="bg-cloud bg-cloud-b"></div>
+
+    <section class="reveal-copy">
+      <div class="eyebrow">WELCOME BACK · 旅行桌面正在浮现</div>
+      <h1 class="reveal-title">你的旅行空间<br><em>正在浮现。</em></h1>
+      <p class="reveal-lead">登录成功。天气卡、路线地图、护照、相机和下一张车票正从光里慢慢浮现。点击右侧的旅行桌面，继续选择四个大模块。</p>
+
+      <div class="flow-steps">
+        <span class="flow-step done"><b>✓</b>01 登录</span>
+        <span class="flow-step current"><b>2</b>02 旅行桌面</span>
+        <span class="flow-step"><b>3</b>03 模块选择</span>
+      </div>
+
+      <button class="reveal-cta" type="button">
+        <span>点击画面，继续进入<small>CLICK THE TRAVEL DESK TO ENTER</small></span>
+        <span class="cta-arrow">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4 10H16M16 10L10.5 4.5M16 10L10.5 15.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+
+      <div class="reveal-hint"><i></i>旅行桌面会依次浮现，点击任意位置都可以继续</div>
+
+      <div class="module-preview">
+        <div class="preview-head"><span>即将进入的旅行空间</span><b>4 个大模块</b></div>
+        <div class="preview-track">
+          <div class="preview-node">
+            <i><svg viewBox="0 0 20 20" fill="none"><path d="M4.3 15.7L15.7 4.3M15.7 4.3H7.1M15.7 4.3V12.9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
+            <span>开启新旅程</span>
+          </div>
+          <div class="preview-node">
+            <i><svg viewBox="0 0 20 20" fill="none"><path d="M3 14.5C4.8 9.1 8.5 7.5 11 9.4C13.9 11.6 15.4 6.6 17 5" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2 3"/><circle cx="3" cy="14.5" r="2" fill="#fff"/></svg></i>
+            <span>旅程规划</span>
+          </div>
+          <div class="preview-node">
+            <i><svg viewBox="0 0 20 20" fill="none"><rect x="4" y="3" width="12" height="14" rx="2.3" stroke="#fff" stroke-width="1.7"/><path d="M7 7H13M7 10H13M7 13H11" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <span>旅行记录</span>
+          </div>
+          <div class="preview-node">
+            <i><svg viewBox="0 0 20 20" fill="none"><path d="M10 17C10 17 15 12 15 7.5C15 4.5 12.8 2.3 10 2.3C7.2 2.3 5 4.5 5 7.5C5 12 10 17 10 17Z" stroke="#fff" stroke-width="1.7"/><circle cx="10" cy="7.5" r="1.8" fill="#fff"/></svg></i>
+            <span>旅行回忆</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal-stage" aria-label="浮现的立体旅行桌面">
+      <div class="scene-rays"></div>
+      <div class="scene-sun-back"></div>
+      <div class="scene-halo"></div>
+      <div class="visual-crop">
+        <div class="visual-image"></div>
+      </div>
+
+      <span class="desk-tag tag-top"><i></i>TRAVEL DESK · 4 IN 1</span>
+      <span class="desk-seal"><span><b>4</b>MODULES<br>ONE SPACE</span></span>
+
+      <div class="click-target">
+        <svg viewBox="0 0 38 38" fill="none">
+          <path d="M9 6L29 17.5L20 20.5L16.5 29.5L9 6Z" fill="#ff6c57" stroke="#fffdf6" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M20 20.5L27 27.5" stroke="#173d39" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="click-caption">点击旅行桌面 · 进入模块选择</span>
+
+      <span class="emerge-spark spark-1">✦</span>
+      <span class="emerge-spark spark-2">✦</span>
+      <span class="emerge-spark spark-3">✧</span>
+      <span class="emerge-spark spark-4">✦</span>
+      <span class="emerge-spark spark-5">✦</span>
+      <span class="emerge-spark spark-6">✧</span>
+      <span class="emerge-spark spark-7">✦</span>
+    </section>
+  </main>
+</body>
+</html>

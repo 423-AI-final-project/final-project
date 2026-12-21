@@ -4098,6 +4098,43 @@ body {
   transform: translateY(-1px);
 }
 
+.module-back-button {
+  height: 34px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  margin-left: -8px;
+  border: 1px solid rgba(38, 185, 154, 0.28);
+  border-radius: 11px;
+  color: #08745f;
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 6px 14px rgba(38, 185, 154, 0.12);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.module-back-button:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #26b99a, #42b4e2);
+  box-shadow: 0 8px 18px rgba(38, 185, 154, 0.24);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 1360px) {
+  .topbar-inner { gap: 10px; }
+  .brand-sub { display: none; }
+}
+
+@media (max-width: 1280px) {
+  .plan-pill { display: none; }
+}
+
 .plan-pill {
   border-color: rgba(20, 58, 54, 0.11);
   color: rgba(20, 58, 54, 0.62);

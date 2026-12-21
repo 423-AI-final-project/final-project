@@ -5,66 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>旅程规划 · 行间概念稿</title>
   <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="assets/plans-ticket.css">
   <style>
-    .plans-layout{display:grid;gap:11px}
-    .plan-card{position:relative;height:146px;padding:18px 20px;display:grid;grid-template-columns:58px minmax(0,1fr) 300px 132px;align-items:center;gap:17px;border:1px solid rgba(23,61,57,.09);border-radius:23px;background:radial-gradient(circle at 100% 0%,rgba(255,178,30,.10),transparent 28%),linear-gradient(150deg,rgba(255,255,255,.98),rgba(255,250,238,.97));box-shadow:0 12px 25px rgba(50,80,70,.10),0 4px 0 rgba(255,178,30,.09);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
-    .plan-card:hover{transform:translateY(-3px);box-shadow:0 18px 32px rgba(50,80,70,.14),0 5px 0 rgba(255,105,87,.11)}
-    .plan-card.short{border-left:5px solid #ff8f54}.plan-card.long{border-left:5px solid #4bb8df}
-    .plan-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;color:#fff;background:linear-gradient(135deg,#ff6957,#ffab37);font-family:"Songti SC","STSong",serif;font-size:22px;font-weight:700;box-shadow:0 8px 17px rgba(255,105,87,.22)}
-    .long .plan-icon{background:linear-gradient(135deg,#4cbbe6,#8d9cf2);box-shadow:0 8px 17px rgba(54,169,223,.2)}
-    .plan-main{min-width:0}.plan-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.plan-title{margin:0;font-family:"Songti SC","STSong",serif;font-size:21px;font-weight:700}
-    .plan-desc{margin:7px 0 0;color:rgba(23,61,57,.60);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plan-tags{display:flex;gap:6px;margin-top:9px}.plan-tags span{padding:4px 7px;border-radius:6px;background:rgba(23,61,57,.055);color:rgba(23,61,57,.58);font-size:8px}
-    .plan-progress .progress-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.progress-top span{color:rgba(23,61,57,.48);font-size:8px;font-weight:800;letter-spacing:.08em}.progress-top b{font-size:11px;color:#173d39}
-    .mini-track{height:8px;overflow:hidden;border-radius:99px;background:rgba(23,61,57,.08)}.mini-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffb21e,#ff8061)}
-    .long .mini-track i{background:linear-gradient(90deg,#69cdb5,#36a9df)}
-    .step-dots{display:flex;justify-content:space-between;margin-top:10px}.step-dots span{font-size:7px;color:rgba(23,61,57,.38)}.step-dots span.done{color:#138670;font-weight:800}.step-dots span.current{color:#c64c2d;font-weight:800}
-    .plan-side{text-align:right;border-left:1px solid rgba(23,61,57,.085);padding-left:14px}.saved-time{display:block;color:rgba(23,61,57,.46);font-size:8px}.saved-time b{display:block;margin-top:5px;color:#173d39;font-size:10px;font-weight:600}.continue-btn{margin-top:11px;height:34px;padding:0 12px;border:0;border-radius:10px;color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);font-size:9px;font-weight:800;cursor:pointer}.long .continue-btn{background:linear-gradient(135deg,#36a9df,#818ee9)}
     .plan-count{padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.74);font-size:10px;font-weight:700;color:var(--muted)}
-    .back-note{display:flex;align-items:center;gap:8px;color:rgba(23,61,57,.5);font-size:9px}
   </style>
 </head>
 <body>
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+        <a class="brand" href="http://localhost:3100/?enter=1"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
         <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅程规划中心</span></div>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/">⌂ 首页</a>
-        <span class="plan-count">4 个已保存计划</span>
+        <a class="module-back-button" href="/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1">⌂ 首页</a>
+        <span class="plan-count">0 个已保存计划</span>
         <button class="btn btn-primary" type="button">＋ 开启新旅程</button>
       </div>
     </header>
     <main class="module-main">
       <section class="page-head">
-        <div class="page-title"><div class="eyebrow2">02 / Journey planning · 旅程规划</div><h1>继续还没走完的那一程</h1><p>这里保存从“开启新旅程”中点击保存的规划草稿，可以在出发前继续修改和完善。</p></div>
-        <div class="page-tools"><div class="segmented"><button class="is-active">全部 4</button><button>短途 2</button><button>长途 2</button></div><span class="pill mint"><i></i>已自动恢复上次进度</span></div>
+        <div class="page-title"><div class="eyebrow2">02 / Journey Planning · 立体票券</div><h1>继续还没走完的那一程</h1><p>每一条规划都像一张有厚度的旅行票券：目的地、日期、完成度和继续编辑的入口一眼可见。</p></div>
+        <div class="page-tools"><div class="segmented"><button class="is-active">全部 0</button><button>短途 0</button><button>长途 0</button></div><span class="pill mint"><i></i>已自动恢复上次进度</span></div>
       </section>
-      <section class="plans-layout">
-        <article class="card plan-card short">
-          <div class="plan-icon">海</div>
-          <div class="plan-main"><div class="plan-title-row"><h2 class="plan-title">海南 · 一日海岛短途</h2><span class="pill amber"><i></i>即将出发</span><span class="pill mint">已完成 6 / 7</span></div><p class="plan-desc">2026-12-18 · 1 人 · 三亚海边与城市漫游 · 差预算规划待确认</p><div class="plan-tags"><span># 实时天气已同步</span><span># 夏装推荐</span><span># 行程已生成</span></div></div>
-          <div class="plan-progress"><div class="progress-top"><span>PLAN COMPLETION</span><b>86%</b></div><div class="mini-track"><i style="width:86%"></i></div><div class="step-dots"><span class="done">天气</span><span class="done">穿搭</span><span class="done">交通</span><span class="done">美食</span><span class="done">行程</span><span class="done">清单</span><span class="current">预算</span></div></div>
-          <div class="plan-side"><span class="saved-time">最后编辑<b>今天 09:35</b></span><button class="continue-btn" type="button">继续规划 →</button></div>
-        </article>
-        <article class="card plan-card long">
-          <div class="plan-icon">蓉</div>
-          <div class="plan-main"><div class="plan-title-row"><h2 class="plan-title">成都 · 5 天 4 晚慢旅行</h2><span class="pill coral"><i></i>行程待完善</span><span class="pill mint">已完成 4 / 7</span></div><p class="plan-desc">2026-12-20 至 2026-12-24 · 2 人 · 熊猫基地、都江堰、乐山与老城漫游</p><div class="plan-tags"><span># 多日天气</span><span># 高铁方案</span><span># 已选 4 个地点</span></div></div>
-          <div class="plan-progress"><div class="progress-top"><span>PLAN COMPLETION</span><b>57%</b></div><div class="mini-track"><i style="width:57%"></i></div><div class="step-dots"><span class="done">天气</span><span class="done">穿搭</span><span class="done">交通</span><span class="done">美食</span><span class="current">行程</span><span>清单</span><span>预算</span></div></div>
-          <div class="plan-side"><span class="saved-time">最后编辑<b>昨天 22:18</b></span><button class="continue-btn" type="button">继续规划 →</button></div>
-        </article>
-        <article class="card plan-card short">
-          <div class="plan-icon">苏</div>
-          <div class="plan-main"><div class="plan-title-row"><h2 class="plan-title">苏州 · 雨夜漫步计划</h2><span class="pill"><i></i>草稿</span><span class="pill amber">已完成 3 / 7</span></div><p class="plan-desc">2026-12-19 · 1 人 · 平江路、双塔市集、金鸡湖夜景 · 等待补充路线</p><div class="plan-tags"><span># 小雨</span><span># 夜间出行</span><span># 只完成天气与穿搭</span></div></div>
-          <div class="plan-progress"><div class="progress-top"><span>PLAN COMPLETION</span><b>43%</b></div><div class="mini-track"><i style="width:43%"></i></div><div class="step-dots"><span class="done">天气</span><span class="done">穿搭</span><span class="done">交通</span><span class="current">美食</span><span>行程</span><span>清单</span><span>预算</span></div></div>
-          <div class="plan-side"><span class="saved-time">最后编辑<b>12-15 18:42</b></span><button class="continue-btn" type="button">继续规划 →</button></div>
-        </article>
-        <article class="card plan-card long">
-          <div class="plan-icon">秦</div>
-          <div class="plan-main"><div class="plan-title-row"><h2 class="plan-title">西安 · 三日文化行</h2><span class="pill"><i></i>暂停中</span><span class="pill amber">已完成 2 / 7</span></div><p class="plan-desc">2027-01-06 至 2027-01-08 · 2 人 · 城墙、陕历博与兵马俑 · 行程尚未开始</p><div class="plan-tags"><span># 寒假</span><span># 多日天气已查</span><span># 穿搭已匹配</span></div></div>
-          <div class="plan-progress"><div class="progress-top"><span>PLAN COMPLETION</span><b>29%</b></div><div class="mini-track"><i style="width:29%"></i></div><div class="step-dots"><span class="done">天气</span><span class="done">穿搭</span><span class="current">交通</span><span>美食</span><span>行程</span><span>清单</span><span>预算</span></div></div>
-          <div class="plan-side"><span class="saved-time">最后编辑<b>12-14 20:05</b></span><button class="continue-btn" type="button">继续规划 →</button></div>
-        </article>
+      <div class="page-meta-line">
+        <span><i></i>点击票券继续规划</span>
+        <span>● 历史修改每 5 秒自动保存</span>
+        <span>● 删除后旧页面不会重新写回</span>
+      </div>
+      <section class="plans-layout ticket-board">
+        <div class="board-deco deco-one"></div>
+        <div class="board-deco deco-two"></div>
+        <div class="ticket-list" id="plan-list"><div class="card" style="padding:60px;text-align:center;color:rgba(23,61,57,.55)">正在读取当前用户的旅程规划…</div></div>
       </section>
     </main>
   </div>

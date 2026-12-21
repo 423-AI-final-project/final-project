@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行回忆 · 彩色地图效果预览</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #fff8df; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="preview-frame" src="/memories.html" title="彩色地图效果预览"></iframe>
+  <script>
+    const frame = document.querySelector("#preview-frame");
+    frame.addEventListener("load", () => {
+      const win = frame.contentWindow;
+      const colors = {
+        新疆: "#F3C4A5", 西藏: "#D8C8FF", 青海: "#B8D9FF", 甘肃: "#F7D98D",
+        内蒙古: "#F5B8C9", 宁夏: "#FFD0A1", 陕西: "#C9E8BA", 山西: "#FFE39A",
+        河北: "#F6B6AF", 北京: "#FF8E7C", 天津: "#FFAD8D", 山东: "#AFE7D5",
+        河南: "#F7C9B6", 江苏: "#B8E2F7", 上海: "#FFB8D2", 浙江: "#A9E0D1",
+        安徽: "#D7E9A8", 福建: "#A2E3C6", 江西: "#F2D18B", 湖北: "#C3D7FF",
+        湖南: "#F6B3A6", 广东: "#FFC08B", 广西: "#B8E6B0", 海南: "#7ED8C3",
+        四川: "#E4C7FF", 重庆: "#FFB4C8", 贵州: "#BAD7FF", 云南: "#F5BFA7",
+        辽宁: "#B6DAF7", 吉林: "#CAD5FF", 黑龙江: "#AACAF5",
+        香港: "#FFB78B", 澳门: "#F6C779", 台湾: "#FFB9A9"
+      };
+      const timer = setInterval(() => {
+        try {
+          const ready = win.eval("typeof chart !== 'undefined' && chart && chart.getOption && chart.getOption().series && chart.getOption().series.some(s => s.id === 'memories')");
+          if (!ready) return;
+          clearInterval(timer);
+          win.eval(`(() => {
+            const palette = ${JSON.stringify(colors)};
+            const current = chart.getOption();
+            const geo = current.geo[0];
+            const baseLayers = current.series.filter(item => item.type === "map" && item.id !== "provinceColors");
+            const scatter = current.series.find(item => item.id === "memories");
+            const provinceData = (window.CHINA_GEO?.features || [])
+              .filter(item => item.properties?.adcode !== "100000_JD")
+              .map((item, index) => {
+                const shortName = item.properties.name.replace(/(壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省|市)$/, "");
+                return {
+                  name: item.properties.name,
+                  itemStyle: {
+                    areaColor: palette[shortName] || ["#BDE8D9", "#C9E4FF", "#F7DDA2"][index % 3],
+                    borderColor: "#ffffff",
+                    borderWidth: 1.35
+                  }
+                };
+              });
+            const layerPalette = ["#55AEA7", "#63B9B0", "#72C4B8", "#82CEC0", "#94D8C8", "#A8E1D4"];
+            baseLayers.forEach((layer, index) => {
+              layer.itemStyle = {
+                ...layer.itemStyle,
+                areaColor: layerPalette[index % layerPalette.length],
+                borderColor: "rgba(255,255,255,.24)",
+                borderWidth: 0.7
+              };
+            });
+            const topLayer = {
+              id: "provinceColors",
+              type: "map",
+              map: "china",
+              silent: false,
+              z: 25,
+              layoutCenter: ["50%", "48%"],
+              layoutSize: "90%",
+              aspectScale: 0.84,
+              data: provinceData,
+              itemStyle: { areaColor: "#BDE8D9", borderColor: "#ffffff", borderWidth: 1.35 },
+              emphasis: { disabled: true },
+              select: { disabled: true }
+            };
+            const transparentGeo = {
+              ...geo,
+              z: 11,
+              itemStyle: {
+                ...geo.itemStyle,
+                areaColor: "rgba(255,255,255,0)",
+                borderColor: "rgba(255,255,255,0)",
+                shadowBlur: 0
+              },
+              emphasis: { disabled: true },
+              select: { disabled: true }
+            };
+            const board = document.querySelector(".memory-board");
+            if (board) {
+              board.style.background = "radial-gradient(circle at 12% 16%, rgba(255,255,255,.95), transparent 28%), radial-gradient(circle at 86% 14%, rgba(255,211,225,.42), transparent 27%), radial-gradient(circle at 83% 88%, rgba(171,225,255,.42), transparent 31%), linear-gradient(145deg, #fff8df, #ebfbf1 52%, #e8f4ff)";
+            }
+            scatter.itemStyle = {
+              ...scatter.itemStyle,
+              color: "#7357f6",
+              borderColor: "#ffffff",
+              borderWidth: 2.2,
+              shadowBlur: 12,
+              shadowColor: "rgba(115,87,246,.42)"
+            };
+            scatter.rippleEffect = { brushType: "stroke", scale: 3.2, period: 3.4, color: "rgba(115,87,246,.42)" };
+            scatter.z = 30;
+            chart.setOption({
+              geo: [transparentGeo],
+              series: [...baseLayers, topLayer, scatter]
+            }, { replaceMerge: ["geo", "series"] });
+          })()`);
+        } catch (error) {
+          console.warn("彩色地图预览仍在等待渲染", error);
+        }
+      }, 240);
+    });
+  </script>
+</body>
+</html>

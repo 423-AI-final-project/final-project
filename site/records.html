@@ -6,38 +6,57 @@
   <title>旅行记录中心 · 行间概念稿</title>
   <link rel="stylesheet" href="shared.css">
   <style>
-    .record-layout{display:grid;gap:12px}.record-card{height:170px;display:grid;grid-template-columns:198px minmax(0,1fr) 225px 130px;align-items:stretch;border:1px solid rgba(23,61,57,.09);border-radius:23px;overflow:hidden;background:linear-gradient(155deg,#fff,#fff9eb);box-shadow:0 13px 26px rgba(50,80,70,.10);transition:transform .2s ease}.record-card:hover{transform:translateY(-3px)}.record-cover{position:relative;overflow:hidden;background:#bcebf4}.record-cover img,.record-cover svg{width:100%;height:100%;object-fit:cover;display:block}.record-cover span{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.9);font-size:8px;font-weight:800}.record-main{padding:18px 20px;min-width:0}.record-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.record-title{margin:0;font-family:"Songti SC","STSong",serif;font-size:22px;font-weight:700}.record-desc{margin:8px 0 0;color:rgba(23,61,57,.6);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.record-tags{display:flex;gap:6px;margin-top:10px}.record-tags span{padding:4px 7px;border-radius:7px;background:rgba(23,61,57,.05);color:rgba(23,61,57,.6);font-size:8px}.record-feelings{margin:10px 0 0;color:rgba(23,61,57,.62);font-size:9px}.record-stats{padding:18px 16px;border-left:1px solid rgba(23,61,57,.08);display:grid;gap:9px}.stat{display:flex;justify-content:space-between;font-size:9px;color:rgba(23,61,57,.5)}.stat b{color:#173d39;font-size:11px}.mood-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:10px;background:rgba(255,178,30,.15);color:#965500;font-size:9px;font-weight:700}.record-side{padding:18px 14px;border-left:1px solid rgba(23,61,57,.08);display:flex;flex-direction:column;justify-content:center;align-items:stretch}.record-side span{text-align:center;font-size:8px;color:rgba(23,61,57,.45)}.record-side b{text-align:center;margin-top:4px;font-size:10px}.open-record{height:34px;margin-top:10px;border:0;border-radius:10px;color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);font-size:9px;font-weight:800}.long .open-record{background:linear-gradient(135deg,#36a9df,#818ee9)}
+    .record-layout{display:grid;gap:12px}.record-card{height:170px;display:grid;grid-template-columns:198px minmax(0,1fr) 225px 130px;align-items:stretch;border:1px solid rgba(23,61,57,.09);border-radius:23px;overflow:hidden;background:linear-gradient(155deg,#fff,#fff9eb);box-shadow:0 13px 26px rgba(50,80,70,.10);transition:transform .2s ease}.record-card:hover{transform:translateY(-3px)}.record-cover{position:relative;overflow:hidden;background:#bcebf4}.record-cover img,.record-cover svg{width:100%;height:100%;object-fit:cover;display:block}.record-cover span{position:absolute;left:10px;top:10px;padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.9);font-size:8px;font-weight:800}.record-main{padding:18px 20px;min-width:0}.record-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.record-title{margin:0;font-family:"Songti SC","STSong",serif;font-size:22px;font-weight:700}.record-desc{margin:8px 0 0;color:rgba(23,61,57,.6);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.record-tags{display:flex;gap:6px;margin-top:10px}.record-tags span{padding:4px 7px;border-radius:7px;background:rgba(23,61,57,.05);color:rgba(23,61,57,.6);font-size:8px}.record-feelings{margin:10px 0 0;color:rgba(23,61,57,.62);font-size:9px}.record-stats{padding:18px 16px;border-left:1px solid rgba(23,61,57,.08);display:grid;gap:9px}.stat{display:flex;justify-content:space-between;font-size:9px;color:rgba(23,61,57,.5)}.stat b{color:#173d39;font-size:11px}.mood-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:10px;background:rgba(255,178,30,.15);color:#965500;font-size:9px;font-weight:700}.record-side{padding:14px 14px;border-left:1px solid rgba(23,61,57,.08);display:flex;flex-direction:column;justify-content:center;align-items:stretch}.record-side span{text-align:center;font-size:8px;color:rgba(23,61,57,.45)}.record-side b{text-align:center;margin-top:4px;font-size:10px}.open-record{height:32px;margin-top:8px;border:0;border-radius:10px;color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);font-size:9px;font-weight:800;cursor:pointer}.long .open-record{background:linear-gradient(135deg,#36a9df,#818ee9)}.delete-record{height:27px;margin-top:6px;border:1px solid rgba(255,105,87,.25);border-radius:9px;color:#b5412e;background:rgba(255,105,87,.08);font-size:8px;font-weight:800;cursor:pointer;transition:color .14s ease,background .14s ease,transform .14s ease}.delete-record:hover{color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);transform:translateY(-1px)}.delete-record:disabled{opacity:.55;cursor:wait}
+    .record-card{position:relative}
+    .record-side{padding:14px}
+    .open-record{height:34px;margin-top:10px}
+    .delete-record{position:absolute;z-index:5;right:10px;top:10px;width:28px;height:28px;display:grid;place-items:center;padding:0;margin:0;border:1px solid rgba(255,105,87,.24);border-radius:50%;color:#b5412e;background:rgba(255,255,255,.88);font-size:17px;font-weight:500;line-height:1;cursor:pointer;box-shadow:0 5px 12px rgba(48,79,70,.10);transition:color .14s ease,background .14s ease,transform .14s ease}
+    .delete-record:hover{color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);transform:scale(1.08)}
+    .delete-record:disabled{opacity:.55;cursor:wait}
+    .trash-button{height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid rgba(23,61,57,.10);border-radius:12px;color:#173d39;background:rgba(255,255,255,.86);font-size:10px;font-weight:800;cursor:pointer;box-shadow:0 7px 15px rgba(48,79,70,.07)}
+    .trash-button:hover{background:#fff;transform:translateY(-1px)}
+    .trash-button b{min-width:18px;height:18px;display:grid;place-items:center;border-radius:99px;color:#fff;background:#ff6957;font-size:8px}
+    .trash-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+    .trash-modal.is-open{visibility:visible;opacity:1;pointer-events:auto}
+    .trash-backdrop{position:absolute;inset:0;background:rgba(9,28,29,.46);backdrop-filter:blur(8px)}
+    .trash-dialog{position:relative;width:min(620px,calc(100vw - 40px));max-height:min(76vh,680px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.72);border-radius:24px;background:linear-gradient(150deg,#fffdf6,#fff5dc);box-shadow:0 28px 72px rgba(8,28,29,.28);transform:translateY(12px) scale(.98);transition:transform .2s ease}
+    .trash-modal.is-open .trash-dialog{transform:none}
+    .trash-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:21px 23px 13px}
+    .trash-eyebrow{display:block;color:#b8472f;font-size:8px;font-weight:800;letter-spacing:.15em}
+    .trash-head h2{margin:6px 0 0;font-family:"Songti SC","STSong",serif;font-size:24px;color:#173d39}
+    .trash-close{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid rgba(23,61,57,.10);border-radius:50%;color:#173d39;background:#fff;font-size:19px;cursor:pointer}
+    .trash-desc{margin:0;padding:0 23px 14px;color:rgba(23,61,57,.58);font-size:10px;line-height:1.55}
+    .trash-list{min-height:170px;padding:0 18px 20px;overflow-y:auto;display:grid;gap:9px}
+    .trash-empty{min-height:170px;display:grid;place-content:center;gap:7px;text-align:center;color:rgba(23,61,57,.5);font-size:10px}
+    .trash-empty strong{font-family:"Songti SC","STSong",serif;font-size:19px;color:#173d39}
+    .trash-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 13px;border:1px solid rgba(23,61,57,.08);border-radius:15px;background:rgba(255,255,255,.82)}
+    .trash-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:rgba(255,178,30,.17);font-size:18px}
+    .trash-copy h3{margin:0;font-family:"Songti SC","STSong",serif;font-size:16px;color:#173d39}
+    .trash-copy p{margin:5px 0 0;color:rgba(23,61,57,.52);font-size:8px;line-height:1.45}
+    .restore-record{height:32px;padding:0 12px;border:0;border-radius:9px;color:#fff;background:linear-gradient(135deg,#26b99a,#55cfb3);font-size:9px;font-weight:800;cursor:pointer}
+    .restore-record:hover{transform:translateY(-1px)}
+    .restore-record:disabled{opacity:.55;cursor:wait}
   </style>
 </head>
 <body>
   <div class="m1-page">
     <header class="topbar"><div class="topbar-inner">
-      <a class="brand" href="#"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
-      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅行记录中心</span></div><div class="topbar-spacer"></div><a class="home-button" href="#">⌂ 首页</a><span class="pill mint"><i></i>3 条旅行记录</span><button class="btn btn-primary" type="button">＋ 新建旅行记录</button>
+      <a class="brand" href="/?enter=1"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅行记录中心</span></div><div class="topbar-spacer"></div><a class="module-back-button" href="/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="/?enter=1">⌂ 首页</a><span class="pill mint"><i></i>0 条旅行记录</span><button class="trash-button" id="open-trash" type="button">🗑 垃圾桶 <b id="trash-count">0</b></button><button class="btn btn-primary" type="button">＋ 新建旅行记录</button>
     </div></header>
     <main class="module-main">
-      <section class="page-head"><div class="page-title"><div class="eyebrow2">03 / Travel records · 旅行记录</div><h1>把走过的路，慢慢记下来</h1><p>一条记录对应一趟旅行；短途只有一天，长途点开后可以按 Day 1、Day 2…分别填写。</p></div><div class="page-tools"><div class="segmented"><button class="is-active">全部 3</button><button>短途 2</button><button>长途 1</button></div><span class="pill amber"><i></i>每 5 秒自动保存</span></div></section>
-      <section class="record-layout">
-        <article class="card record-card">
-          <div class="record-cover"><img src="assets/summer-w-03.jpg" alt="海南旅行"><span>DAY 1 · 封面</span></div>
-          <div class="record-main"><div class="record-title-row"><h2 class="record-title">海南 · 一日海岛短途</h2><span class="pill amber">短途 · 1 天</span><span class="pill mint">已完成记录</span></div><p class="record-desc">2026-12-18 · 三亚 · 海边、老街、椰子鸡晚餐 · 12 张照片</p><div class="record-tags"><span># 海边日落</span><span># 第一次独自旅行</span><span># 美食打卡</span></div><p class="record-feelings">“原来一个人出发，也可以把一天过得这么满。”</p></div>
-          <div class="record-stats"><div class="stat"><span>去过地点</span><b>4 个</b></div><div class="stat"><span>照片</span><b>12 张</b></div><div class="stat"><span>当天消费</span><b>¥628.50</b></div><div class="mood-badge">😊 开心 · 放松</div></div>
-          <div class="record-side"><span>最后编辑</span><b>今天 09:48</b><button class="open-record" type="button">打开记录 →</button></div>
-        </article>
-        <article class="card record-card long">
-          <div class="record-cover"><svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bfeeff"/><stop offset="1" stop-color="#fff1bd"/></linearGradient></defs><rect width="220" height="180" fill="url(#rsky)"/><circle cx="167" cy="37" r="22" fill="#ffd447"/><path d="M0 118L45 75L82 104L127 58L168 103L220 68V180H0Z" fill="#52c7ae"/><path d="M0 139L60 104L108 130L157 100L220 137V180H0Z" fill="#1c9387"/></svg><span>5 DAYS · 封面</span></div>
-          <div class="record-main"><div class="record-title-row"><h2 class="record-title">成都 · 5 天 4 晚慢旅行</h2><span class="pill" style="color:#11799f;border-color:rgba(47,166,223,.2);background:rgba(47,166,223,.11)">长途 · 5 天</span><span class="pill mint">持续记录中</span></div><p class="record-desc">2026-12-20—12-24 · 成都 / 都江堰 / 乐山 · 正在填写 Day 2 · 已上传 27 张照片</p><div class="record-tags"><span># 大熊猫</span><span># 火锅</span><span># 和朋友的毕业旅行</span></div><p class="record-feelings">“ Day 1：从飞机落地闻到火锅味开始，旅行就真的开始了。”</p></div>
-          <div class="record-stats"><div class="stat"><span>已填写天数</span><b>2 / 5 天</b></div><div class="stat"><span>去过地点</span><b>7 个</b></div><div class="stat"><span>整趟消费</span><b>¥1,286.00</b></div><div class="mood-badge">🤩 兴奋 · 满足</div></div>
-          <div class="record-side"><span>最后编辑</span><b>今天 09:52</b><button class="open-record" type="button">打开记录 →</button></div>
-        </article>
-        <article class="card record-card">
-          <div class="record-cover"><svg viewBox="0 0 220 180" preserveAspectRatio="xMidYMid slice"><rect width="220" height="180" fill="#bce9f5"/><circle cx="160" cy="45" r="24" fill="#fff2a5"/><path d="M0 130L70 92L122 123L175 85L220 115V180H0Z" fill="#4fbfae"/><g fill="#ff806e"><path d="M40 80L56 47L72 80Z"/><rect x="41" y="80" width="30" height="42"/><path d="M45 80L56 58L67 80Z" fill="#fff"/></g><g fill="#ffd05c"><circle cx="175" cy="105" r="5"/><circle cx="191" cy="99" r="4"/></g></svg><span>DAY 1 · 封面</span></div>
-          <div class="record-main"><div class="record-title-row"><h2 class="record-title">苏州 · 雨夜漫步计划</h2><span class="pill amber">短途 · 1 天</span><span class="pill coral"><i></i>草稿 · 3 / 7 项</span></div><p class="record-desc">2026-12-19 · 平江路、双塔市集、金鸡湖 · 已填写地点与感受，等待补充消费</p><div class="record-tags"><span># 雨夜</span><span># 城市漫步</span><span># 夜宵</span></div><p class="record-feelings">“雨里的平江路很安静，想把这些声音也留在记录里。”</p></div>
-          <div class="record-stats"><div class="stat"><span>去过地点</span><b>3 个</b></div><div class="stat"><span>照片</span><b>8 张</b></div><div class="stat"><span>当天消费</span><b>¥286.00</b></div><div class="mood-badge">😌 平静 · 治愈</div></div>
-          <div class="record-side"><span>最后编辑</span><b>昨天 21:10</b><button class="open-record" type="button">继续填写 →</button></div>
-        </article>
-      </section>
+      <section class="page-head"><div class="page-title"><div class="eyebrow2">03 / Travel records · 旅行记录</div><h1>把走过的路，慢慢记下来</h1><p>一条记录对应一趟旅行；短途只有一天，长途点开后可以按 Day 1、Day 2…分别填写。</p></div><div class="page-tools"><div class="segmented"><button class="is-active">全部 0</button><button>短途 0</button><button>长途 0</button></div><span class="pill amber"><i></i>每 5 秒自动保存</span></div></section>
+      <section class="record-layout"><div class="card" style="padding:60px;text-align:center;color:rgba(23,61,57,.55)">正在读取当前用户的旅行记录…</div></section>
     </main>
+  </div>
+  <div class="trash-modal" id="trash-modal" aria-hidden="true">
+    <div class="trash-backdrop" data-close-trash></div>
+    <section class="trash-dialog" role="dialog" aria-modal="true" aria-labelledby="trash-title">
+      <div class="trash-head"><div><span class="trash-eyebrow">RECORD TRASH</span><h2 id="trash-title">旅行记录垃圾桶</h2></div><button class="trash-close" id="close-trash" type="button" aria-label="关闭垃圾桶">×</button></div>
+      <p class="trash-desc">删除的记录会先保留在这里，点击「恢复」即可回到旅行记录和旅行回忆地图。</p>
+      <div class="trash-list" id="trash-list"></div>
+    </section>
   </div>
   <script src="assets/records.js"></script>
 </body>

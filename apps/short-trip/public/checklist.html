@@ -7,11 +7,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body data-checklist-mode="short">
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
           <span class="brand-mark" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
@@ -25,14 +25,15 @@
         <nav class="main-nav" aria-label="短途出行功能导航">
           <a href="weather.html">天气</a>
           <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
           <a href="transport.html">交通</a>
           <a href="food-wheel.html">美食</a>
-          <a href="itinerary.html">行程</a>
           <a class="is-active" href="checklist.html">清单</a>
           <a href="budget.html">预算</a>
         </nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
@@ -229,134 +230,7 @@
     <div class="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script>
-    const progressFill = document.querySelector("#progress-fill");
-    const progressPercent = document.querySelector("#progress-percent");
-    const progressCount = document.querySelector("#progress-count");
-    const customForm = document.querySelector("#custom-add-form");
-    const customInput = document.querySelector("#custom-input");
-    const customTypeButtons = [...document.querySelectorAll("[data-add-type]")];
-    const checkGroups = document.querySelector(".check-groups");
-    const toast = document.querySelector(".toast");
-    let customType = "item";
-    let customGroup = null;
-    let customItems = null;
-    let customNotes = null;
-    let toastTimer;
-
-    function getCheckboxes() {
-      return [...document.querySelectorAll('.check-item input[type="checkbox"]')];
-    }
-
-    function updateProgress() {
-      const checkboxes = getCheckboxes();
-      const done = checkboxes.filter((box) => box.checked).length;
-      const percent = Math.round((done / checkboxes.length) * 100);
-      progressFill.style.width = `${percent}%`;
-      progressPercent.textContent = `${percent}%`;
-      progressCount.textContent = `已准备 ${done} / ${checkboxes.length} 项`;
-      checkboxes.forEach((box) => box.closest(".check-item").classList.toggle("is-done", box.checked));
-      document.querySelectorAll("[data-group]").forEach((group) => {
-        const groupBoxes = [...group.querySelectorAll('input[type="checkbox"]')];
-        const groupDone = groupBoxes.filter((box) => box.checked).length;
-        group.querySelector(".check-group-count").textContent = `${groupDone} / ${groupBoxes.length}`;
-      });
-    }
-
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add("is-visible");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
-    }
-
-    function bindCheckbox(box) {
-      box.addEventListener("change", () => {
-        updateProgress();
-        showToast("静态效果图中的勾选已更新；正式版本会立即写入 SQLite。");
-      });
-    }
-
-    getCheckboxes().forEach(bindCheckbox);
-
-    document.querySelector("#reset-checklist").addEventListener("click", () => {
-      getCheckboxes().forEach((box) => { box.checked = false; });
-      updateProgress();
-      showToast("已重置全部勾选；自定义物品和注意事项仍然保留。");
-    });
-
-    customTypeButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        customTypeButtons.forEach((item) => item.classList.remove("is-active"));
-        button.classList.add("is-active");
-        customType = button.dataset.addType;
-        customInput.placeholder = customType === "item"
-          ? "输入其他物品，例如：晕车药、眼镜、小毛巾…"
-          : "输入注意事项，例如：湖边风大，注意帽子和伞…";
-        customInput.focus();
-      });
-    });
-
-    function ensureCustomGroup() {
-      if (customGroup) return;
-      customGroup = document.createElement("section");
-      customGroup.className = "check-group is-wide";
-      customGroup.dataset.group = "";
-      customGroup.innerHTML = `
-        <div class="check-group-head">
-          <h3><i>我</i>我的补充</h3>
-          <span class="check-group-count">0 / 0</span>
-        </div>
-        <div class="check-items"></div>
-        <div class="custom-extras" hidden></div>
-      `;
-      customItems = customGroup.querySelector(".check-items");
-      customNotes = customGroup.querySelector(".custom-extras");
-      checkGroups.appendChild(customGroup);
-    }
-
-    function addCustomContent() {
-      const value = customInput.value.trim();
-      if (!value) {
-        showToast("请先输入要添加的物品或注意事项。");
-        customInput.focus();
-        return;
-      }
-      ensureCustomGroup();
-      if (customType === "item") {
-        const label = document.createElement("label");
-        label.className = "check-item";
-        label.innerHTML = `
-          <input type="checkbox">
-          <span class="check-box"></span>
-          <span class="check-copy"><strong></strong><small>自定义物品 · 自动保存</small></span>
-        `;
-        label.querySelector("strong").textContent = value;
-        const box = label.querySelector('input[type="checkbox"]');
-        bindCheckbox(box);
-        customItems.appendChild(label);
-        showToast(`已添加自定义物品“${value}”，并自动保存。`);
-      } else {
-        customNotes.hidden = false;
-        const note = document.createElement("div");
-        note.className = "custom-note";
-        note.innerHTML = `<i>!</i><span></span>`;
-        note.querySelector("span").textContent = value;
-        customNotes.appendChild(note);
-        showToast(`已添加注意事项“${value}”，并自动保存。`);
-      }
-      customInput.value = "";
-      updateProgress();
-      customInput.focus();
-    }
-
-    customForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      addCustomContent();
-    });
-
-    updateProgress();
-  </script>
+  <script src="assets/checklist.js"></script>
   <script src="assets/app.js" defer></script>
 </body>
 </html>

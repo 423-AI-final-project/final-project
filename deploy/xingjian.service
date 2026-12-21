@@ -1,0 +1,19 @@
+[Unit]
+Description=Xingjian Travel Platform
+After=network.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xingjian
+Group=xingjian
+WorkingDirectory=/opt/xingjian
+EnvironmentFile=/opt/xingjian/.env
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

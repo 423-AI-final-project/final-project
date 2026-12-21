@@ -6,6 +6,13 @@
   "scripts": {
     "start": "node scripts/start.mjs",
     "check:amap": "node scripts/check-amap.mjs",
-    "check": "node --check apps/short-trip/server.mjs && node --check apps/long-trip/server.mjs && node --check apps/short-trip/public/assets/app.js && node --check apps/long-trip/public/assets/app.js"
+    "check": "node --check apps/shared/platform.mjs && node --check apps/home-server.mjs && node --check apps/short-trip/server.mjs && node --check apps/long-trip/server.mjs && node --check apps/short-trip/public/assets/app.js && node --check apps/long-trip/public/assets/app.js && node --check apps/short-trip/public/assets/budget.js && node --check apps/long-trip/public/assets/budget.js",
+    "secrets": "node scripts/generate-secrets.mjs",
+    "preflight": "node scripts/preflight-public.mjs",
+    "preflight:network": "node scripts/preflight-public.mjs --network"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.700.0",
+    "pg": "^8.13.1"
   }
 }

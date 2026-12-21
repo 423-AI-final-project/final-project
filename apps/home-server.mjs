@@ -2,34 +2,154 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createPlatform, loadEnv, publicUrls, rewritePublicUrls, injectPlatformScripts } from "./shared/platform.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
-const env = Object.fromEntries(fs.readFileSync(path.join(ROOT, ".env"), "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => { const i = l.indexOf("="); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+const env = loadEnv(ROOT);
 const PORT = Number(env.PORT_HOME || 3100);
 const PORTS = { "short-trip": Number(env.PORT_SHORT || 3101), "long-trip": Number(env.PORT_LONG || 3102) };
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml" };
+const PUBLIC = publicUrls(env);
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml" };
+const platform = await createPlatform({ root: ROOT, env, moduleName: "home" });
+await platform.init();
 
 async function readBody(req) { const chunks = []; for await (const c of req) chunks.push(c); if (!chunks.length) return {}; return JSON.parse(Buffer.concat(chunks).toString("utf8")); }
 function json(res, status, data) { res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(JSON.stringify(data)); }
-async function moduleApi(module, pathname, options = {}) {
-  const r = await fetch(`http://127.0.0.1:${PORTS[module]}${pathname}`, { headers: { "content-type": "application/json" }, ...options });
+async function moduleApi(module, pathname, options = {}, authHeaders = {}) {
+  const r = await fetch(`http://127.0.0.1:${PORTS[module]}${pathname}`, { ...options, headers: { "content-type": "application/json", ...authHeaders, ...(options.headers || {}) } });
   const data = await r.json(); if (!r.ok) throw new Error(data.error || `模块请求失败 ${r.status}`); return data;
 }
-async function items(module, prefix) { return (await moduleApi(module, `/api/items?prefix=${encodeURIComponent(prefix)}`)).items.map((x) => ({ ...x, module, id: x.key.slice(prefix.length) })); }
-async function allItems(prefix) {
-  const results = await Promise.all(Object.keys(PORTS).map((m) => items(m, prefix).catch(() => [])));
+async function items(module, prefix, authHeaders = {}) { return (await moduleApi(module, `/api/items?prefix=${encodeURIComponent(prefix)}`, {}, authHeaders)).items.map((x) => ({ ...x, module, id: x.key.slice(prefix.length) })); }
+async function allItems(prefix, authHeaders = {}) {
+  const results = await Promise.all(Object.keys(PORTS).map((m) => items(m, prefix, authHeaders).catch(() => [])));
   return results.flat().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
+async function activePlans(authHeaders = {}) {
+  const [plans, deleted] = await Promise.all([allItems("plan:", authHeaders), allItems("plan-deleted:", authHeaders)]);
+  const deletedKeys = new Set(deleted.map((item) => `${item.module}:${item.id}`));
+  return plans.filter((item) => !deletedKeys.has(`${item.module}:${item.id}`));
+}
+async function planTombstone(module, id, authHeaders = {}) {
+  const result = await moduleApi(module, `/api/state/${encodeURIComponent(`plan-deleted:${id}`)}`, {}, authHeaders).catch(() => ({ value: null }));
+  return result.value || null;
+}
+async function deletePlan(module, id, authHeaders = {}) {
+  const deletedAt = new Date().toISOString();
+  await moduleApi(module, `/api/state/${encodeURIComponent(`plan-deleted:${id}`)}`, {
+    method: "PUT",
+    body: JSON.stringify({ value: { id, module, deletedAt } })
+  }, authHeaders);
+  await moduleApi(module, `/api/state/${encodeURIComponent(`plan:${id}`)}`, { method: "DELETE" }, authHeaders);
+  return { ok: true, id, module, deleted: true, deletedAt };
+}
+async function moveRecordToTrash(module,id,authHeaders={}){
+  const recordKey=`/api/state/${encodeURIComponent(`record:${id}`)}`,trashKey=`/api/state/${encodeURIComponent(`trash-record:${id}`)}`;
+  const current=await moduleApi(module,recordKey,{},authHeaders);
+  if(!current.value)return {ok:true,id,module,trashed:false,missing:true};
+  const trashed={...current.value,deletedAt:new Date().toISOString()};
+  await moduleApi(module,trashKey,{method:"PUT",body:JSON.stringify({value:trashed})},authHeaders);
+  await moduleApi(module,recordKey,{method:"DELETE"},authHeaders);
+  return {ok:true,id,module,trashed:true};
+}
+async function restoreRecordFromTrash(module,id,authHeaders={}){
+  const recordKey=`/api/state/${encodeURIComponent(`record:${id}`)}`,trashKey=`/api/state/${encodeURIComponent(`trash-record:${id}`)}`;
+  const trashed=await moduleApi(module,trashKey,{},authHeaders);
+  if(!trashed.value)throw new Error("垃圾桶中未找到这条记录");
+  const {deletedAt,...value}=trashed.value;
+  await moduleApi(module,recordKey,{method:"PUT",body:JSON.stringify({value:{...value,module,restoredAt:new Date().toISOString()}})},authHeaders);
+  await moduleApi(module,trashKey,{method:"DELETE"},authHeaders);
+  return {ok:true,id,module,restored:true};
+}
 const coords = { "三亚": [109.51,18.25], "海南": [109.51,18.25], "成都": [104.07,30.57], "四川": [104.07,30.57], "苏州": [120.58,31.30], "江苏": [120.58,31.30], "西安": [108.94,34.34], "陕西": [108.94,34.34], "杭州": [120.15,30.27], "浙江": [120.15,30.27], "上海": [121.47,31.23], "厦门": [118.09,24.48], "福建": [118.09,24.48], "北京": [116.40,39.90] };
-function recordMemory(item) {
-  const v = item.value || {}, title = v.title || "未命名旅行", city = v.city || title, day = v.days?.[0] || {};
-  const point = Object.entries(coords).find(([key]) => city.includes(key) || title.includes(key))?.[1] || v.coords || null;
-  return { id:item.id, module:item.module, name:title, city:v.city || title.split("·")[0].trim(), coord:point, date:v.dateRange || v.startDate || day.date || "", mood:v.mood || day.mood || "😊 开心", quote:v.thoughts || v.feelings || day.feelings || "这一段旅程还没有写下感受。", places:v.places || day.places || [city], photos:v.photos || day.photos || [], count:`${(v.photos || day.photos || []).length || v.photoCount || 0} 张照片`, spend:`旅行消费 ${v.totalSpend || v.totalCost || "¥0.00"}` };
+const memoryCoordCache = new Map();
+function geoText(value) { return Array.isArray(value) ? "" : String(value || "").trim(); }
+async function currentCityForModule(module, authHeaders) {
+  try {
+    const data = await moduleApi(module, `/api/state/${encodeURIComponent(`${module}:weather`)}`, {}, authHeaders);
+    const value = data.value || {};
+    return geoText(value.snapshot?.geo?.district)
+      || geoText(value.snapshot?.search?.city)
+      || geoText(value.city)
+      || geoText(value.snapshot?.geo?.name)
+      || geoText(value.snapshot?.search?.city)
+      || "";
+  } catch {
+    return "";
+  }
+}
+async function geocodeMemoryPlace(query) {
+  const keyword = String(query || "").trim();
+  if (!keyword) throw new Error("missing place");
+  if (env.AMAP_WEB_KEY) {
+    try {
+      const url = new URL("https://restapi.amap.com/v3/geocode/geo");
+      url.searchParams.set("address", keyword);
+      url.searchParams.set("key", env.AMAP_WEB_KEY);
+      const data = await (await fetch(url, { signal: AbortSignal.timeout(8000) })).json();
+      const location = data.geocodes?.[0]?.location;
+      if (location) {
+        const [lon, lat] = location.split(",").map(Number);
+        if (Number.isFinite(lon) && Number.isFinite(lat)) return { lon, lat };
+      }
+    } catch {}
+    try {
+      const url = new URL("https://restapi.amap.com/v3/place/text");
+      url.searchParams.set("keywords", keyword);
+      url.searchParams.set("offset", "3");
+      url.searchParams.set("page", "1");
+      url.searchParams.set("extensions", "base");
+      url.searchParams.set("key", env.AMAP_WEB_KEY);
+      const data = await (await fetch(url, { signal: AbortSignal.timeout(8000) })).json();
+      const location = (data.pois || []).map((poi) => poi.location).find((value) => typeof value === "string" && value.includes(","));
+      if (location) {
+        const [lon, lat] = location.split(",").map(Number);
+        if (Number.isFinite(lon) && Number.isFinite(lat)) return { lon, lat };
+      }
+    } catch {}
+  }
+  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
+  url.searchParams.set("name", keyword.replace(/市$/, ""));
+  url.searchParams.set("count", "1");
+  url.searchParams.set("language", "zh");
+  url.searchParams.set("format", "json");
+  const data = await (await fetch(url, { signal: AbortSignal.timeout(8000) })).json();
+  const item = data.results?.[0];
+  if (!item) throw new Error("place not found");
+  return { lon: item.longitude, lat: item.latitude };
+}
+async function memoryCoordinate(v, places, city, title, fallbackCity = "") {
+  if (Array.isArray(v.coords) && v.coords.length === 2 && v.coords.every(Number.isFinite)) return v.coords;
+  const candidates = [city, ...places, fallbackCity, String(title || "").split("·")[0]]
+    .map((value) => String(value || "").trim())
+    .filter((value) => value && value !== "未填写地点" && !/^新的?旅行记录$/.test(value));
+  for (const candidate of candidates) {
+    const quick = Object.entries(coords).find(([key]) => candidate.includes(key))?.[1];
+    if (quick) return quick;
+    if (memoryCoordCache.has(candidate)) return memoryCoordCache.get(candidate);
+    try {
+      const geo = await geocodeMemoryPlace(candidate);
+      if (Number.isFinite(geo.lon) && Number.isFinite(geo.lat)) {
+        const point = [geo.lon, geo.lat];
+        memoryCoordCache.set(candidate, point);
+        return point;
+      }
+    } catch {}
+  }
+  return null;
+}
+async function recordMemory(item, fallbackCity = "") {
+  const v = item.value || {}, title = v.title || "未命名旅行", day = v.dayItems?.[0] || v.days?.[0] || {};
+  const dayItems = Array.isArray(v.dayItems) ? v.dayItems : [];
+  const photos = [...new Set([...(Array.isArray(v.photos) ? v.photos : []), ...dayItems.flatMap((entry) => Array.isArray(entry.photos) ? entry.photos : [])])].filter(Boolean);
+  const places = [...new Set([...(Array.isArray(v.places) ? v.places : []), ...dayItems.flatMap((entry) => Array.isArray(entry.places) ? entry.places : [])])].filter(Boolean);
+  const city = geoText(v.city) || places[0] || geoText(fallbackCity) || "未填写地点";
+  const point = await memoryCoordinate(v, places, city, title, fallbackCity);
+  return { id:item.id, module:item.module, name:title, city, coord:point, date:v.dateRange || v.startDate || day.date || "", mood:v.mood || day.mood || "😊 开心", quote:v.thoughts || v.feelings || day.thoughts || day.feelings || "这一段旅程还没有写下感受。", places, photos, count:`${photos.length || v.photoCount || 0} 张照片`, spend:`旅行消费 ${v.totalSpend || v.totalCost || "¥0.00"}` };
 }
 
 async function seedDemo() {
-  const date = new Date().toISOString(), shortBase = "http://localhost:3101/assets/", longBase = "http://localhost:3102/assets/";
+  const date = new Date().toISOString(), shortBase = `${PUBLIC.short}/assets/`, longBase = `${PUBLIC.long}/assets/`;
   const plans = [
     ["short-trip","demo-hainan",{title:"海南 · 一日海岛短途",module:"short-trip",type:"short",city:"海南 · 三亚",startDate:"2026-12-18",days:1,people:1,progress:86,features:["天气","穿搭","交通","美食","行程","清单","预算"],updatedAt:date}],
     ["short-trip","demo-suzhou",{title:"苏州 · 雨夜漫步计划",module:"short-trip",type:"short",city:"苏州",startDate:"2026-12-19",days:1,people:1,progress:43,features:["天气","穿搭"],updatedAt:date}],
@@ -42,24 +162,93 @@ async function seedDemo() {
     ["long-trip","demo-rec-chengdu",{title:"成都 · 5 天 4 晚慢旅行",city:"成都",dateRange:"2026-12-20—12-24",startDate:"2026-12-20",endDate:"2026-12-24",days:5,module:"long-trip",mood:"🤩 兴奋 · 满足",places:["成都大熊猫繁育研究基地","文殊院","宽窄巷子","都江堰"],thoughts:"和朋友从熊猫基地一路走到老城，在文殊院喝茶，晚上吃火锅聊到很晚。旅行的意义，大概就是这些被认真记住的普通瞬间。",photos:[longBase+"outfit-w-05.jpg",longBase+"outfit-w-04.jpg",longBase+"outfit-w-01.jpg"],totalSpend:"¥1286.00",updatedAt:date}],
     ["long-trip","demo-rec-xian",{title:"西安 · 三日文化行",city:"西安",dateRange:"2027-01-06—01-08",startDate:"2027-01-06",endDate:"2027-01-08",days:3,module:"long-trip",mood:"😮 惊喜 · 敬佩",places:["西安城墙","陕西历史博物馆","兵马俑"],thoughts:"从城墙到兵马俑，历史不再只是课本上的文字。站在城墙上吹风的时候，觉得这趟远行值得。",photos:[longBase+"outfit-m-05.jpg",longBase+"outfit-m-01.jpg",longBase+"outfit-m-04.jpg"],totalSpend:"¥1920.00",updatedAt:date}]
   ];
-  for (const [module,id,value] of plans) { const exists=await moduleApi(module,`/api/state/plan:${id}`).catch(()=>({value:null})); if(!exists.value) await moduleApi(module,`/api/state/plan:${id}`,{method:"PUT",body:JSON.stringify({value})}); }
-  for (const [module,id,value] of records) { const exists=await moduleApi(module,`/api/state/record:${id}`).catch(()=>({value:null})); if(!exists.value) await moduleApi(module,`/api/state/record:${id}`,{method:"PUT",body:JSON.stringify({value})}); }
+  const headers = platform.internalHeaders("guest");
+  for (const [module,id,value] of plans) { const exists=await moduleApi(module,`/api/state/plan:${id}`,{},headers).catch(()=>({value:null})); if(!exists.value) await moduleApi(module,`/api/state/plan:${id}`,{method:"PUT",body:JSON.stringify({value})},headers); }
+  for (const [module,id,value] of records) { const exists=await moduleApi(module,`/api/state/record:${id}`,{},headers).catch(()=>({value:null})); if(!exists.value) await moduleApi(module,`/api/state/record:${id}`,{method:"PUT",body:JSON.stringify({value})},headers); }
 }
 
 http.createServer(async (req,res)=>{
   try {
     const url=new URL(req.url,"http://localhost"),p=url.pathname;
-    if(p==="/api/health") return json(res,200,{ok:true,module:"home",port:PORT,plans:(await allItems("plan:")).length,records:(await allItems("record:")).length});
-    if(p==="/api/plans"&&req.method==="GET") return json(res,200,{ok:true,items:await allItems("plan:")});
-    if(p==="/api/plans"&&req.method==="POST"){const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`plan-${Date.now()}`,value={...body.value,module,updatedAt:new Date().toISOString()};await moduleApi(module,`/api/state/plan:${id}`,{method:"PUT",body:JSON.stringify({value})});return json(res,200,{ok:true,id,module,value});}
-    if(/^\/api\/plans\/(short-trip|long-trip)\/[^/]+$/.test(p)){const[, , ,module,id]=p.split("/"),key=`/api/state/${encodeURIComponent(`plan:${decodeURIComponent(id)}`)}`;if(req.method==="GET"){const d=await moduleApi(module,key);return json(res,200,{ok:true,id:decodeURIComponent(id),module,value:d.value,updatedAt:d.updatedAt});}if(req.method==="PUT"){const body=await readBody(req),value={...body.value,module,updatedAt:new Date().toISOString()},d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})});return json(res,200,{ok:true,...d,value});}if(req.method==="DELETE"){const d=await moduleApi(module,key,{method:"DELETE"});return json(res,200,d);}}
-    if(p==="/api/records"&&req.method==="GET") return json(res,200,{ok:true,items:await allItems("record:")});
-    if(p==="/api/records"&&req.method==="POST"){const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`record-${Date.now()}`,value={...body.value,module,updatedAt:new Date().toISOString()};await moduleApi(module,`/api/state/record:${id}`,{method:"PUT",body:JSON.stringify({value})});return json(res,200,{ok:true,id,module,value});}
-    if(/^\/api\/records\/(short-trip|long-trip)\/[^/]+$/.test(p)){const[, , ,module,id]=p.split("/"),key=`/api/state/${encodeURIComponent(`record:${decodeURIComponent(id)}`)}`;if(req.method==="GET"){const d=await moduleApi(module,key);return json(res,200,{ok:true,id:decodeURIComponent(id),module,value:d.value,updatedAt:d.updatedAt});}if(req.method==="PUT"){const body=await readBody(req),value={...body.value,module,updatedAt:new Date().toISOString()},d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})});return json(res,200,{ok:true,...d,value});}if(req.method==="DELETE"){const d=await moduleApi(module,key,{method:"DELETE"});return json(res,200,d);}}
-    if(p==="/api/memories") return json(res,200,{ok:true,items:(await allItems("record:")).map(recordMemory).filter((m)=>m.coord)});
+    if(await platform.handleAuthRoute(req,res,url))return;
+    const auth=await platform.authForRequest(req);
+    const authHeaders=platform.internalHeaders(auth.userId);
+    const protectedApi=/^\/api\/(plans|records|records-trash|upload|memories)/.test(p);
+    if(protectedApi&&auth.required&&!auth.user)return json(res,401,{ok:false,error:"请先登录"});
+    const isPageRequest=req.method==="GET"||req.method==="HEAD";
+    if(platform.authRequired&&isPageRequest&&p!=="/login.html"){
+      const isHomeEntry=p==="/"||p==="/index.html";
+      if(isHomeEntry&&url.searchParams.get("enter")!=="1"){
+        res.writeHead(302,{location:"/login.html","cache-control":"no-store"});
+        return res.end();
+      }
+      if(!auth.user&&(p==="/"||p.endsWith(".html"))){
+        const location=p==="/"?"/login.html":`/login.html?next=${encodeURIComponent(`${url.pathname}${url.search}`)}`;
+        res.writeHead(302,{location,"cache-control":"no-store"});
+        return res.end();
+      }
+    }
+    if(p==="/api/health") return json(res,200,{ok:true,module:"home",port:PORT,database:platform.driver,authRequired:platform.authRequired,storage:platform.storageDriver,plans:(await activePlans(authHeaders)).length,records:(await allItems("record:",authHeaders)).length});
+    if(p==="/api/plans"&&req.method==="GET") return json(res,200,{ok:true,items:await activePlans(authHeaders)});
+    if(p==="/api/plans"&&req.method==="POST"){
+      const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`plan-${Date.now()}`;
+      if(body.id&&await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
+      const value={...body.value,module,updatedAt:new Date().toISOString()};
+      await moduleApi(module,`/api/state/${encodeURIComponent(`plan:${id}`)}`,{method:"PUT",body:JSON.stringify({value})},authHeaders);
+      return json(res,200,{ok:true,id,module,value});
+    }
+    if(/^\/api\/plans\/(short-trip|long-trip)\/[^/]+$/.test(p)){
+      const[, , ,module,encodedId]=p.split("/"),id=decodeURIComponent(encodedId),key=`/api/state/${encodeURIComponent(`plan:${id}`)}`;
+      if(req.method==="GET"){
+        if(await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
+        const d=await moduleApi(module,key,{},authHeaders);
+        if(!d.value)return json(res,404,{ok:false,id,module,value:null,error:"未找到这条旅程规划"});
+        return json(res,200,{ok:true,id,module,value:d.value,updatedAt:d.updatedAt});
+      }
+      if(req.method==="PUT"){
+        if(await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
+        const body=await readBody(req),value={...body.value,module,updatedAt:new Date().toISOString()};
+        const d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})},authHeaders);
+        return json(res,200,{ok:true,...d,value});
+      }
+      if(req.method==="DELETE")return json(res,200,await deletePlan(module,id,authHeaders));
+    }
+    if(p==="/api/records"&&req.method==="GET"){
+      const rows=await allItems("record:",authHeaders);
+      const contexts={};
+      await Promise.all([...new Set(rows.map(item=>item.module))].map(async module=>{contexts[module]=await currentCityForModule(module,authHeaders);}));
+      return json(res,200,{ok:true,items:rows.map(item=>item.value?.city?item:{...item,value:{...item.value,city:contexts[item.module]||""}})});
+    }
+    if(p==="/api/records"&&req.method==="POST"){const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`record-${Date.now()}`,fallbackCity=body.value?.city?"":await currentCityForModule(module,authHeaders),value={...body.value,city:body.value?.city||fallbackCity,module,updatedAt:new Date().toISOString()};await moduleApi(module,`/api/state/record:${id}`,{method:"PUT",body:JSON.stringify({value})},authHeaders);return json(res,200,{ok:true,id,module,value});}
+    if(/^\/api\/records\/(short-trip|long-trip)\/[^/]+$/.test(p)){
+      const[, , ,module,encodedId]=p.split("/"),id=decodeURIComponent(encodedId),key=`/api/state/${encodeURIComponent(`record:${id}`)}`;
+      if(req.method==="GET"){const d=await moduleApi(module,key,{},authHeaders);const value=d.value&&!d.value.city?{...d.value,city:await currentCityForModule(module,authHeaders)}:d.value;return json(res,200,{ok:true,id,module,value,updatedAt:d.updatedAt});}
+      if(req.method==="PUT"){const body=await readBody(req),fallbackCity=body.value?.city?"":await currentCityForModule(module,authHeaders),value={...body.value,city:body.value?.city||fallbackCity,module,updatedAt:new Date().toISOString()},d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})},authHeaders);return json(res,200,{ok:true,...d,value});}
+      if(req.method==="DELETE")return json(res,200,await moveRecordToTrash(module,id,authHeaders));
+    }
+    if(p==="/api/records-trash"&&req.method==="GET")return json(res,200,{ok:true,items:await allItems("trash-record:",authHeaders)});
+    if(/^\/api\/records-trash\/(short-trip|long-trip)\/[^/]+\/restore$/.test(p)&&req.method==="POST"){
+      const[, , ,module,encodedId]=p.split("/"),id=decodeURIComponent(encodedId);
+      return json(res,200,await restoreRecordFromTrash(module,id,authHeaders));
+    }
+    if(/^\/api\/records-trash\/(short-trip|long-trip)\/[^/]+$/.test(p)&&req.method==="DELETE"){
+      const[, , ,module,encodedId]=p.split("/"),id=decodeURIComponent(encodedId),key=`/api/state/${encodeURIComponent(`trash-record:${id}`)}`;
+      return json(res,200,await moduleApi(module,key,{method:"DELETE"},authHeaders));
+    }
+    if(p==="/api/upload"&&req.method==="POST"){
+      const body=await readBody(req);
+      const module=url.searchParams.get("module")==="long-trip"?"long-trip":"short-trip";
+      const uploaded=await moduleApi(module,"/api/upload",{method:"POST",body:JSON.stringify(body)},authHeaders);
+      return json(res,201,{...uploaded,url:`${module==="long-trip"?PUBLIC.long:PUBLIC.short}${uploaded.url}`,module});
+    }
+    if(p==="/api/memories"){
+      const rows=await allItems("record:",authHeaders),contexts={};
+      await Promise.all([...new Set(rows.map(item=>item.module))].map(async module=>{contexts[module]=await currentCityForModule(module,authHeaders);}));
+      return json(res,200,{ok:true,items:await Promise.all(rows.map(item=>recordMemory(item,contexts[item.module])))});
+    }
     const target=path.join(SITE,p==="/"?"index.html":decodeURIComponent(p.slice(1)));
     if(!target.startsWith(SITE))return json(res,403,{error:"forbidden"});
-    fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}res.writeHead(200,{"content-type":MIME[path.extname(target)]||"application/octet-stream","cache-control":"no-cache"});res.end(data);});
+    fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);return res.end("Not found");}const ext=path.extname(target).toLowerCase();if(ext===".html"||ext===".js"||ext===".css"){let text=rewritePublicUrls(data.toString("utf8"),env);if(ext===".html")text=injectPlatformScripts(text,env,"home");data=Buffer.from(text);}res.writeHead(200,{"content-type":MIME[path.extname(target)]||"application/octet-stream","cache-control":"no-cache"});res.end(data);});
   } catch(e){console.error("[home]",e.message);json(res,502,{ok:false,error:e.message});}
-}).listen(PORT,"127.0.0.1",()=>console.log(`[home] http://127.0.0.1:${PORT}`));
-setTimeout(()=>seedDemo().catch((e)=>console.warn("[seed]",e.message)),900);
+}).listen(PORT,"127.0.0.1",()=>console.log(`[home] http://127.0.0.1:${PORT} · ${platform.driver} · auth ${platform.authRequired?"required":"demo"}`));
+if(!platform.authRequired)setTimeout(()=>seedDemo().catch((e)=>console.warn("[seed]",e.message)),900);

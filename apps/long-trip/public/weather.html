@@ -6,13 +6,14 @@
   <title>多日天气 · 行间长途远行</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FF6957'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFD447'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/weather-scene.css">
   <link rel="stylesheet" href="assets/module2.css">
 </head>
 <body>
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
           <span class="brand-mark" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
@@ -23,10 +24,17 @@
           <span class="brand-sub">Between<br>Journeys</span>
         </a>
         <nav class="main-nav" aria-label="长途远行功能导航">
-          <a class="is-active" href="weather.html">天气</a><a href="outfits.html">穿搭</a><a href="transport.html">交通</a><a href="food-wheel.html">美食</a><a href="itinerary.html">行程</a><a href="checklist.html">清单</a><a href="budget.html">预算</a>
+          <a class="is-active" href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a href="checklist.html">清单</a>
+          <a href="budget.html">预算</a>
         </nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
@@ -257,5 +265,6 @@
     });
   </script>
   <script src="assets/app.js" defer></script>
+  <script src="assets/weather-scene.js" defer></script>
 </body>
 </html>

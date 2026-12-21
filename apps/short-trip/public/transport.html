@@ -11,7 +11,7 @@
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
           <span class="brand-mark" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
@@ -25,14 +25,15 @@
         <nav class="main-nav" aria-label="短途出行功能导航">
           <a href="weather.html">天气</a>
           <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
           <a class="is-active" href="transport.html">交通</a>
           <a href="food-wheel.html">美食</a>
-          <a href="itinerary.html">行程</a>
           <a href="checklist.html">清单</a>
           <a href="budget.html">预算</a>
         </nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
@@ -51,11 +52,11 @@
         <div class="page-title">
           <div class="eyebrow2">03 / Smart routes · 交通推荐</div>
           <h1>怎么去，今天由你决定</h1>
-          <p>结合天气、耗时、费用与步行距离推荐 · 当前展示 2026/12/15 17:00 的雨天出发方案</p>
+          <p>结合实时天气、高德路线、耗时与费用推荐 · 出发地与目的地可直接修改</p>
         </div>
         <div class="page-tools">
           <span class="pill coral"><i></i>小雨 · 地面交通可能延误</span>
-          <span class="pill"><i></i>交通数据为模拟</span>
+          <span class="pill"><i></i>高德路线 + 规则估算</span>
         </div>
       </section>
 
@@ -64,7 +65,7 @@
           <form class="card route-search" id="route-search">
             <div class="place-field">
               <span class="place-dot">起</span>
-              <div class="place-copy"><span>出发地</span><strong>杭州东站</strong></div>
+              <div class="place-copy"><span>出发地</span><input class="place-input" id="route-origin" value="杭州东站" aria-label="出发地" autocomplete="off"></div>
             </div>
             <button class="swap-btn" type="button" aria-label="交换出发地和目的地">
               <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -73,11 +74,11 @@
             </button>
             <div class="place-field">
               <span class="place-dot end">终</span>
-              <div class="place-copy"><span>目的地</span><strong>西湖风景区</strong></div>
+              <div class="place-copy"><span>目的地</span><input class="place-input" id="route-destination" value="西湖风景区" aria-label="目的地" autocomplete="off"></div>
             </div>
             <div class="route-field">
               <span class="label">出发时间</span>
-              <input class="field" value="今天 17:10" aria-label="出发时间">
+              <input class="field" id="route-departure" value="今天 17:10" aria-label="出发时间">
             </div>
             <button class="btn btn-primary route-submit" type="submit">
               重新规划
@@ -308,7 +309,7 @@
             </div>
             <div class="sim-note">
               <i></i>
-              <span>当前为演示用模拟路线，不调用地图导航；正式版本接入地图 API 后会替换耗时、距离与费用。</span>
+              <span>地图定位与驾车路线由高德地图提供；地铁、公交、骑行依据实时天气与距离规则估算。</span>
             </div>
           </article>
         </aside>
@@ -318,45 +319,6 @@
     <div class="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script>
-    const options = document.querySelectorAll(".route-option");
-    const routeName = document.querySelector("#selected-route-name");
-    const routeTime = document.querySelector("#selected-route-time");
-    const toast = document.querySelector(".toast");
-    let toastTimer;
-
-    function selectOption(option) {
-      options.forEach((item) => item.classList.remove("is-selected"));
-      option.classList.add("is-selected");
-      routeName.textContent = option.dataset.name;
-      routeTime.textContent = option.dataset.time;
-    }
-
-    options.forEach((option) => {
-      option.addEventListener("click", () => selectOption(option));
-      option.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          selectOption(option);
-        }
-      });
-    });
-
-    document.querySelector(".swap-btn").addEventListener("click", () => {
-      toast.textContent = "静态效果图：正式版本会交换出发地与目的地，并重新推荐路线。";
-      toast.classList.add("is-visible");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
-    });
-
-    document.querySelector("#route-search").addEventListener("submit", (event) => {
-      event.preventDefault();
-      toast.textContent = "静态效果图：正式版本会根据出发时间与实时天气重新规划。";
-      toast.classList.add("is-visible");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
-    });
-  </script>
   <script src="assets/app.js" defer></script>
 </body>
 </html>

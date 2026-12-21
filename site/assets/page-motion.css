@@ -1,0 +1,122 @@
+:root {
+  --xj-motion-ease: cubic-bezier(.2, .78, .2, 1);
+}
+
+.xj-page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.xj-page-transition.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.xj-pt-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(255, 212, 71, .62), transparent 29%),
+    radial-gradient(circle at 11% 88%, rgba(51, 195, 162, .28), transparent 28%),
+    linear-gradient(135deg, #fff9e8 0%, #ffe3c9 48%, #d3f2e9 100%);
+  clip-path: circle(0% at 86% 14%);
+  transition: clip-path .58s cubic-bezier(.7, 0, .24, 1);
+}
+
+.xj-page-transition.is-active .xj-pt-veil {
+  clip-path: circle(148% at 86% 14%);
+}
+
+.xj-pt-content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: #173d39;
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity .22s ease .18s, translate .38s var(--xj-motion-ease) .18s;
+}
+
+.xj-page-transition.is-active .xj-pt-content {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.xj-pt-badge {
+  padding: 7px 11px;
+  border: 1px solid rgba(23, 61, 57, .12);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .72);
+  color: rgba(23, 61, 57, .62);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+
+.xj-pt-route {
+  position: relative;
+  min-width: 282px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+.xj-pt-route::before {
+  content: "";
+  flex: 0 0 58px;
+  border-top: 2px dashed rgba(255, 105, 87, .58);
+}
+
+.xj-pt-route::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed rgba(51, 195, 162, .45);
+}
+
+.xj-pt-plane {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ff6c57;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 7px 0 rgba(23, 61, 57, .08), 0 15px 22px rgba(48, 79, 70, .13);
+  animation: xjPlaneBob .8s ease-in-out infinite alternate;
+}
+
+.xj-pt-sub {
+  color: rgba(23, 61, 57, .55);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+@keyframes xjPlaneBob {
+  from { translate: -3px 3px; rotate: -6deg; }
+  to { translate: 4px -4px; rotate: 4deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-page-transition {
+    display: none !important;
+  }
+  .xj-pt-veil,
+  .xj-pt-content,
+  .xj-pt-plane {
+    transition: none !important;
+    animation: none !important;
+  }
+}

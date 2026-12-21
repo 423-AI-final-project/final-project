@@ -14,6 +14,9 @@
     .budget-input span{display:block;color:rgba(23,61,57,.48);font-size:8px;font-weight:800;letter-spacing:.1em}
     .budget-input strong{display:block;margin-top:6px;font-size:21px;font-weight:700}
     .budget-input strong small{font-size:11px;color:rgba(23,61,57,.52);font-weight:600}
+    .budget-input strong[contenteditable="true"]{outline:none;border-bottom:1px dashed rgba(255,105,87,.35);cursor:text}
+    .budget-input.is-locked{background:rgba(23,61,57,.035)}
+    .budget-input.is-locked strong{cursor:not-allowed;color:rgba(23,61,57,.68)}
     .alloc-list{display:grid;gap:10px;margin-top:16px}
     .alloc-row{display:grid;grid-template-columns:150px minmax(0,1fr) 105px 50px;align-items:center;gap:12px;padding:11px 13px;border:1px solid rgba(23,61,57,.08);border-radius:14px;background:rgba(255,255,255,.62)}
     .alloc-name{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:700}
@@ -22,12 +25,14 @@
     .alloc-row:nth-child(3) .alloc-name i{background:#9de6d0}
     .alloc-row:nth-child(4) .alloc-name i{background:#f7b9d3}
     .alloc-row:nth-child(5) .alloc-name i{background:#ffc0ad}
+    .alloc-row:nth-child(6) .alloc-name i{background:#cbb9ff}
     .alloc-bar{height:9px;border-radius:99px;background:rgba(23,61,57,.08);overflow:hidden}
     .alloc-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffb21e,#ff8d54)}
     .alloc-row:nth-child(2) .alloc-bar i{background:linear-gradient(90deg,#46b9e8,#83dcf4)}
     .alloc-row:nth-child(3) .alloc-bar i{background:linear-gradient(90deg,#26b99a,#81e4c7)}
     .alloc-row:nth-child(4) .alloc-bar i{background:linear-gradient(90deg,#ee6ca0,#f5a7c8)}
     .alloc-row:nth-child(5) .alloc-bar i{background:linear-gradient(90deg,#ff7664,#ffb19e)}
+    .alloc-row:nth-child(6) .alloc-bar i{background:linear-gradient(90deg,#806ee8,#bca8ff)}
     .alloc-amount{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;justify-content:flex-end}
     .alloc-amount small{font-size:9px;color:rgba(23,61,57,.5)}
     .alloc-percent{text-align:right;color:rgba(23,61,57,.55);font-size:10px;font-weight:700}
@@ -58,11 +63,13 @@
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="#"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
-        <nav class="main-nav"><a  href="weather.html">天气</a><a  href="outfits.html">穿搭</a><a  href="transport.html">交通</a><a  href="food-wheel.html">美食</a><a  href="itinerary.html">行程</a><a  href="checklist.html">清单</a><a class="is-active" href="budget.html">预算</a></nav>
+        <a class="brand" href="http://localhost:3100/?enter=1" title="返回行间首页"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+        <nav class="main-nav"><a  href="weather.html">天气</a><a  href="outfits.html">穿搭</a><a  href="itinerary.html">行程</a><a  href="transport.html">交通</a><a  href="food-wheel.html">美食</a><a  href="checklist.html">清单</a><a class="is-active" href="budget.html">预算</a></nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/">⌂ 首页</a>
-        <div class="module-switch"><span class="is-current">短途出行</span><a href="#">长途远行</a></div>
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1">⌂ 首页</a>
+        <div class="module-switch"><span class="is-current">短途出行</span><a href="http://localhost:3102/budget.html">长途远行</a></div>
+        <button class="save-journey-btn" id="save-budget-plan" type="button">▣ 保存到旅程规划</button>
         <div class="plan-pill"><i></i><span>当前规划</span><strong>海南 · 一日短途</strong></div>
       </div>
     </header>
@@ -82,7 +89,7 @@
             <div class="budget-top">
               <div class="budget-input"><span>旅行总预算</span><strong>¥ 800.00</strong></div>
               <div class="budget-input"><span>出行人数</span><strong>1 <small>人</small></strong></div>
-              <div class="budget-input"><span>旅行天数</span><strong>1 <small>天 · 短途</small></strong></div>
+              <div class="budget-input is-locked" data-budget-field="days"><span>旅行天数</span><strong>1 <small>天 · 固定</small></strong></div>
             </div>
             <div class="alloc-list">
               <div class="alloc-row"><div class="alloc-name"><i>餐</i>餐饮</div><div class="alloc-bar"><i style="width:100%"></i></div><div class="alloc-amount">¥ 260 <small>元</small></div><div class="alloc-percent">32.5%</div></div>

@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/module2.css">
 </head>
-<body>
+<body data-outfit-tier="5">
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
           <span class="brand-mark" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
               <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
@@ -27,15 +27,16 @@
         <nav class="main-nav" aria-label="长途远行功能导航">
           <a href="weather.html">天气</a>
           <a class="is-active" href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
           <a href="transport.html">交通</a>
           <a href="food-wheel.html">美食</a>
-          <a href="itinerary.html">行程</a>
           <a href="checklist.html">清单</a>
           <a href="budget.html">预算</a>
         </nav>
 
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
@@ -142,104 +143,21 @@
     <div class="toast" role="status" aria-live="polite"></div>
   </div>
 
+  <script src="assets/outfit-looks.js"></script>
   <script>
-    let looks = {
-      women: [
-        {
-          kicker: "主题 · 城市漫步",
-          name: "暖驼雨天",
-          image: "assets/outfit-w-01.jpg",
-          pieces: ["外套｜驼色长款大衣", "内搭｜奶白针织衫", "下装｜黑色直筒裤", "鞋｜黑色防滑短靴", "配饰｜奶白针织帽、黑斜挎包"],
-          reason: "<strong>驼 + 黑简单耐看，</strong>长外套挡风又耐脏；成都首日小雨时优先选防泼水材质，包里放折叠伞。",
-          fit: "展馆 / 城市街区",
-          warmth: "适合 2—6°C"
-        },
-        {
-          kicker: "主题 · 轻松通勤",
-          name: "浅蓝轻暖",
-          image: "assets/outfit-w-02.jpg",
-          pieces: ["外套｜浅蓝连帽羽绒服", "内搭｜浅灰圆领卫衣", "下装｜深蓝直筒牛仔裤", "鞋｜深色防滑运动鞋", "配饰｜灰色针织帽、双肩包"],
-          reason: "<strong>羽绒服应对湿冷最直接，</strong>牛仔裤和防滑运动鞋适合熊猫基地一整天；选带防泼水涂层的鞋面。",
-          fit: "雨天步行 / 商圈",
-          warmth: "适合 1—5°C"
-        },
-        {
-          kicker: "主题 · 探店约会",
-          name: "灰棕叠穿",
-          image: "assets/outfit-w-03.jpg",
-          pieces: ["外套｜灰色中长大衣", "内搭｜白色高领打底", "下装｜棕色直筒半裙", "鞋｜黑色连裤袜、短靴", "配饰｜酒红贝雷帽、小号手提包"],
-          reason: "<strong>灰、白、棕三层配色稳重，</strong>室内脱掉大衣也完整；裙装怕湿时换成深色直筒裤同样成立。",
-          fit: "咖啡馆 / 室内展馆",
-          warmth: "适合 2—6°C"
-        },
-        {
-          kicker: "主题 · 周末出游",
-          name: "红格点亮",
-          image: "assets/outfit-w-04.jpg",
-          pieces: ["外套｜红格纹夹棉外套", "内搭｜灰色针织衫", "下装｜浅蓝直筒牛仔裤", "鞋｜深色防水运动鞋", "配饰｜红针织帽、斜挎包"],
-          reason: "<strong>转晴日用一处暖红提气色，</strong>其余单品保持基础款；都江堰古城拍照也很出片，鞋子换成防滑防水款。",
-          fit: "街区散步 / 拍照",
-          warmth: "适合 2—7°C"
-        },
-        {
-          kicker: "主题 · 轻装出发",
-          name: "淡紫通勤",
-          image: "assets/outfit-w-05.jpg",
-          pieces: ["外层｜轻薄防水外套", "内搭｜淡紫抓绒卫衣", "下装｜黑色保暖打底裤", "鞋｜米白防滑运动鞋", "配饰｜淡紫针织帽、登机箱"],
-          reason: "<strong>整套运动休闲方便赶高铁，</strong>卫衣负责保暖，外搭一件可收纳的防水外套就能应对成都首日小雨。",
-          fit: "车站 / 一日往返",
-          warmth: "降温需加防水外层"
-        }
-      ],
-      men: [
-        {
-          kicker: "主题 · 城市漫游",
-          name: "棕调休闲",
-          image: "assets/outfit-m-01.jpg",
-          pieces: ["外套｜棕色短夹克", "内搭｜米白针织衫", "下装｜蓝色直筒牛仔裤", "鞋｜棕色短靴", "配饰｜橘棕针织帽、轻便双肩包"],
-          reason: "<strong>棕与米白保暖又自然，</strong>牛仔裤和短靴适合成都老城漫步；首日遇雨可把夹克换成防泼水外层。",
-          fit: "街区 / 一日短途",
-          warmth: "适合 2—7°C"
-        },
-        {
-          kicker: "主题 · 轻户外",
-          name: "黑色防雨",
-          image: "assets/outfit-m-02.jpg",
-          pieces: ["外套｜黑色连帽羽绒服", "内搭｜深灰抓绒上衣", "下装｜棕红直筒裤", "鞋｜深棕防滑运动鞋", "配饰｜黑色针织帽、保温杯"],
-          reason: "<strong>黑色外层耐脏、耐湿，</strong>棕红裤子让整套不沉闷；连帽羽绒配折叠伞，是最省心的雨天方案。",
-          fit: "公园 / 雨天步行",
-          warmth: "适合 1—5°C"
-        },
-        {
-          kicker: "主题 · 保暖慢行",
-          name: "米棕同色",
-          image: "assets/outfit-m-03.jpg",
-          pieces: ["外套｜米色中长羽绒服", "内搭｜燕麦色连帽卫衣", "下装｜棕色直筒裤", "鞋｜深棕防滑短靴", "配饰｜米色针织帽、小背包"],
-          reason: "<strong>同色系看起来干净利落，</strong>中长羽绒覆盖腰胯更保暖；都江堰与乐山清晨按 0°C 左右搭配，鞋面注意防滑。",
-          fit: "长距离步行 / 景区",
-          warmth: "适合 0—5°C"
-        },
-        {
-          kicker: "主题 · 雨天通勤",
-          name: "深色长大衣",
-          image: "assets/outfit-m-04.jpg",
-          pieces: ["外套｜深炭灰长款风衣", "内搭｜黑色圆领针织衫", "下装｜黑色直筒裤", "鞋｜黑色防滑短靴", "配饰｜黑色托特包"],
-          reason: "<strong>全深色最适合雨天，</strong>长外套挡住侧面风雨、裤脚不易显脏；包内放折叠伞，阴天可去掉墨镜。",
-          fit: "室内场馆 / 晚间返回",
-          warmth: "内搭需加薄羽绒层"
-        },
-        {
-          kicker: "主题 · 轻商务旅行",
-          name: "墨绿米白",
-          image: "assets/outfit-m-05.jpg",
-          pieces: ["外套｜墨绿轻便夹克", "内搭｜棕色圆领毛衣", "下装｜米白直筒裤", "鞋｜棕色短靴", "配饰｜简约腕表、轻便手袋"],
-          reason: "<strong>墨绿和棕色稳重、米白提亮，</strong>既不夸张也适合长途旅行；浅裤容易溅水，优先选防污面料。",
-          fit: "城市漫游 / 餐厅",
-          warmth: "适合 3—8°C"
-        }
-      ]
-    };
-
+    const defaultTier = window.XJ_OUTFIT_LOOKS?.[Number(document.body.dataset.outfitTier || 5)];
+    function defaultLooks(gender) {
+      return (defaultTier?.[gender] || []).map((look) => ({
+        kicker: `主题 · ${defaultTier.label}`,
+        name: look.name,
+        image: look.image,
+        pieces: look.pieces,
+        reason: defaultTier.note,
+        fit: look.fit || defaultTier.fit,
+        warmth: `${defaultTier.label} · 实时同步`
+      }));
+    }
+    let looks = { women: defaultLooks("women"), men: defaultLooks("men") };
     const looksGrid = document.querySelector("#looks-grid");
     const countLabel = document.querySelector("#look-count-label");
     const genderButtons = document.querySelectorAll("[data-gender]");

@@ -6,22 +6,42 @@
   <title>多日行程与时间表 · 行间长途远行</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FF6957'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFD447'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/itinerary-3d.css">
   <link rel="stylesheet" href="assets/module2.css">
 </head>
-<body>
+<body data-itinerary-mode="long" data-default-city="成都">
   <div class="m1-page">
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="http://localhost:3100/" aria-label="行间首页"><span class="brand-mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/><path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
-        <nav class="main-nav" aria-label="长途远行功能导航"><a href="weather.html">天气</a><a href="outfits.html">穿搭</a><a href="transport.html">交通</a><a href="food-wheel.html">美食</a><a class="is-active" href="itinerary.html">行程</a><a href="checklist.html">清单</a><a href="budget.html">预算</a></nav>
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="长途远行功能导航">
+          <a href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a class="is-active" href="itinerary.html">行程</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a href="checklist.html">清单</a>
+          <a href="budget.html">预算</a>
+        </nav>
         <div class="topbar-spacer"></div>
-        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           首页
         </a>
         <div class="module-switch" aria-label="出行模块">
-          <a href="http://localhost:3101/itinerary.html" title="切换到短途出行">短途出行</a>
-          <span class="is-current" aria-current="page">长途远行</span>
+          <a class="" href="http://localhost:3101/itinerary.html">短途出行</a>
+          <a class="is-current" href="itinerary.html">长途远行</a>
         </div>
         <div class="plan-pill" title="当前旅行规划"><i></i><span>当前规划</span><strong>成都 · 5天4晚</strong></div>
       </div>
@@ -31,128 +51,98 @@
       <section class="page-head">
         <div class="page-title">
           <div class="eyebrow2">05 / Multi-day planner · 整趟行程与每日时间表</div>
-          <h1>5 天行程，有重点也留得出空闲</h1>
-          <p>2026-12-18 至 2026-12-22 · 每天 09:00—21:00 · 想去 4 个地点，AI 按路线与天气补全为 8 个核心停留点</p>
+          <h1>先选想去的地方，再生成多日行程</h1>
+          <p>正在同步当前城市与天气…</p>
         </div>
         <div class="page-tools">
-          <span class="pill mint"><i></i>5 天路线已排完</span>
-          <button class="btn btn-primary" type="button" id="auto-plan-button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.8L9.7 5.6L13.8 6.1L10.8 8.9L11.6 13L8 10.9L4.4 13L5.2 8.9L2.2 6.1L6.3 5.6L8 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>按天气重新优化</button>
+          <span class="pill mint" id="itinerary-pace-pill"><i></i>等待输入地点</span>
+          <button class="btn btn-primary" type="button" id="auto-plan-button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8L9.7 5.6L13.8 6.1L10.8 8.9L11.6 13L8 10.9L4.4 13L5.2 8.9L2.2 6.1L6.3 5.6L8 1.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            按天气重新优化
+          </button>
         </div>
       </section>
 
-      <section class="multi-trip-layout" aria-label="成都五天行程表">
+      <section class="card itinerary-input-card" id="itinerary-input-card">
+        <div class="itinerary-input-head">
+          <div>
+            <div class="eyebrow3">先选地点 · 再生成行程</div>
+            <h2>这次旅行，你想去哪里？</h2>
+            <p id="itinerary-context-line">正在读取当前城市与天气，读取后再由你输入想去的地方。</p>
+          </div>
+          <div class="itinerary-time-fields">
+            <label><span>每天开始</span><input id="itinerary-start" type="time" value="09:00"></label>
+            <label><span>每天结束</span><input id="itinerary-end" type="time" value="21:00"></label>
+          </div>
+        </div>
+        <form class="itinerary-place-form" id="itinerary-place-form">
+          <input id="itinerary-place-input" type="text" autocomplete="off" placeholder="输入一个想去的地方，例如：西湖、灵隐寺、博物馆">
+          <button type="submit">＋ 添加地点</button>
+        </form>
+        <div class="itinerary-selected-row">
+          <div class="planner-section-label"><span>我已经选的地点</span><b id="itinerary-place-count">0 个</b></div>
+          <div class="itinerary-place-chips" id="itinerary-place-chips"></div>
+        </div>
+        <div class="itinerary-recommend-block">
+          <div class="planner-section-label"><span>当地景点推荐（只有你选择后才会加入）</span><span id="itinerary-rec-city">正在读取当地景点</span></div>
+          <div class="itinerary-recommendations" id="itinerary-recommendations"></div>
+        </div>
+        <div class="itinerary-generate-row">
+          <button class="btn btn-primary" id="generate-itinerary" type="button">根据我的地点生成行程</button>
+          <span id="itinerary-generate-hint">未输入地点前不会自动规划</span>
+        </div>
+      </section>
+      <section class="multi-trip-layout" aria-label="多日行程规划">
         <article class="card multi-trip-main">
-          <div class="trip-day-tabs" id="trip-day-tabs">
-            <button class="trip-day-tab" type="button"><span>Day 1 · 12/18 <b>小雨</b></span><strong>抵达 · 室内优先</strong></button>
-            <button class="trip-day-tab is-active" type="button"><span>Day 2 · 12/19 <b>多云转晴</b></span><strong>熊猫基地 · 老城</strong></button>
-            <button class="trip-day-tab" type="button"><span>Day 3 · 12/20 <b>多云</b></span><strong>都江堰 · 古城</strong></button>
-            <button class="trip-day-tab" type="button"><span>Day 4 · 12/21 <b>晴</b></span><strong>乐山大佛 · 美食</strong></button>
-            <button class="trip-day-tab" type="button"><span>Day 5 · 12/22 <b>阴</b></span><strong>公园 · 返程</strong></button>
-          </div>
-
+          <div class="trip-day-tabs" id="trip-day-tabs"></div>
           <div class="schedule-head">
-            <div class="schedule-title-row"><h2>Day 2 · 熊猫基地与老城慢游</h2><span>12/19 周六 · 多云转晴 1.1—7.9°C · 3 个核心地点</span></div>
-            <div class="schedule-head-tools"><span class="pill"><i></i>交通：模拟</span><span class="pill mint"><i></i>已自动保存</span></div>
+            <div class="schedule-title-row"><h2 id="schedule-title">还没有生成行程</h2><span id="schedule-subtitle">先选择想去的地方</span></div>
+            <div class="schedule-head-tools"><span class="pill"><i></i>交通：高德距离 + 规则耗时</span><span class="pill mint" id="schedule-save-state"><i></i>尚未生成</span></div>
           </div>
-
-          <div class="schedule-list">
-            <div class="schedule-row is-transport">
-              <div class="schedule-time">09:00–09:25</div><div class="schedule-node"><i>车</i></div>
-              <div class="schedule-content"><strong>地铁 3 号线转熊猫专线 / 打车</strong><span>从春熙路附近出发，约 16 km</span></div>
-              <div class="schedule-side-meta"><span>约 25 分钟</span></div>
-            </div>
-            <div class="schedule-row">
-              <div class="schedule-time">09:25–12:10</div><div class="schedule-node"><i>1</i></div>
-              <div class="schedule-content"><strong>成都大熊猫繁育研究基地</strong><span>大景点 · 游览约 2 小时 + 预估排队 45 分钟</span></div>
-              <div class="schedule-side-meta"><span class="pill coral"><i></i>周六热门 · 尽早到</span></div>
-            </div>
-            <div class="schedule-row is-transport">
-              <div class="schedule-time">12:10–12:50</div><div class="schedule-node"><i>车</i></div>
-              <div class="schedule-content"><strong>打车前往文殊院</strong><span>约 8 km · 车上补水休息</span></div>
-              <div class="schedule-side-meta"><span>约 40 分钟</span></div>
-            </div>
-            <div class="schedule-row is-food">
-              <div class="schedule-time">12:50–13:50</div><div class="schedule-node"><i>食</i></div>
-              <div class="schedule-content"><strong>午餐 · 文殊院附近</strong><span>素斋或川菜 · 用餐 1 小时</span></div>
-              <div class="schedule-side-meta"><span>已留足 60 分钟</span></div>
-            </div>
-            <div class="schedule-row is-indoor">
-              <div class="schedule-time">13:50–15:20</div><div class="schedule-node"><i>2</i></div>
-              <div class="schedule-content"><strong>文殊院</strong><span>城市人文 · 停留 1 小时 30 分 · AI 补入路线</span></div>
-              <div class="schedule-side-meta"><span class="pill amber"><i></i>周末中等客流</span></div>
-            </div>
-            <div class="schedule-row is-free">
-              <div class="schedule-time">15:20–15:50</div><div class="schedule-node"><i>闲</i></div>
-              <div class="schedule-content"><strong>空闲 · 茶馆休息</strong><span>30 分钟缓冲，不新增景点</span></div>
-              <div class="schedule-side-meta"><span>自由时间</span></div>
-            </div>
-            <div class="schedule-row is-transport">
-              <div class="schedule-time">15:50–16:20</div><div class="schedule-node"><i>车</i></div>
-              <div class="schedule-content"><strong>打车前往宽窄巷子</strong><span>约 5 km · 避开步行换乘</span></div>
-              <div class="schedule-side-meta"><span>约 30 分钟</span></div>
-            </div>
-            <div class="schedule-row">
-              <div class="schedule-time">16:20–17:50</div><div class="schedule-node"><i>3</i></div>
-              <div class="schedule-content"><strong>宽窄巷子</strong><span>历史街区 · 停留 1 小时 30 分 · 用户指定</span></div>
-              <div class="schedule-side-meta"><span class="pill amber"><i></i>傍晚客流上升</span></div>
-            </div>
-            <div class="schedule-row is-transport">
-              <div class="schedule-time">17:50–18:20</div><div class="schedule-node"><i>走</i></div>
-              <div class="schedule-content"><strong>步行前往晚餐</strong><span>附近川菜馆或小吃店 · 约 1.4 km</span></div>
-              <div class="schedule-side-meta"><span>约 30 分钟</span></div>
-            </div>
-            <div class="schedule-row is-food">
-              <div class="schedule-time">18:20–19:20</div><div class="schedule-node"><i>食</i></div>
-              <div class="schedule-content"><strong>晚餐 · 川菜 / 火锅</strong><span>晚餐 1 小时 · 可结合美食转盘决定</span></div>
-              <div class="schedule-side-meta"><span>建议错峰 18:20</span></div>
-            </div>
-            <div class="schedule-row is-transport">
-              <div class="schedule-time">19:20–19:50</div><div class="schedule-node"><i>车</i></div>
-              <div class="schedule-content"><strong>返回酒店</strong><span>地铁或打车 · 晚间气温 5–6°C</span></div>
-              <div class="schedule-side-meta"><span>约 30 分钟</span></div>
-            </div>
-            <div class="schedule-row is-free">
-              <div class="schedule-time">19:50–21:00</div><div class="schedule-node"><i>闲</i></div>
-              <div class="schedule-content"><strong>自由休息 / 整理照片与记账</strong><span>1 小时 10 分留白，不强行加行程</span></div>
-              <div class="schedule-side-meta"><span>70 分钟缓冲</span></div>
-            </div>
-          </div>
+          <div class="schedule-list" id="schedule-list"></div>
         </article>
-
         <aside class="trip-side">
           <article class="card trip-health-card">
-            <div class="card-head"><h2 class="card-title">Day 2 时间体检</h2><span class="pill mint"><i></i>松紧适中</span></div>
+            <div class="card-head">
+              <h2 class="card-title">当天时间体检</h2>
+              <span class="pill mint"><i></i>尚未生成</span>
+            </div>
             <div class="trip-health-main">
               <div class="budget-ring">
-                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" fill="none" stroke="rgba(23,61,57,.10)" stroke-width="9"/><circle cx="60" cy="60" r="49" fill="none" stroke="#26b99a" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="44" transform="rotate(-90 60 60)"/></svg>
-                <div class="budget-ring-copy"><strong>10h20</strong><span>有效安排 / 共 12h</span></div>
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="49" fill="none" stroke="rgba(23,61,57,.10)" stroke-width="9"/>
+                  <circle cx="60" cy="60" r="49" fill="none" stroke="#26b99a" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="budget-ring-copy"><strong>0h</strong><span>等待生成行程</span></div>
               </div>
               <div class="budget-legend">
-                <div class="budget-row"><i></i><span>景点与街区</span><b>5h45</b></div>
-                <div class="budget-row"><i></i><span>用餐</span><b>2h00</b></div>
-                <div class="budget-row"><i></i><span>交通</span><b>2h35</b></div>
-                <div class="budget-row"><i></i><span>空闲缓冲</span><b>1h40</b></div>
+                <div class="budget-row"><i></i><span>景点与排队</span><b>—</b></div>
+                <div class="budget-row"><i></i><span>用餐</span><b>—</b></div>
+                <div class="budget-row"><i></i><span>交通</span><b>—</b></div>
+                <div class="budget-row"><i></i><span>空闲缓冲</span><b>—</b></div>
               </div>
             </div>
           </article>
-
           <article class="card ai-suggest-card">
-            <div class="ai-suggest-head"><h2>想去地点够不够？</h2><span class="pill coral"><i></i>已选 4 / 推荐 8</span></div>
-            <p><strong>当前地点不足以丰富 5 天行程。</strong>按抵达日、返程日各 1 个、其余每天约 2 个的默认逻辑，AI 结合顺路、天气与特色补充：</p>
-            <div class="suggest-list">
-              <div class="suggest-row"><i>博</i><div class="suggest-copy"><strong>成都博物馆</strong><span>雨天室内首选，天府广场旁，补足抵达日</span></div><button class="suggest-add" type="button">已加入 Day 1</button></div>
-              <div class="suggest-row"><i>文</i><div class="suggest-copy"><strong>文殊院</strong><span>熊猫基地回城顺路，历史与茶馆体验兼顾</span></div><button class="suggest-add" type="button">已加入 Day 2</button></div>
-              <div class="suggest-row"><i>公</i><div class="suggest-copy"><strong>人民公园</strong><span>免费慢生活，离宽窄巷子近，适合返程日</span></div><button class="suggest-add" type="button">＋ 加入行程</button></div>
-            </div>
+            <div class="ai-suggest-head"><h2>想去地点够不够？</h2><span class="pill coral"><i></i>已选 0 / 建议 0</span></div>
+            <p>先选择你想去的地方，系统会判断是否足以支撑整趟行程，再只做推荐，不自动加入。</p>
+            <div class="suggest-list"><div class="suggest-empty">正在读取当地真实景点…</div></div>
           </article>
-
           <article class="card conflict-card">
-            <div class="conflict-title"><span>!</span>Day 3 再加青城山，会超时</div>
-            <p><strong>都江堰 + 灌县古城 + 青城山前山</strong>会让当天约 13 小时 15 分，<strong>超出 1 小时 15 分</strong>，也没有足够空闲。</p>
-            <div class="conflict-actions">
-              <div class="conflict-action"><span>推荐：移除灌县古城与南桥</span><strong>释放约 2h</strong></div>
-              <div class="conflict-action"><span>替代：青城山单独放 Day 4 上午</span><strong>乐山缩短</strong></div>
+            <div class="conflict-title"><span>i</span>等待生成行程后再计算超时</div>
+            <p>先输入想去的地方；时间不够时，这里会给出超出时长和推荐移除项。</p>
+            <div class="conflict-actions"></div>
+          </article>
+          <article class="card estimate-card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 15V9M9 15V3M15 15V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                热度与排队预估
+              </h2>
+              <span class="card-subtitle">估算值</span>
             </div>
+            <div class="estimate-list"><div class="estimate-row"><span>等待选择地点</span><b>生成行程后显示热度与排队预估</b><em>—</em></div></div>
+            <div class="estimate-note"><i>i</i><span>数值将按日期、天气和景点类型规律估算，不是实时客流。</span></div>
           </article>
         </aside>
       </section>
@@ -160,29 +150,7 @@
     <div class="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script>
-    const tabs = [...document.querySelectorAll(".trip-day-tab")];
-    const toast = document.querySelector(".toast");
-    let timer;
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add("is-visible");
-      clearTimeout(timer);
-      timer = setTimeout(() => toast.classList.remove("is-visible"), 2300);
-    }
-    tabs.forEach((tab, index) => tab.addEventListener("click", () => {
-      tabs.forEach((item) => item.classList.remove("is-active"));
-      tab.classList.add("is-active");
-      showToast(`静态效果图已切换至 Day ${index + 1} 样式；正式版本会展示该日完整时间表。`);
-    }));
-    document.querySelectorAll(".suggest-add").forEach((button) => button.addEventListener("click", () => {
-      if (!button.textContent.includes("已加入")) {
-        button.textContent = "已加入 Day 5";
-        showToast("已把人民公园加入最合适的 Day 5，并重新计算交通与空闲时间（正式版本）。");
-      }
-    }));
-    document.querySelector("#auto-plan-button").addEventListener("click", () => showToast("正式版本会结合天气、热度与模拟交通重新排程，并写入 SQLite。"));
-  </script>
+  <script src="assets/itinerary-planner.js"></script>
   <script src="assets/app.js" defer></script>
 </body>
 </html>
