@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行回忆 · 立体中国地图概念稿</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .memory-board{position:relative;height:760px;overflow:hidden;border:1px solid rgba(23,61,57,.10);border-radius:26px;background:radial-gradient(circle at 14% 20%,rgba(255,255,255,.88),transparent 26%),radial-gradient(circle at 80% 90%,rgba(155,226,209,.25),transparent 34%),linear-gradient(145deg,#f8f2dc,#e5f8ef 58%,#def1fa);box-shadow:0 18px 38px rgba(46,78,68,.13)}
+    #china-map{position:absolute;inset:0}
+    .map-top{position:absolute;z-index:5;left:22px;top:20px;display:flex;gap:8px;align-items:center}.map-top .pill{background:rgba(255,255,255,.9)}
+    .footprint{position:absolute;z-index:5;left:22px;bottom:20px;width:295px;padding:13px 15px;border:1px solid rgba(23,61,57,.09);border-radius:16px;background:rgba(255,255,255,.87);box-shadow:0 13px 25px rgba(48,79,69,.11);backdrop-filter:blur(12px)}.footprint-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:rgba(23,61,57,.55)}.footprint-head b{color:#c24c30}.footprint-bar{height:7px;margin-top:9px;border-radius:99px;background:rgba(23,61,57,.08);overflow:hidden}.footprint-bar i{display:block;width:24%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#26b99a,#ffb21e,#ff6957)}.footprint p{margin:8px 0 0;font-size:8px;color:rgba(23,61,57,.5);line-height:1.5}
+    .memory-popup{position:absolute;z-index:8;right:24px;top:26px;width:372px;max-height:708px;padding:10px;border:1px solid rgba(23,61,57,.10);border-radius:24px;background:rgba(255,253,246,.96);box-shadow:0 22px 48px rgba(42,73,64,.22);backdrop-filter:blur(18px);animation:popIn .28s ease both}.memory-popup:before{content:"";position:absolute;left:-9px;top:180px;width:18px;height:18px;background:#fffdf6;border-left:1px solid rgba(23,61,57,.10);border-bottom:1px solid rgba(23,61,57,.10);transform:rotate(45deg)}
+    .popup-hero{position:relative;height:175px;border-radius:17px;overflow:hidden;background:#c7eef5}.popup-hero img{width:100%;height:100%;object-fit:cover;display:block}.popup-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(17,49,45,.65))}.popup-title{position:absolute;z-index:2;left:15px;right:15px;bottom:13px;color:#fff}.popup-title span{display:block;font-size:8px;font-weight:800;letter-spacing:.14em}.popup-title h2{margin:5px 0 0;font-family:"Songti SC","STSong",serif;font-size:23px;line-height:1.15}
+    .popup-body{padding:14px 11px 10px}.popup-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.popup-mood{padding:6px 9px;border-radius:99px;background:rgba(255,178,30,.16);color:#915100;font-size:9px;font-weight:800}.popup-date{font-size:9px;color:rgba(23,61,57,.5)}.popup-section{margin-top:13px}.popup-section h3{display:flex;align-items:center;gap:6px;margin:0 0 7px;color:rgba(23,61,57,.5);font-size:8px;font-weight:800;letter-spacing:.12em}.popup-section h3:before{content:"";width:14px;height:2px;border-radius:99px;background:#ff6957}.popup-quote{margin:0;padding:11px 12px;border-radius:13px;background:linear-gradient(135deg,rgba(255,224,132,.26),rgba(104,219,192,.16));color:rgba(23,61,57,.76);font-family:"Songti SC","STSong",serif;font-size:12px;line-height:1.7}
+    .popup-places{display:flex;gap:5px;flex-wrap:wrap}.popup-places span{padding:5px 7px;border-radius:7px;background:rgba(23,61,57,.055);font-size:8px;color:rgba(23,61,57,.62)}.popup-photos{display:grid;grid-template-columns:1.35fr .8fr .8fr;gap:6px;height:86px}.popup-photos img{width:100%;height:100%;object-fit:cover;border-radius:10px}.popup-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(23,61,57,.08);color:rgba(23,61,57,.45);font-size:8px}.popup-footer b{color:#08745f}.source-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:8px;background:rgba(38,185,154,.11);color:#08745f;font-weight:700}
+    .map-hint{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.78);color:rgba(23,61,57,.5);font-size:8px;box-shadow:0 7px 16px rgba(48,78,68,.09)}
+    @keyframes popIn{from{opacity:0;transform:translateX(12px) scale(.98)}to{opacity:1;transform:none}}
+    .ocean-stamp{position:absolute;z-index:6;left:692px;top:490px;width:108px;height:164px;display:grid;place-content:center;gap:5px;border:1px solid rgba(23,61,57,.09);border-radius:18px;background:rgba(255,253,246,.99);box-shadow:0 12px 24px rgba(37,104,93,.14);text-align:center;transform:rotate(2deg)}
+    .ocean-stamp strong{font-family:"Songti SC","STSong",serif;font-size:17px;color:#147c70}.ocean-stamp span{font-size:7px;color:rgba(23,61,57,.48);letter-spacing:.08em}.ocean-stamp i{width:27px;height:27px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#7ed7c9,#ffd66b);color:#fff;font-style:normal;font-size:14px}
+    .ocean-stamp{left:auto;right:28px;top:auto;bottom:58px}
+    .memory-popover{position:absolute;z-index:22;width:min(462px,calc(100% - 36px));display:flex;flex-direction:column;gap:10px;padding:4px;opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .16s ease,transform .2s ease,visibility .16s ease}
+    .memory-popover[hidden]{display:none}
+    .memory-popover.is-visible{opacity:1;visibility:visible;transform:none}
+    .memory-popover:before{content:"";position:absolute;top:74px;width:12px;height:12px;border-radius:50%;background:#ff6957;box-shadow:0 0 0 6px rgba(255,105,87,.18),0 5px 12px rgba(255,105,87,.28)}
+    .memory-popover[data-side="right"]:before{left:-14px}
+    .memory-popover[data-side="left"]:before{right:-14px}
+    .memory-close{position:absolute;z-index:30;right:10px;top:10px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.68);border-radius:50%;color:#fff;background:rgba(23,61,57,.58);font-size:18px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
+    .memory-close:hover{background:#ff6957}
+    .float-card{border:1px solid rgba(23,61,57,.09);border-radius:18px;background:rgba(255,253,246,.96);box-shadow:0 15px 31px rgba(42,73,64,.17);backdrop-filter:blur(16px)}
+    .float-item{opacity:0;animation:memoryFloatIn .5s cubic-bezier(.2,.82,.2,1) forwards;animation-delay:var(--d,0ms);transform-origin:left bottom}
+    .memory-title-card{position:relative;padding:17px 18px;overflow:hidden;color:#fff;background:radial-gradient(circle at 100% 0%,rgba(255,222,128,.82),transparent 35%),linear-gradient(135deg,#2dae99,#31a9cb)}
+    .memory-title-card:after{content:"✦";position:absolute;right:52px;top:12px;color:rgba(255,255,255,.42);font-size:58px;line-height:1;transform:rotate(12deg)}
+    .memory-title-card span{position:relative;z-index:1;display:block;font-size:8px;font-weight:800;letter-spacing:.15em;opacity:.88}
+    .memory-title-card h2{position:relative;z-index:1;margin:7px 38px 0 0;font-family:"Songti SC","STSong",serif;font-size:23px;line-height:1.15}
+    .memory-feel-card{padding:14px 15px}
+    .memory-feel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .memory-mood{padding:5px 8px;border-radius:99px;color:#915100;background:rgba(255,178,30,.17);font-size:8px;font-weight:800}
+    .memory-date{color:rgba(23,61,57,.5);font-size:8px}
+    .memory-feel-card h3,.memory-place-card h3{margin:12px 0 7px;color:rgba(23,61,57,.5);font-size:8px;font-weight:800;letter-spacing:.12em}
+    .memory-quote{margin:0;padding:10px 11px;border-radius:12px;color:rgba(23,61,57,.78);background:linear-gradient(135deg,rgba(255,224,132,.29),rgba(104,219,192,.17));font-family:"Songti SC","STSong",serif;font-size:11px;line-height:1.68}
+    .memory-place-card{padding:12px 15px 14px}
+    .memory-place-card h3{margin-top:0}
+    .memory-places{display:flex;flex-wrap:wrap;gap:5px}
+    .memory-places span{padding:5px 7px;border-radius:7px;color:rgba(23,61,57,.64);background:rgba(23,61,57,.06);font-size:8px}
+    .memory-photo-heading{display:flex;align-items:center;justify-content:space-between;padding:0 5px;color:rgba(23,61,57,.54);font-size:8px;font-weight:800;letter-spacing:.1em}
+    .memory-photo-heading b{color:#08745f;font-weight:800}
+    .memory-photo-field{display:grid;grid-template-columns:1.2fr .85fr .85fr;gap:11px;align-items:start;padding:8px 4px 6px}
+    .memory-photo-field.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .memory-photo-field.is-single{grid-template-columns:1fr}
+    .memory-photo-field.is-many{grid-template-columns:repeat(2,minmax(0,1fr));max-height:300px;overflow-y:auto;padding:10px 7px 12px;scrollbar-width:thin;scrollbar-color:rgba(38,185,154,.45) rgba(23,61,57,.06)}
+    .float-photo{position:relative;margin:0;height:148px;border:4px solid #fffdf7;border-radius:16px;overflow:hidden;background:#d7f2ea;box-shadow:0 13px 25px rgba(42,73,64,.18);transform:rotate(var(--rot,0deg));transform-origin:center}
+    .float-photo:nth-child(2){margin-top:18px}
+    .float-photo:nth-child(3){margin-top:5px}
+    .memory-photo-field.is-many .float-photo,.memory-photo-field.is-two .float-photo{margin-top:0}
+    .memory-photo-field.is-many .float-photo{height:120px}
+    .float-photo.float-item{animation-name:memoryPhotoLaunch;animation-duration:.76s;animation-timing-function:cubic-bezier(.16,.86,.28,1.18)}
+    .float-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .float-photo figcaption{position:absolute;right:6px;bottom:6px;padding:4px 7px;border-radius:99px;color:#fff;background:rgba(23,61,57,.72);font-size:8px;font-weight:800}
+    .memory-foot-card{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;color:rgba(23,61,57,.5);font-size:8px}
+    .memory-source{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:8px;color:#08745f;background:rgba(38,185,154,.12);font-weight:800}
+    .ocean-stamp,.map-hint{transition:opacity .18s ease}
+    .memory-popover:not([hidden]) ~ .ocean-stamp,.memory-popover:not([hidden]) ~ .map-hint{opacity:0;pointer-events:none}
+    @keyframes memoryFloatIn{0%{opacity:0;transform:translateY(28px) scale(.88) rotate(var(--rot,0deg))}62%{opacity:1;transform:translateY(-5px) scale(1.025) rotate(var(--rot,0deg))}100%{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot,0deg))}}
+    @keyframes memoryPhotoLaunch{0%{opacity:0;transform:translate(var(--lx,-90px),var(--ly,90px)) scale(.16) rotate(-10deg)}52%{opacity:1;transform:translate(8px,-7px) scale(1.12) rotate(var(--rot,0deg))}72%{opacity:1;transform:translate(-4px,3px) scale(.96) rotate(var(--rot,0deg))}88%{transform:translate(2px,-1px) scale(1.025) rotate(var(--rot,0deg))}100%{opacity:1;transform:translate(0,0) scale(1) rotate(var(--rot,0deg))}}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅行回忆 · 中国足迹地图</span></div><div class="topbar-spacer"></div><a class="home-button" href="/">⌂ 首页</a><span class="pill mint"><i></i>数据来自旅行记录</span>
+    </div></header>
+    <main class="module-main">
+      <section class="page-head"><div class="page-title"><div class="eyebrow2">04 / Travel memories · 旅行回忆</div><h1>去过的地方，都会在地图上发光</h1><p>地图点位从旅行记录中自动读取；点一下地图上的圆点，那次旅行的感受、地点和照片会从点位旁依次浮出。</p></div><div class="page-tools"><span class="pill amber"><i></i>正在读取当前用户的旅行记录</span><span class="pill mint"><i></i>0 次旅行 · 0 张照片</span></div></section>
+      <section class="memory-board">
+        <div id="china-map"></div>
+        <div class="map-top"><span class="pill mint"><i></i>立体中国足迹地图</span><span class="pill"><i></i>点击圆点查看回忆</span></div>
+        <div class="footprint"><div class="footprint-head"><span>已点亮地点</span><b>0 个</b></div><div class="footprint-bar"><i style="width:0%"></i></div><p>点亮的每一处都来自当前用户自己的旅行记录；没有记录的账号不会显示任何回忆点。</p></div>
+        <div class="memory-popover" id="memory-popover" hidden></div>
+        <div class="map-hint">✦ 拖动查看整体地图 · 点击圆点唤醒回忆</div>
+        <div class="ocean-stamp"><i>⌁</i><strong>山海足迹</strong><span>0 个地点已点亮</span></div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/echarts.min.js"></script>
+  <script src="assets/china-data.js"></script>
+  <script>
+    const memories = {};
+    const mapPoints = [];
+    let chart, selectedKey=null;
+    const board=document.querySelector('.memory-board');
+    const popover=document.querySelector('#memory-popover');
+    const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    function updateMarkers(){
+      if(!chart)return;
+      chart.setOption({series:[{id:'memories',data:mapPoints.map(p=>({...p,symbolSize:p.key===selectedKey?18:11,itemStyle:{color:p.key===selectedKey?'#ff6957':'#26b99a',borderColor:'#fff',borderWidth:p.key===selectedKey?3:2,shadowBlur:p.key===selectedKey?17:8,shadowColor:p.key===selectedKey?'rgba(255,105,87,.55)':'rgba(38,185,154,.38)'}}))}]});
+    }
+    function hideMemory(){
+      if(!popover)return;
+      selectedKey=null;popover.classList.remove('is-visible');popover.hidden=true;popover.innerHTML='';updateMarkers();
+    }
+    function positionPopover(x,y){
+      const bw=board.clientWidth,bh=board.clientHeight;
+      popover.hidden=false;popover.classList.remove('is-visible');popover.style.visibility='hidden';
+      requestAnimationFrame(()=>{
+        const pw=popover.offsetWidth||462,ph=popover.offsetHeight||620;
+        let side=x>bw*.62?'left':'right';
+        let left=side==='right'?x+38:x-pw-38;
+        if(left<18){left=18;side='right';}
+        if(left+pw>bw-18){left=Math.max(18,bw-pw-18);side='left';}
+        const top=Math.max(52,Math.min(bh-ph-34,y-ph*.28));
+        popover.dataset.side=side;popover.style.left=`${left}px`;popover.style.top=`${top}px`;
+        popover.style.visibility='visible';popover.classList.add('is-visible');
+      });
+    }
+    function renderPopup(key,params){
+      const m=memories[key];if(!m)return;
+      selectedKey=key;updateMarkers();
+      const photos=(m.photos||[]).filter(Boolean),shown=photos;
+      const dTitle=0,dFeel=90,dPlace=180,dPhotoHead=270,photoBase=330;
+      const photoDelays=shown.map((_,i)=>photoBase+Math.min(i*110,1400));
+      const lastPhotoDelay=photoDelays.at(-1)||photoBase,dFoot=lastPhotoDelay+140;
+      const photoFieldClass=shown.length>=4?'is-many':shown.length===3?'':shown.length===2?'is-two':shown.length===1?'is-single':'';
+      popover.innerHTML=`
+        <button class="memory-close" type="button" aria-label="关闭这段回忆">×</button>
+        <article class="float-card memory-title-card float-item" style="--d:${dTitle}ms"><span>${esc(m.city)} · ${esc(m.date)}</span><h2>${esc(m.name)}</h2></article>
+        <article class="float-card memory-feel-card float-item" style="--d:${dFeel}ms"><div class="memory-feel-head"><span class="memory-mood">${esc(m.mood)}</span><span class="memory-date">${esc(m.count)}</span></div><h3>那一天的感受</h3><p class="memory-quote">“${esc(m.quote)}”</p></article>
+        ${m.places?.length?`<article class="float-card memory-place-card float-item" style="--d:${dPlace}ms"><h3>去过的地方</h3><div class="memory-places">${m.places.map(x=>`<span>${esc(x)}</span>`).join('')}</div></article>`:''}
+        ${shown.length?`<div class="memory-photo-heading float-item" style="--d:${dPhotoHead}ms"><span>旅行照片</span><b>全部 ${shown.length} 张</b></div><div class="memory-photo-field ${photoFieldClass}">${shown.map((src,i)=>`<figure class="float-photo float-item" style="--d:${photoDelays[i]}ms;--rot:${['-2deg','1.8deg','-1deg','1.2deg'][i%4]};--lx:${i%2===0?'-72px':'72px'};--ly:${72+Math.floor(i/2)*24}px"><img src="${esc(src)}" alt="旅行照片 ${i+1}"></figure>`).join('')}</div>`:''}
+        <div class="float-card memory-foot-card float-item" style="--d:${dFoot}ms"><span class="memory-source">⌁ 旅行记录自动读取</span><span>${esc(m.spend)}</span></div>`;
+      const ev=params?.event||params||{};
+      const x=Number.isFinite(ev.offsetX)?ev.offsetX:board.clientWidth*.5;
+      const y=Number.isFinite(ev.offsetY)?ev.offsetY:board.clientHeight*.48;
+      positionPopover(x,y);
+      popover.querySelector('.memory-close')?.addEventListener('click',hideMemory);
+    }
+    window.selectMemory=renderPopup;
+    (function(geo){
+      geo.features=geo.features.filter(f=>f.properties.adcode!=='100000_JD');
+      const hainan=geo.features.find(f=>f.properties.name==='海南省');
+      if(hainan?.geometry?.type==='MultiPolygon') hainan.geometry.coordinates=hainan.geometry.coordinates.filter(poly=>{const pts=poly[0],xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return Math.max(...xs)>108.5&&Math.min(...xs)<111.6&&Math.min(...ys)>18&&Math.max(...ys)<20.5;});
+      echarts.registerMap('china',geo);
+      chart=echarts.init(document.querySelector('#china-map'),null,{renderer:'canvas'});
+      const stack=[['#0b625f','54.6%',1],['#0d716b','53.8%',2],['#128177','53.0%',3],['#1a9485','52.2%',4],['#2aa793','51.4%',5],['#4abb9f','50.6%',6]];
+      const option={
+        animationDuration:800,
+        tooltip:{trigger:'item',backgroundColor:'rgba(255,253,246,.96)',borderColor:'rgba(23,61,57,.12)',textStyle:{color:'#173d39',fontSize:11},formatter:p=>p.seriesType==='effectScatter'||p.seriesType==='scatter'?`<b>${p.data.name}</b><br>点击查看这段旅行回忆`:''},
+        geo:[{map:'china',roam:false,silent:false,z:10,layoutCenter:['50%','48%'],layoutSize:'90%',aspectScale:.84,itemStyle:{areaColor:{type:'linear',x:0,y:0,x2:.72,y2:1,colorStops:[{offset:0,color:'#c4f2de'},{offset:.38,color:'#8adcc3'},{offset:.76,color:'#5bc9ad'},{offset:1,color:'#3bb69b'}]},borderColor:'#fbfffa',borderWidth:1.25,shadowColor:'rgba(11,78,71,.30)',shadowBlur:18,shadowOffsetX:-4,shadowOffsetY:9},emphasis:{disabled:true},select:{disabled:true}}],
+        series:[...stack.map(([c,y,z])=>({type:'map',map:'china',silent:true,z,layoutCenter:['50%',y],layoutSize:'90%',aspectScale:.84,data:[],itemStyle:{areaColor:c,borderColor:'rgba(255,255,255,.25)',borderWidth:.6},emphasis:{disabled:true}})),{id:'memories',type:'effectScatter',coordinateSystem:'geo',geoIndex:0,z:30,symbol:'circle',showEffectOn:'render',rippleEffect:{brushType:'stroke',scale:3.2,period:3.8},label:{show:true,position:'right',formatter:p=>p.data.name,color:'#173d39',fontSize:9,fontWeight:700,backgroundColor:'rgba(255,255,255,.72)',padding:[3,5],borderRadius:5},data:[]}]
+      };
+      chart.setOption(option);
+      updateMarkers();
+      chart.on('click',p=>{if(p.data?.key)renderPopup(p.data.key,p);});
+      function renderMemorySummary(items){
+        Object.keys(memories).forEach(k=>delete memories[k]);
+        const located=items.filter(m=>Array.isArray(m.coord)&&m.coord.length===2&&m.coord.every(Number.isFinite));
+        located.forEach(m=>{
+          memories[m.id]={name:m.name,city:m.city,coord:m.coord,date:m.date,mood:m.mood,quote:m.quote,places:m.places,photos:Array.isArray(m.photos)?m.photos:[],count:m.count,spend:m.spend};
+        });
+        mapPoints.splice(0,mapPoints.length,...located.map(m=>({key:m.id,name:(m.city||m.name).split('·').pop().trim(),value:m.coord})));
+        const photoTotal=items.reduce((sum,m)=>sum+(m.photos?.length||0),0);
+        const unlocated=items.length-located.length;
+        document.querySelector('.page-tools .pill.amber').innerHTML=`<i></i>${located.length?`已点亮 ${located.length} 个地点`:items.length?'待补充可定位地点':'还没有旅行记录'}`;
+        document.querySelector('.page-tools .pill.mint').innerHTML=`<i></i>${items.length} 次旅行 · ${photoTotal} 张照片`;
+        document.querySelector('.footprint-head b').textContent=`${located.length} 个地点`;
+        const bar=document.querySelector('.footprint-bar i');if(bar)bar.style.width=`${Math.min(100,located.length/34*100)}%`;
+        document.querySelector('.ocean-stamp span').textContent=`${located.length} 个地点已点亮`;
+        const hint=document.querySelector('.map-hint');if(hint)hint.textContent=located.length?'✦ 拖动查看整体地图 · 点击圆点唤醒回忆':items.length?`当前账号已有 ${items.length} 条旅行记录，但 ${unlocated} 条尚未填写可定位地点`:'当前账号还没有旅行记录，先去「旅行记录」写下旅程';
+        hideMemory();updateMarkers();
+      }
+      fetch('/api/memories').then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).then(({items=[]})=>renderMemorySummary(Array.isArray(items)?items:[])).catch(()=>renderMemorySummary([]));
+    })(structuredClone(window.CHINA_GEO));
+    window.addEventListener('resize',()=>{chart?.resize();if(selectedKey)hideMemory();});
+  </script>
+</body>
+</html>

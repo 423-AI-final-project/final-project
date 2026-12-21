@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录与注册 · 行间</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body{min-height:100vh;background:radial-gradient(circle at 10% 10%,rgba(255,211,130,.38),transparent 30%),radial-gradient(circle at 88% 18%,rgba(255,166,188,.28),transparent 28%),linear-gradient(145deg,#fff9e7,#eafaf2 55%,#e7f3ff)}
+    .auth-shell{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:34px 20px 60px}
+    .auth-card{width:min(940px,100%);display:grid;grid-template-columns:.92fr 1.08fr;overflow:hidden;border:1px solid rgba(23,61,57,.10);border-radius:28px;background:rgba(255,253,246,.94);box-shadow:0 24px 55px rgba(48,78,68,.16)}
+    .auth-art{position:relative;padding:42px 36px;overflow:hidden;color:#fff;background:radial-gradient(circle at 85% 12%,rgba(255,224,128,.88),transparent 28%),linear-gradient(145deg,#22aa98,#41a8cf 58%,#766be6)}
+    .auth-art:after{content:"✦";position:absolute;right:22px;bottom:-40px;font-size:180px;color:rgba(255,255,255,.12);transform:rotate(12deg)}
+    .auth-art .eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;opacity:.86}
+    .auth-art h1{margin:20px 0 12px;font-family:"Songti SC","STSong",serif;font-size:38px;line-height:1.18}
+    .auth-art p{margin:0;font-size:13px;line-height:1.8;opacity:.88}
+    .auth-art ul{position:relative;z-index:1;margin:32px 0 0;padding:0;list-style:none;display:grid;gap:12px;font-size:12px}
+    .auth-art li{padding:10px 12px;border:1px solid rgba(255,255,255,.22);border-radius:13px;background:rgba(255,255,255,.10);backdrop-filter:blur(8px)}
+    .auth-form{padding:36px 38px}
+    .auth-tabs{display:flex;gap:8px;padding:4px;border-radius:99px;background:rgba(23,61,57,.06)}
+    .auth-tabs button{flex:1;border:0;border-radius:99px;padding:10px;background:transparent;color:rgba(23,61,57,.55);font-weight:800;cursor:pointer}
+    .auth-tabs button.is-active{color:#fff;background:linear-gradient(135deg,#ff735c,#ffad3f);box-shadow:0 8px 18px rgba(255,115,92,.28)}
+    .auth-form h2{margin:24px 0 6px;font-family:"Songti SC","STSong",serif;font-size:27px;color:#173d39}
+    .auth-form>p{margin:0 0 22px;color:rgba(23,61,57,.55);font-size:11px}
+    .auth-field{display:grid;gap:7px;margin:14px 0;height:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .auth-field[hidden]{display:none!important}
+    .auth-field label{color:rgba(23,61,57,.62);font-size:10px;font-weight:800}
+    .auth-field input{width:100%;height:44px;box-sizing:border-box;border:1px solid rgba(23,61,57,.22);border-radius:8px;padding:0 13px;background:#fffdf8;color:#173d39;font-size:13px;outline:none;box-shadow:none;appearance:none;-webkit-appearance:none}
+    .auth-field input:focus{border-color:#ff7a60;background:#fff;box-shadow:none}
+    .auth-submit{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;color:#fff;background:linear-gradient(135deg,#ff6d59,#ffad35);font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 12px 22px rgba(255,109,89,.25)}
+    .auth-submit:disabled{opacity:.6;cursor:wait}
+    .auth-message{min-height:20px;margin-top:12px;color:#b5412d;font-size:11px;font-weight:700}
+    .auth-note{margin-top:16px;padding:11px 12px;border-radius:12px;background:rgba(38,185,154,.10);color:#08745f;font-size:10px;line-height:1.6}
+    .auth-session{display:none;padding:18px;border-radius:16px;background:rgba(38,185,154,.10);color:#173d39;font-size:12px;line-height:1.7}
+    .auth-session.is-visible{display:block}
+    @media(max-width:760px){.auth-card{grid-template-columns:1fr}.auth-art{padding:28px}.auth-form{padding:28px 24px}}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">个人旅行空间 · 账号登录</span></div>
+      <div class="topbar-spacer"></div><a class="home-button" href="/">⌂ 返回首页</a>
+    </div></header>
+    <main class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-art">
+          <div class="eyebrow">XINGJIAN · PRIVATE TRAVEL SPACE</div>
+          <h1>把每一次出发，<br>留在自己的旅行空间</h1>
+          <p>登录后，旅程规划、旅行记录、预算、清单和照片都只属于当前账号。</p>
+          <ul>
+            <li>✦ 每个人拥有独立的数据空间</li>
+            <li>✦ 网页更新不会清空个人旅行数据</li>
+            <li>✦ 支持电脑、手机和平板访问</li>
+          </ul>
+        </div>
+        <div class="auth-form">
+          <div class="auth-tabs"><button type="button" class="is-active" data-mode="login">登录</button><button type="button" data-mode="register">注册新账号</button></div>
+          <h2 id="auth-title">欢迎回来</h2>
+          <p id="auth-subtitle">登录后继续你的旅行计划。</p>
+          <div class="auth-session" id="auth-session"></div>
+          <form id="auth-form">
+            <div class="auth-field" id="name-field" hidden><label for="display-name">昵称</label><input id="display-name" autocomplete="name" maxlength="40" placeholder="怎么称呼你"></div>
+            <div class="auth-field"><label for="email">邮箱</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+            <div class="auth-field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="至少 8 位"></div>
+            <button class="auth-submit" id="auth-submit" type="submit">登录</button>
+            <div class="auth-message" id="auth-message" role="alert"></div>
+          </form>
+          <div class="auth-note" id="auth-note">正式平台必须登录；本地演示模式可在不登录的情况下继续预览。</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const $ = s => document.querySelector(s);
+    let mode = "login";
+    const allowedRedirect = value => {
+      try {
+        const target = new URL(value);
+        const origins = Object.values(window.__XJ_PUBLIC__ || {}).map(item => new URL(item).origin);
+        return origins.includes(target.origin) ? target.href : "/";
+      } catch { return "/"; }
+    };
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll(".auth-tabs button").forEach(button => button.classList.toggle("is-active", button.dataset.mode === mode));
+      $("#name-field").hidden = mode !== "register";
+      $("#display-name").required = mode === "register";
+      $("#auth-title").textContent = mode === "register" ? "创建你的旅行账号" : "欢迎回来";
+      $("#auth-subtitle").textContent = mode === "register" ? "第一个注册账号将成为平台超级管理员。" : "登录后继续你的旅行计划。";
+      $("#auth-submit").textContent = mode === "register" ? "注册并进入" : "登录";
+      $("#password").autocomplete = mode === "register" ? "new-password" : "current-password";
+      $("#auth-message").textContent = "";
+    }
+    document.querySelectorAll(".auth-tabs button").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    $("#auth-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = $("#auth-submit");
+      submit.disabled = true;
+      $("#auth-message").textContent = "";
+      try {
+        const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+        const response = await fetch(endpoint, {
+          method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            email: $("#email").value.trim(), password: $("#password").value,
+            displayName: $("#display-name").value.trim()
+          })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "操作失败，请稍后重试");
+        const next = new URLSearchParams(location.search).get("next");
+        location.href = next ? allowedRedirect(next) : (window.__XJ_PUBLIC__?.home || "/");
+      } catch (error) {
+        $("#auth-message").textContent = error.message;
+        submit.disabled = false;
+      }
+    });
+    async function init() {
+      try {
+        const data = await (await fetch("/api/auth/me", { credentials: "include" })).json();
+        if (data.authRequired) $("#auth-note").textContent = "当前为正式多用户模式，请登录后访问个人旅行数据。";
+        else $("#auth-note").textContent = "当前是本地演示模式；也可以在这里注册账号测试多用户隔离。";
+        if (data.user) {
+          $("#auth-session").classList.add("is-visible");
+          $("#auth-session").innerHTML = `当前已登录：<b>${String(data.user.displayName || data.user.email).replace(/[<>&"]/g, "")}</b><br>账号角色：${data.user.role}`;
+        }
+      } catch {}
+    }
+    init();
+  </script>
+</body>
+</html>
