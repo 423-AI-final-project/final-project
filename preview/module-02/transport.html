@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>长途交通推荐 · 行间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FF6957'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFD447'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../module-01/assets/styles.css">
+  <link rel="stylesheet" href="assets/module2.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="../home-cover-bright.html" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/><path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/></svg></span>
+          <span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="长途远行功能导航">
+          <a href="weather.html">天气</a><a href="outfits.html">穿搭</a><a class="is-active" href="transport.html">交通</a><a href="food-wheel.html">美食</a><a href="itinerary.html">行程</a><a href="checklist.html">清单</a><a href="expenses.html">记账</a>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <div class="module-switch" aria-label="出行模块"><span>短途出行</span><span class="is-current">长途远行</span></div>
+        <div class="plan-pill" title="当前旅行规划"><i></i><span>当前规划</span><strong>成都 · 5天4晚</strong></div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">03 / Trip transport · 长途交通推荐</div>
+          <h1>从杭州到成都，怎么去更合适？</h1>
+          <p>结合 5 天行程、首日小雨、行李便利性与耗时推荐 · 当前为模拟交通方案</p>
+        </div>
+        <div class="page-tools">
+          <span class="pill coral"><i></i>出发日：杭州小雨</span>
+          <span class="pill mint"><i></i>目的地：成都小雨</span>
+          <span class="pill"><i></i>交通数据为模拟</span>
+        </div>
+      </section>
+
+      <section class="transport-layout" aria-label="杭州到成都长途交通方案">
+        <div class="route-column">
+          <form class="card route-search" id="route-search">
+            <div class="place-field"><span class="place-dot">起</span><div class="place-copy"><span>出发地</span><strong>杭州</strong></div></div>
+            <button class="swap-btn" type="button" aria-label="交换出发地和目的地"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M5 2.8L2.5 5.3L5 7.8M2.8 5.3H12M13 10.2L15.5 12.7L13 15.2M15.2 12.7H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="place-field"><span class="place-dot end">终</span><div class="place-copy"><span>目的地</span><strong>成都</strong></div></div>
+            <div class="route-field"><span class="label">出发日期</span><input class="field" value="2026-12-18" aria-label="出发日期"></div>
+            <button class="btn btn-primary route-submit" type="submit">重新规划 <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 8H13.5M9.5 4L13.5 8L9.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+
+          <div class="route-options" id="route-options">
+            <article class="route-option is-selected" data-name="直飞 · 杭州萧山 → 成都天府" data-time="约 2 小时 55 分" tabindex="0">
+              <div class="route-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 13.5L21 5L15.2 15L14.8 20L11.4 16.2L7.2 18.3L8.2 14.2L3 13.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div class="route-option-main">
+                <div class="route-option-title"><h2>直飞成都</h2><span class="pill amber"><i></i>5 天行程首选</span><span class="pill coral">雨天可能延误</span></div>
+                <div class="route-path"><span>杭州萧山机场</span><i class="line"></i><span>成都天府机场</span><i class="line"></i><span>市区</span></div>
+                <div class="route-tags"><span>直飞无经停</span><span>含 20kg 托运</span><span>机场到市区约 55 分</span><span>节省完整一天</span></div>
+              </div>
+              <div class="route-numbers"><div class="route-duration"><strong>2h55</strong><span>飞行 · 不含往返机场</span></div><div class="route-price">约 ¥760–980</div><div class="route-detail">首日小雨 · 预估延误 20–30 分</div></div>
+              <div class="route-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.3L6.5 11.5L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </article>
+
+            <article class="route-option" data-name="高铁 · 杭州东 → 成都东" data-time="约 10 小时 15 分" tabindex="0">
+              <div class="route-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="15" rx="4" stroke="currentColor" stroke-width="1.6"/><path d="M7 7H17M8 21L10 18M16 21L14 18M7 13.5H9M15 13.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="route-option-main">
+                <div class="route-option-title"><h2>高铁直达</h2><span class="pill mint">受天气影响小</span></div>
+                <div class="route-path"><span>杭州东站</span><i class="line"></i><span>汉口 / 重庆北</span><i class="line"></i><span>成都东站</span></div>
+                <div class="route-tags"><span>直达约 10 小时</span><span>市区到市区</span><span>可带大件行李</span><span>白天占一整天</span></div>
+              </div>
+              <div class="route-numbers"><div class="route-duration"><strong>10h15</strong><span>车程 · 不含候车</span></div><div class="route-price">约 ¥650–760</div><div class="route-detail">最稳妥 · 更适合 7 天以上</div></div>
+              <div class="route-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.3L6.5 11.5L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </article>
+
+            <article class="route-option" data-name="普速列车 · 杭州 → 成都西" data-time="约 26–29 小时" tabindex="0">
+              <div class="route-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4 10H20M8 14H10M14 14H16M7 21L9 19M17 21L15 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div class="route-option-main">
+                <div class="route-option-title"><h2>普速列车</h2><span class="pill coral">不推荐</span></div>
+                <div class="route-path"><span>杭州</span><i class="line"></i><span>夜间行驶</span><i class="line"></i><span>成都西</span></div>
+                <div class="route-tags"><span>耗时 26–29 小时</span><span>可选卧铺</span><span>票价低</span><span>压缩游玩时间</span></div>
+              </div>
+              <div class="route-numbers"><div class="route-duration"><strong>26h+</strong><span>全程 · 耗时最长</span></div><div class="route-price">约 ¥240–480</div><div class="route-detail">5 天行程会把住宿和游玩时间挤掉</div></div>
+              <div class="route-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.3L6.5 11.5L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </article>
+
+            <article class="route-option" data-name="自驾 · 杭州 → 成都" data-time="约 20 小时纯驾驶" tabindex="0">
+              <div class="route-mode-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 15L6.5 9.5C6.8 8.6 7.6 8 8.6 8H15.4C16.4 8 17.2 8.6 17.5 9.5L19 15V19H5V15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 14H19M8 19V21M16 19V21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.2" cy="16.5" r="1" fill="currentColor"/><circle cx="15.8" cy="16.5" r="1" fill="currentColor"/></svg></div>
+              <div class="route-option-main">
+                <div class="route-option-title"><h2>自驾成都</h2><span class="pill coral">距离远 · 易疲劳</span></div>
+                <div class="route-path"><span>杭州</span><i class="line"></i><span>武汉 / 重庆</span><i class="line"></i><span>成都</span></div>
+                <div class="route-tags"><span>约 1,800 km</span><span>纯驾驶约 20 小时</span><span>沿途自由</span><span>需安排途中休息</span></div>
+              </div>
+              <div class="route-numbers"><div class="route-duration"><strong>20h+</strong><span>纯驾驶 · 至少拆 2 天</span></div><div class="route-price">约 ¥1900–2300</div><div class="route-detail">油费 + 过路费 · 冬日长途更疲劳</div></div>
+              <div class="route-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8.3L6.5 11.5L13 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="transport-side">
+          <article class="card map-card">
+            <div class="map-head">
+              <h2 class="card-title">长途路线预览</h2><span class="card-subtitle">Hangzhou → Chengdu</span>
+            </div>
+            <div class="map-stage">
+              <svg viewBox="0 0 388 358" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <pattern id="tripDots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="rgba(23,61,57,.10)"/></pattern>
+                  <linearGradient id="landA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C8F2E3"/><stop offset="1" stop-color="#9AE2D0"/></linearGradient>
+                  <linearGradient id="landB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF1AE"/><stop offset="1" stop-color="#FFD39B"/></linearGradient>
+                </defs>
+                <rect width="388" height="358" fill="url(#tripDots)"/>
+                <path d="M27 119C55 60 128 34 193 62C247 43 307 73 323 132C354 186 323 250 275 285C219 330 130 300 82 255C31 208 8 167 27 119Z" fill="url(#landA)" stroke="#55bba7" stroke-width="2"/>
+                <path d="M84 124C116 86 176 85 217 114C254 132 281 167 264 205C242 247 166 245 125 214C88 188 59 156 84 124Z" fill="url(#landB)" stroke="#F29b5a" stroke-width="2"/>
+                <g fill="none" stroke="rgba(23,61,57,.10)" stroke-width="2"><path d="M50 95C105 144 141 88 200 127C255 164 289 151 337 183"/><path d="M94 270C132 201 188 239 231 172C248 145 270 108 299 90"/><path d="M112 60C133 124 155 193 208 286"/></g>
+                <path id="flightArc" d="M77 223C114 134 193 77 313 111" fill="none" stroke="rgba(255,105,87,.22)" stroke-width="13" stroke-linecap="round"/>
+                <path d="M77 223C114 134 193 77 313 111" fill="none" stroke="#FF6957" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 9"/>
+                <g transform="translate(77 223)"><circle r="19" fill="#fff" stroke="#FF6957" stroke-width="3"/><circle r="12" fill="#FF6957"/><text x="0" y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">杭</text></g>
+                <g transform="translate(313 111)"><circle r="19" fill="#fff" stroke="#26b99a" stroke-width="3"/><circle r="12" fill="#26b99a"/><text x="0" y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">蓉</text></g>
+                <g transform="translate(220 82) rotate(8)"><circle r="24" fill="rgba(255,255,255,.92)" stroke="rgba(255,105,87,.25)"/><path d="M-10 2L12 -8L4 5L2 12L-3 6L-10 2Z" fill="#FF6957"/></g>
+                <g fill="#173d39" font-size="9" font-weight="700" font-family="PingFang SC, Arial"><text x="57" y="257">杭州</text><text x="294" y="145">成都</text><text x="182" y="180" fill="#C74F29">约 1,600 km 飞行</text></g>
+              </svg>
+              <div class="map-summary"><div class="map-summary-copy"><span>当前选中方案</span><strong id="selected-route-name">直飞 · 杭州萧山 → 成都天府</strong></div><b id="selected-route-time">约 2 小时 55 分</b></div>
+            </div>
+          </article>
+
+          <article class="card weather-route-card">
+            <div class="card-head"><h2 class="card-title">出发日交通影响</h2><span class="pill coral"><i></i>12/18 小雨</span></div>
+            <div class="impact-banner"><span>☂</span><div><strong>杭州与成都均有小雨：</strong>航班可能晚点 20–30 分钟；高铁更稳，但会占用一整个白天。</div></div>
+            <div class="impact-list">
+              <div class="impact-row"><span>旅程效率</span><div class="bar"><i style="width:94%"></i></div><b>94%</b></div>
+              <div class="impact-row"><span>雨天延误</span><div class="bar"><i style="width:48%"></i></div><b>48%</b></div>
+              <div class="impact-row"><span>行李便利</span><div class="bar"><i style="width:85%"></i></div><b>85%</b></div>
+            </div>
+            <div class="sim-note"><i></i><span>当前为模拟长途方案，不调用实时机票或铁路接口；正式版本可接入地图/出行服务替换耗时与费用。</span></div>
+          </article>
+        </aside>
+      </section>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const options = [...document.querySelectorAll(".route-option")];
+    const routeName = document.querySelector("#selected-route-name");
+    const routeTime = document.querySelector("#selected-route-time");
+    const toast = document.querySelector(".toast");
+    let timer;
+    function selectOption(option) {
+      options.forEach((item) => item.classList.remove("is-selected"));
+      option.classList.add("is-selected");
+      routeName.textContent = option.dataset.name;
+      routeTime.textContent = option.dataset.time;
+    }
+    options.forEach((option) => option.addEventListener("click", () => selectOption(option)));
+    document.querySelector("#route-search").addEventListener("submit", (event) => {
+      event.preventDefault();
+      toast.textContent = "静态效果图：正式版本会按出发地、目的地与日期重新计算长途交通方案。";
+      toast.classList.add("is-visible");
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
+    });
+  </script>
+</body>
+</html>

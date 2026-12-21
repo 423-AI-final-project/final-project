@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实时拍照 · 旅行记录概念稿</title>
+  <link rel="stylesheet" href="../../apps/short-trip/public/assets/styles.css">
+  <style>
+    .camera-page{min-height:100vh;display:grid;place-items:center;padding:30px;background:radial-gradient(circle at 10% 10%,rgba(255,178,30,.2),transparent 30%),radial-gradient(circle at 90% 85%,rgba(104,219,192,.22),transparent 32%),#fff8e8}
+    .camera-modal{width:980px;height:760px;display:grid;grid-template-columns:1.25fr .75fr;overflow:hidden;border:1px solid rgba(23,61,57,.1);border-radius:28px;background:#fffdf7;box-shadow:0 28px 70px rgba(43,74,65,.2)}
+    .camera-main{padding:22px;display:flex;flex-direction:column;background:#173d39;color:#fff}.camera-head{display:flex;align-items:center;justify-content:space-between}.camera-head strong{font-family:"Songti SC",serif;font-size:21px}.camera-head span{padding:6px 9px;border-radius:99px;background:rgba(156,217,189,.16);color:#baf0dd;font-size:9px}.viewfinder{position:relative;flex:1;margin-top:16px;border-radius:20px;overflow:hidden;background:#91d8e8}.viewfinder svg{width:100%;height:100%;display:block}.focus{position:absolute;left:50%;top:48%;width:110px;height:110px;border:2px solid rgba(255,255,255,.8);border-radius:16px;transform:translate(-50%,-50%)}.focus:before,.focus:after{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid transparent}.focus:before{clip-path:polygon(0 0,22% 0,22% 4%,4% 4%,4% 22%,0 22%,0 0)}.timer{position:absolute;left:16px;top:16px;padding:6px 9px;border-radius:99px;background:rgba(255,255,255,.85);color:#173d39;font-size:9px;font-weight:800}
+    .camera-controls{display:flex;align-items:center;justify-content:center;gap:28px;padding-top:17px}.shutter{width:72px;height:72px;border:6px solid #fff;border-radius:50%;background:#ff6957;box-shadow:0 0 0 5px rgba(255,255,255,.15)}.control{width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:18px}
+    .camera-side{padding:24px;display:flex;flex-direction:column}.camera-side h2{margin:0;font-family:"Songti SC",serif;font-size:22px}.camera-side p{margin:8px 0 0;color:rgba(23,61,57,.6);font-size:10px;line-height:1.6}.side-preview{margin-top:18px;height:270px;border-radius:17px;overflow:hidden;background:#dff5ed}.side-preview img{width:100%;height:100%;object-fit:cover}.side-actions{display:grid;gap:9px;margin-top:auto}.side-actions button{height:43px;border:0;border-radius:12px;font-size:10px;font-weight:800}.retake{border:1px solid rgba(23,61,57,.13)!important;background:rgba(255,255,255,.72);color:#173d39}.accept{background:linear-gradient(135deg,#ff6957,#ff9f1c);color:#fff}.camera-notes{margin-top:14px;padding:12px;border-radius:12px;background:rgba(38,185,154,.09);color:rgba(23,61,57,.65);font-size:8px;line-height:1.55}
+  </style>
+</head>
+<body>
+  <div class="m1-page camera-page">
+    <section class="camera-modal">
+      <div class="camera-main">
+        <div class="camera-head"><strong>实时拍照 · 海南 · 2026-12-18</strong><span>摄像头已连接 · 1280×720</span></div>
+        <div class="viewfinder">
+          <div class="timer">● REC · 00:03</div><div class="focus"></div>
+          <svg viewBox="0 0 620 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="camsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8dd9ef"/><stop offset=".62" stop-color="#ffe7a1"/><stop offset="1" stop-color="#ffbd8e"/></linearGradient></defs><rect width="620" height="500" fill="url(#camsky)"/><circle cx="470" cy="140" r="65" fill="#ffd447"/><circle cx="470" cy="140" r="110" fill="#ffd447" opacity=".2"/><path d="M0 310C90 255 158 280 250 305C350 334 430 273 620 290V500H0Z" fill="#3ab9cc"/><path d="M0 353C94 316 187 354 279 340C372 326 467 311 620 351" fill="none" stroke="#d9fbff" stroke-width="9" opacity=".7"/><path d="M232 500C245 414 280 379 327 357C382 332 417 304 417 263C438 298 428 336 389 365C348 396 325 422 322 500H232Z" fill="#ffe3a1"/><g fill="#177e7c"><path d="M90 334L112 270L136 334Z"/><path d="M135 336L161 254L190 336Z"/></g><g fill="#fff" opacity=".78"><ellipse cx="160" cy="150" rx="68" ry="24"/><ellipse cx="218" cy="140" rx="57" ry="20"/></g></svg>
+        </div>
+        <div class="camera-controls"><button class="control">⟲</button><button class="shutter" aria-label="拍照"></button><button class="control">⚡</button><button class="control">⋯</button></div>
+      </div>
+      <aside class="camera-side"><h2>拍下此刻</h2><p>拍照后会直接预览；确认后保存到当前旅行记录的 Day 1 照片区，也可以补充照片说明。</p><div class="side-preview"><img src="../v2/assets/summer-w-03.jpg" alt="刚刚拍摄的旅行照片"></div><div class="camera-notes">照片将使用 JPG 格式保存，大小约 1.8MB。确认加入后计入今日 12 / 20 张的上限。</div><div class="side-actions"><button class="accept" type="button">✓ 使用这张照片</button><button class="retake" type="button">重新拍摄</button><button class="retake" type="button">取消并返回记录</button></div></aside>
+    </section>
+  </div>
+</body>
+</html>

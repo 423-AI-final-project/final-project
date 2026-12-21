@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行回忆 · 立体中国地图概念稿</title>
+  <link rel="stylesheet" href="../../apps/short-trip/public/assets/styles.css">
+  <style>
+    .memory-board{position:relative;height:760px;overflow:hidden;border:1px solid rgba(23,61,57,.10);border-radius:26px;background:radial-gradient(circle at 14% 20%,rgba(255,255,255,.88),transparent 26%),radial-gradient(circle at 80% 90%,rgba(155,226,209,.25),transparent 34%),linear-gradient(145deg,#f8f2dc,#e5f8ef 58%,#def1fa);box-shadow:0 18px 38px rgba(46,78,68,.13)}
+    #china-map{position:absolute;inset:0}
+    .map-top{position:absolute;z-index:5;left:22px;top:20px;display:flex;gap:8px;align-items:center}.map-top .pill{background:rgba(255,255,255,.9)}
+    .footprint{position:absolute;z-index:5;left:22px;bottom:20px;width:295px;padding:13px 15px;border:1px solid rgba(23,61,57,.09);border-radius:16px;background:rgba(255,255,255,.87);box-shadow:0 13px 25px rgba(48,79,69,.11);backdrop-filter:blur(12px)}.footprint-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:rgba(23,61,57,.55)}.footprint-head b{color:#c24c30}.footprint-bar{height:7px;margin-top:9px;border-radius:99px;background:rgba(23,61,57,.08);overflow:hidden}.footprint-bar i{display:block;width:24%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#26b99a,#ffb21e,#ff6957)}.footprint p{margin:8px 0 0;font-size:8px;color:rgba(23,61,57,.5);line-height:1.5}
+    .memory-popup{position:absolute;z-index:8;right:24px;top:26px;width:372px;max-height:708px;padding:10px;border:1px solid rgba(23,61,57,.10);border-radius:24px;background:rgba(255,253,246,.96);box-shadow:0 22px 48px rgba(42,73,64,.22);backdrop-filter:blur(18px);animation:popIn .28s ease both}.memory-popup:before{content:"";position:absolute;left:-9px;top:180px;width:18px;height:18px;background:#fffdf6;border-left:1px solid rgba(23,61,57,.10);border-bottom:1px solid rgba(23,61,57,.10);transform:rotate(45deg)}
+    .popup-hero{position:relative;height:175px;border-radius:17px;overflow:hidden;background:#c7eef5}.popup-hero img{width:100%;height:100%;object-fit:cover;display:block}.popup-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgba(17,49,45,.65))}.popup-title{position:absolute;z-index:2;left:15px;right:15px;bottom:13px;color:#fff}.popup-title span{display:block;font-size:8px;font-weight:800;letter-spacing:.14em}.popup-title h2{margin:5px 0 0;font-family:"Songti SC","STSong",serif;font-size:23px;line-height:1.15}
+    .popup-body{padding:14px 11px 10px}.popup-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.popup-mood{padding:6px 9px;border-radius:99px;background:rgba(255,178,30,.16);color:#915100;font-size:9px;font-weight:800}.popup-date{font-size:9px;color:rgba(23,61,57,.5)}.popup-section{margin-top:13px}.popup-section h3{display:flex;align-items:center;gap:6px;margin:0 0 7px;color:rgba(23,61,57,.5);font-size:8px;font-weight:800;letter-spacing:.12em}.popup-section h3:before{content:"";width:14px;height:2px;border-radius:99px;background:#ff6957}.popup-quote{margin:0;padding:11px 12px;border-radius:13px;background:linear-gradient(135deg,rgba(255,224,132,.26),rgba(104,219,192,.16));color:rgba(23,61,57,.76);font-family:"Songti SC","STSong",serif;font-size:12px;line-height:1.7}
+    .popup-places{display:flex;gap:5px;flex-wrap:wrap}.popup-places span{padding:5px 7px;border-radius:7px;background:rgba(23,61,57,.055);font-size:8px;color:rgba(23,61,57,.62)}.popup-photos{display:grid;grid-template-columns:1.35fr .8fr .8fr;gap:6px;height:86px}.popup-photos img{width:100%;height:100%;object-fit:cover;border-radius:10px}.popup-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(23,61,57,.08);color:rgba(23,61,57,.45);font-size:8px}.popup-footer b{color:#08745f}.source-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:8px;background:rgba(38,185,154,.11);color:#08745f;font-weight:700}
+    .map-hint{position:absolute;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.78);color:rgba(23,61,57,.5);font-size:8px;box-shadow:0 7px 16px rgba(48,78,68,.09)}
+    @keyframes popIn{from{opacity:0;transform:translateX(12px) scale(.98)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="#"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅行回忆 · 中国足迹地图</span></div><div class="topbar-spacer"></div><a class="home-button" href="#">⌂ 首页</a><span class="pill mint"><i></i>数据来自旅行记录</span>
+    </div></header>
+    <main class="module-main">
+      <section class="page-head"><div class="page-title"><div class="eyebrow2">04 / Travel memories · 旅行回忆</div><h1>去过的地方，都会在地图上发光</h1><p>地图点位从旅行记录中自动读取；触碰任意地点，就能看到那次旅行的感受、心情和照片。</p></div><div class="page-tools"><span class="pill amber"><i></i>已点亮 8 个地点</span><span class="pill mint"><i></i>3 次旅行 · 41 张照片</span></div></section>
+      <section class="memory-board">
+        <div id="china-map"></div>
+        <div class="map-top"><span class="pill mint"><i></i>立体中国足迹地图</span><span class="pill"><i></i>点击圆点查看回忆</span></div>
+        <div class="footprint"><div class="footprint-head"><span>已点亮省级地区</span><b>8 / 34</b></div><div class="footprint-bar"><i></i></div><p>点亮的每一处都来自一条真实旅行记录；没有记录的省份暂不显示回忆点。</p></div>
+        <aside class="memory-popup" id="memory-popup"></aside>
+        <div class="map-hint">✦ 拖动查看整体地图 · 当前为概念效果图</div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/echarts.min.js"></script>
+  <script>
+    const memories = {
+      sanya:{name:'三亚 · 一日海岛短途',city:'海南 · 三亚',coord:[109.51,18.25],date:'2026-12-18',mood:'😊 开心 · 放松',quote:'第一次一个人出发，海风比想象中更舒服。没有赶很多景点，却记住了清补凉的甜味、路边的小猫，还有日落时突然安静下来的海面。',places:['亚龙湾海滩','骑楼老街','第一市场','鹿回头'],photos:['../v2/assets/summer-w-01.jpg','../v2/assets/summer-w-03.jpg','../v2/assets/summer-w-04.jpg'],count:'12 张照片',spend:'当天消费 ¥628.50'},
+      chengdu:{name:'成都 · 5 天 4 晚慢旅行',city:'四川 · 成都',coord:[104.07,30.57],date:'2026-12-20—12-24',mood:'🤩 兴奋 · 满足',quote:'和朋友从熊猫基地一路走到老城，在文殊院喝茶，晚上吃火锅聊到很晚。旅行的意义，大概就是这些被认真记住的普通瞬间。',places:['大熊猫基地','文殊院','宽窄巷子','都江堰'],photos:['../../apps/short-trip/public/assets/outfit-w-05.jpg','../../apps/short-trip/public/assets/outfit-w-04.jpg','../../apps/short-trip/public/assets/outfit-w-01.jpg'],count:'27 张照片',spend:'整趟消费 ¥1286.00'},
+      suzhou:{name:'苏州 · 雨夜漫步计划',city:'江苏 · 苏州',coord:[120.58,31.30],date:'2026-12-19',mood:'😌 平静 · 治愈',quote:'雨里的平江路很安静，河面和灯光都很温柔。没有安排得很满，只想慢慢走，把这一晚的声音也留在记录里。',places:['平江路','双塔市集','金鸡湖'],photos:['../v2/assets/summer-w-02.jpg','../v2/assets/summer-w-04.jpg','../v2/assets/summer-w-03.jpg'],count:'8 张照片',spend:'当天消费 ¥286.00'},
+      xian:{name:'西安 · 三日文化行',city:'陕西 · 西安',coord:[108.94,34.34],date:'2027-01-06—01-08',mood:'😮 惊喜 · 敬佩',quote:'从城墙到兵马俑，历史不再只是课本上的文字。站在城墙上吹风的时候，觉得这趟远行值得。',places:['西安城墙','陕西历史博物馆','兵马俑'],photos:['../../apps/short-trip/public/assets/outfit-w-01.jpg','../../apps/short-trip/public/assets/outfit-w-02.jpg','../../apps/short-trip/public/assets/outfit-w-03.jpg'],count:'14 张照片',spend:'整趟消费 ¥1920.00'},
+      hangzhou:{name:'杭州 · 西湖雨日',city:'浙江 · 杭州',coord:[120.15,30.27],date:'2026-12-15',mood:'😌 放松 · 治愈',quote:'小雨里的西湖很安静，湖边的树和远处的山都像水墨画。',places:['西湖','浙江省博物馆','河坊街'],photos:['../v2/assets/summer-w-04.jpg','../v2/assets/summer-w-02.jpg','../v2/assets/summer-w-01.jpg'],count:'9 张照片',spend:'当天消费 ¥377.50'}
+    };
+    const mapPoints = [
+      {key:'sanya',name:'三亚',value:[109.51,18.25]},{key:'chengdu',name:'成都',value:[104.07,30.57]},
+      {key:'suzhou',name:'苏州',value:[120.58,31.30]},{key:'xian',name:'西安',value:[108.94,34.34]},
+      {key:'hangzhou',name:'杭州',value:[120.15,30.27]},{key:'shanghai',name:'上海',value:[121.47,31.23]},
+      {key:'xiamen',name:'厦门',value:[118.09,24.48]},{key:'beijing',name:'北京',value:[116.40,39.90]}
+    ];
+    let chart, selectedKey='sanya';
+    function renderPopup(key){
+      const m=memories[key]; if(!m)return; selectedKey=key;
+      document.querySelector('#memory-popup').innerHTML=`<div class="popup-hero"><img src="${m.photos[0]}" alt="${m.name}"><div class="popup-title"><span>${m.city} · ${m.date}</span><h2>${m.name}</h2></div></div><div class="popup-body"><div class="popup-meta"><span class="popup-mood">${m.mood}</span><span class="popup-date">${m.count}</span></div><div class="popup-section"><h3>那一天的感受</h3><p class="popup-quote">“${m.quote}”</p></div><div class="popup-section"><h3>去过的地方</h3><div class="popup-places">${m.places.map(x=>`<span>${x}</span>`).join('')}</div></div><div class="popup-section"><h3>旅行照片</h3><div class="popup-photos">${m.photos.map((src,i)=>`<img src="${src}" alt="旅行照片 ${i+1}">`).join('')}</div></div><div class="popup-footer"><span class="source-badge">旅行记录自动读取</span><span>${m.spend}</span></div></div>`;
+      if(chart){ chart.setOption({series:[{id:'memories',data:mapPoints.map(p=>({...p,symbolSize:p.key===selectedKey?18:p.key==='sanya'?13:11,itemStyle:{color:p.key===selectedKey?'#ff6957':p.key==='sanya'?'#ff9f1c':'#26b99a',borderColor:'#fff',borderWidth:p.key===selectedKey?3:2,shadowBlur:p.key===selectedKey?17:8,shadowColor:p.key===selectedKey?'rgba(255,105,87,.55)':'rgba(38,185,154,.38)'}}))}]}); }
+    }
+    window.selectMemory=renderPopup;
+    fetch('assets/china.json').then(r=>r.json()).then(geo=>{
+      echarts.registerMap('china',geo);
+      chart=echarts.init(document.querySelector('#china-map'),null,{renderer:'canvas'});
+      const stack=[['#5ab9a4','53.0%',1],['#70c8b0','52.0%',2],['#8bd7c1','51.0%',3],['#a8dfd0','50.3%',4]];
+      const option={
+        animationDuration:800,
+        tooltip:{trigger:'item',backgroundColor:'rgba(255,253,246,.96)',borderColor:'rgba(23,61,57,.12)',textStyle:{color:'#173d39',fontSize:11},formatter:p=>p.seriesType==='effectScatter'||p.seriesType==='scatter'?`<b>${p.data.name}</b><br>点击查看这段旅行回忆`:''},
+        geo:[{map:'china',roam:false,silent:false,z:10,layoutCenter:['40%','48%'],layoutSize:'92%',aspectScale:.82,itemStyle:{areaColor:'#b6ead8',borderColor:'#ffffff',borderWidth:1.3,shadowColor:'rgba(27,85,77,.22)',shadowBlur:20,shadowOffsetX:-8,shadowOffsetY:16},emphasis:{disabled:true},select:{disabled:true}}],
+        series:[...stack.map(([c,y,z])=>({type:'map',map:'china',silent:true,z,layoutCenter:['40%',y],layoutSize:'92%',aspectScale:.82,data:[],itemStyle:{areaColor:c,borderColor:'rgba(255,255,255,.25)',borderWidth:.6},emphasis:{disabled:true}})),{id:'memories',type:'effectScatter',coordinateSystem:'geo',geoIndex:0,z:30,symbol:'circle',showEffectOn:'render',rippleEffect:{brushType:'stroke',scale:3.2,period:3.8},label:{show:true,position:'right',formatter:p=>p.data.name,color:'#173d39',fontSize:9,fontWeight:700,backgroundColor:'rgba(255,255,255,.72)',padding:[3,5],borderRadius:5},data:[]}]
+      };
+      chart.setOption(option);
+      chart.on('click',p=>{if(p.data?.key)renderPopup(p.data.key);else if(p.name==='上海')renderPopup('suzhou');});
+      renderPopup('sanya');
+    });
+    window.addEventListener('resize',()=>chart?.resize());
+  </script>
+</body>
+</html>
