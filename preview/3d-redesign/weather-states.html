@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原天气页 · 四种动态天气图层</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: #fff8e8;
+      color: #173d39;
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      padding: 30px 38px 36px;
+      background:
+        radial-gradient(circle at 94% 4%, rgba(255, 105, 87, .18), transparent 24%),
+        radial-gradient(circle at 4% 96%, rgba(51, 195, 162, .16), transparent 26%),
+        linear-gradient(140deg, #fffaf0, #fff2cf 46%, #edf9f3);
+    }
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 105, 87, .2);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .72);
+      color: #b74430;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .16em;
+    }
+    .eyebrow::before { content: "✦"; color: #ffa62d; }
+    h1 {
+      margin: 12px 0 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 40px;
+      line-height: 1.1;
+      letter-spacing: -.035em;
+    }
+    .head p {
+      max-width: 610px;
+      margin: 0 0 5px;
+      color: rgba(23, 61, 57, .62);
+      font-size: 12px;
+      line-height: 1.72;
+      text-align: right;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .state-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(23, 61, 57, .1);
+      border-radius: 23px;
+      background: #fffdf6;
+      box-shadow: 0 10px 0 rgba(23, 61, 57, .09), 0 28px 42px rgba(48, 79, 70, .15);
+    }
+    .state-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .state-label {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, .76);
+      border-radius: 99px;
+      color: #fff;
+      background: rgba(23, 61, 57, .72);
+      box-shadow: 0 8px 18px rgba(48, 79, 70, .14);
+      backdrop-filter: blur(10px);
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .state-label b {
+      padding: 4px 7px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #ff6c57, #ffa62d);
+      font-size: 8px;
+    }
+    .note {
+      margin-top: 18px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border: 1px solid rgba(23, 61, 57, .08);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .74);
+      color: rgba(23, 61, 57, .62);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .note b { color: #173d39; }
+
+    .info-card {
+      position: relative;
+      min-height: 100%;
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid rgba(23, 61, 57, .1);
+      border-radius: 23px;
+      background:
+        radial-gradient(circle at 90% 8%, rgba(255, 212, 71, .26), transparent 28%),
+        linear-gradient(145deg, #fffef9, #edf9f3);
+      box-shadow: 0 10px 0 rgba(23, 61, 57, .09), 0 28px 42px rgba(48, 79, 70, .15);
+    }
+    .info-card span {
+      color: #b64a34;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .14em;
+    }
+    .info-card h2 {
+      margin: 9px 0 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 25px;
+      line-height: 1.25;
+    }
+    .info-card p {
+      margin: 10px 0 0;
+      color: rgba(23, 61, 57, .64);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+    .info-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 17px;
+    }
+    .info-tags b {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(23, 61, 57, .08);
+      font-size: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <span class="eyebrow">ORIGINAL PAGE + WEATHER OVERLAY</span>
+      <h1>原天气页上叠加五种动态天气</h1>
+    </div>
+    <p>五张图都使用同一个原版天气页面：布局、卡片和按钮完全不变，只根据晴、阴天、小雨、中雨、暴雨改变叠加在页面上的天气图层。</p>
+  </header>
+
+  <main class="grid">
+    <article class="state-card">
+      <img src="screenshots/05-weather-sunny.png" alt="晴天原页面叠加效果">
+      <span class="state-label"><b>晴 SUNNY</b> 实体太阳 + 柔和光束</span>
+    </article>
+    <article class="state-card">
+      <img src="screenshots/05-weather-overcast.png" alt="阴天原页面叠加效果">
+      <span class="state-label"><b>阴天 OVERCAST</b> 半透明浮云 + 轻雾</span>
+    </article>
+    <article class="state-card">
+      <img src="screenshots/05-weather-light.png" alt="小雨原页面叠加效果">
+      <span class="state-label"><b>小雨 LIGHT</b> 稀疏短雨线 + 少量水花</span>
+    </article>
+    <article class="state-card">
+      <img src="screenshots/05-weather-mid.png" alt="中雨原页面叠加效果">
+      <span class="state-label"><b>中雨 MODERATE</b> 全页雨幕 + 连续水花</span>
+    </article>
+    <article class="state-card">
+      <img src="screenshots/05-weather-storm.png" alt="暴雨原页面叠加效果">
+      <span class="state-label"><b>暴雨 STORM</b> 密集长雨线 + 闪电 + 水花</span>
+    </article>
+    <article class="info-card">
+      <span>LAYER SYSTEM</span>
+      <h2>页面不动<br>只换天气图层</h2>
+      <p>所有天气共用同一个原版页面。浮云和阳光都放在顶部留白区域，透明度受控，不遮挡标题、搜索框、天气卡片和按钮。</p>
+      <div class="info-tags"><b>不遮挡信息</b><b>可随天气实时切换</b><b>原布局不变</b></div>
+    </article>
+  </main>
+
+  <footer class="note">
+    <span><b>实现方式：</b>正式版本在现有天气页面上增加一个全屏天气图层，不重做页面结构。</span>
+    <span>雨滴数量、长度、速度、透明度、闪电和水花都由实时天气状态与降水强度驱动。</span>
+  </footer>
+</body>
+</html>

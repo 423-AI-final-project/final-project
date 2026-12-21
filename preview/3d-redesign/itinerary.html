@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>当天行程 · 3D 路线时间轴 · 竞赛效果稿</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .itinerary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 305px;
+      gap: 17px;
+      align-items: stretch;
+    }
+
+    .route-board {
+      position: relative;
+      height: 694px;
+      overflow: hidden;
+      border: 1px solid rgba(23, 61, 57, .09);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 16% 15%, rgba(255, 255, 255, .92), transparent 24%),
+        radial-gradient(circle at 86% 76%, rgba(255, 212, 71, .19), transparent 25%),
+        linear-gradient(145deg, #fff9e9 0%, #e8f8ee 60%, #dff3fb 100%);
+      box-shadow: var(--shadow-strong);
+    }
+
+    .route-board::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .3;
+      background-image:
+        linear-gradient(rgba(23, 61, 57, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 61, 57, .08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      transform: perspective(800px) rotateX(57deg) scale(1.38) translateY(18%);
+      transform-origin: 50% 100%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 36%, #000 100%);
+      mask-image: linear-gradient(180deg, transparent 4%, #000 36%, #000 100%);
+    }
+
+    .route-board::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      width: 64%;
+      height: 80px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(42, 80, 72, .12), transparent 68%);
+      filter: blur(10px);
+    }
+
+    .board-head {
+      position: absolute;
+      z-index: 12;
+      left: 21px;
+      right: 21px;
+      top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .board-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .board-title-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral), var(--orange));
+      box-shadow: 0 4px 0 #d75b3e, 0 10px 16px rgba(255, 105, 87, .22);
+      transform: rotate(-4deg);
+    }
+
+    .board-title h2 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 18px;
+    }
+
+    .board-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .route-canvas {
+      position: absolute;
+      inset: 74px 24px 18px 24px;
+      perspective: 1250px;
+    }
+
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: rotateX(6deg) rotateZ(-.25deg);
+      transform-style: preserve-3d;
+    }
+
+    .route-svg .route-shadow { stroke: rgba(72, 87, 67, .16); stroke-width: 34; fill: none; stroke-linecap: round; filter: blur(3px); transform: translateY(12px); }
+    .route-svg .route-side { stroke: #cfc4a7; stroke-width: 32; fill: none; stroke-linecap: round; transform: translateY(7px); }
+    .route-svg .route-top { stroke: #fffdf6; stroke-width: 29; fill: none; stroke-linecap: round; }
+    .route-svg .route-color { stroke: url(#routeGradient); stroke-width: 17; fill: none; stroke-linecap: round; }
+    .route-svg .route-dash { stroke: rgba(255, 255, 255, .88); stroke-width: 2.3; stroke-dasharray: 10 12; fill: none; stroke-linecap: round; animation: routeDash 3.8s linear infinite; }
+    .route-svg .route-glow { stroke: rgba(255, 181, 66, .28); stroke-width: 25; fill: none; stroke-linecap: round; filter: blur(8px); }
+
+    .route-gap {
+      position: absolute;
+      z-index: 19;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, .82);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .91);
+      color: var(--ink);
+      box-shadow: 0 5px 0 rgba(23, 61, 57, .08), 0 12px 18px rgba(48, 79, 70, .12);
+      font-size: 8px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .route-gap span { color: rgba(23, 61, 57, .48); font-weight: 700; }
+    .gap-1 { left: 20%; top: 18%; }
+    .gap-2 { left: 45%; top: 32%; }
+    .gap-3 { left: 34%; top: 57%; }
+    .gap-4 { left: 50%; top: 68%; }
+
+    .node-base {
+      position: absolute;
+      z-index: 10;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 3px solid #fff;
+      border-radius: 50%;
+      background: var(--node, var(--coral));
+      box-shadow: 0 7px 0 rgba(23, 61, 57, .14), 0 14px 18px rgba(48, 79, 70, .17);
+      transform: translate(-50%, -50%);
+    }
+
+    .node-base::before {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border-radius: 50%;
+      border: 2px solid color-mix(in srgb, var(--node, var(--coral)) 30%, transparent);
+      animation: pulseRing 2.8s ease-out infinite;
+    }
+
+    .node-base::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .25);
+    }
+
+    .stop-card {
+      --rot: -2deg;
+      position: absolute;
+      z-index: 20;
+      width: 162px;
+      padding: 11px 12px 10px;
+      border: 1px solid rgba(23, 61, 57, .09);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fffef9, #fff7e3);
+      box-shadow: 0 6px 0 #e0d4b6, 0 19px 27px rgba(48, 79, 70, .17);
+      transform: translate(-50%, calc(-100% - 18px)) rotate(var(--rot)) rotateX(3deg);
+      transform-origin: 50% 100%;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .stop-card:hover {
+      transform: translate(-50%, calc(-100% - 24px)) rotate(0deg) scale(1.025);
+      box-shadow: 0 8px 0 #e0d4b6, 0 24px 34px rgba(48, 79, 70, .2);
+    }
+
+    .stop-card::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -22px;
+      width: 1px;
+      height: 22px;
+      background: linear-gradient(var(--tone, var(--coral)), rgba(23, 61, 57, .2));
+      border-left: 1px dashed color-mix(in srgb, var(--tone, var(--coral)) 55%, #fff);
+    }
+
+    .stop-time {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(23, 61, 57, .48);
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .stop-time b {
+      padding: 4px 6px;
+      border-radius: 99px;
+      color: #fff;
+      background: var(--tone, var(--coral));
+      font-size: 8px;
+      letter-spacing: 0;
+    }
+
+    .stop-card h3 {
+      margin: 7px 0 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 16px;
+      line-height: 1.22;
+    }
+
+    .stop-card p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 8px;
+      line-height: 1.45;
+    }
+
+    .stop-tags {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .stop-tags span {
+      padding: 4px 5px;
+      border-radius: 6px;
+      color: rgba(23, 61, 57, .58);
+      background: rgba(23, 61, 57, .055);
+      font-size: 7px;
+      font-weight: 800;
+    }
+
+    .stop-1 { left: 11%; top: 42%; --tone: #ff6c57; --rot: -2.4deg; }
+    .stop-2 { left: 39%; top: 29%; --tone: #ff9f2f; --rot: 1.7deg; }
+    .stop-3 { left: 54%; top: 59%; --tone: #33c3a2; --rot: -1deg; }
+    .stop-4 { left: 29%; top: 82%; --tone: #42b4e2; --rot: 1.9deg; }
+    .stop-5 { left: 74%; top: 79%; --tone: #ee7da7; --rot: -1.6deg; }
+
+    .node-1 { left: 11%; top: 42%; --node: #ff6c57; }
+    .node-2 { left: 39%; top: 29%; --node: #ff9f2f; }
+    .node-3 { left: 54%; top: 59%; --node: #33c3a2; }
+    .node-4 { left: 29%; top: 82%; --node: #42b4e2; }
+    .node-5 { left: 74%; top: 79%; --node: #ee7da7; }
+
+    .end-flag {
+      position: absolute;
+      z-index: 18;
+      left: 89%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: rgba(23, 61, 57, .56);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .end-flag i {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fffdf6;
+      border: 1px solid rgba(23, 61, 57, .1);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .09), 0 13px 19px rgba(48, 79, 70, .12);
+      font-style: normal;
+      font-size: 17px;
+    }
+
+    .itinerary-side {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .side-card {
+      padding: 16px 17px;
+      border: 1px solid rgba(23, 61, 57, .09);
+      border-radius: 22px;
+      background: rgba(255, 253, 246, .95);
+      box-shadow: 0 8px 0 rgba(23, 61, 57, .07), var(--shadow);
+    }
+
+    .side-card h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 18px;
+    }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .time-ring-row {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .time-ring {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(#33c3a2 0 71%, rgba(23, 61, 57, .08) 71% 100%);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .08), 0 15px 20px rgba(48, 79, 70, .11);
+    }
+
+    .time-ring::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: #fffdf6;
+      box-shadow: inset 0 2px 4px rgba(23, 61, 57, .07);
+    }
+
+    .time-ring div {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .time-ring strong {
+      display: block;
+      font-size: 19px;
+      letter-spacing: -.05em;
+    }
+
+    .time-ring span {
+      display: block;
+      margin-top: 2px;
+      color: var(--faint);
+      font-size: 7px;
+      font-weight: 800;
+    }
+
+    .time-legend {
+      display: grid;
+      gap: 8px;
+    }
+
+    .time-legend div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .time-legend b { color: var(--ink); }
+    .time-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--coral); }
+    .time-legend div:nth-child(2) i { background: var(--mint); }
+    .time-legend div:nth-child(3) i { background: var(--sky); }
+    .time-legend div:nth-child(4) i { background: var(--sun); }
+
+    .rain-card {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(255, 222, 132, .55), transparent 24%),
+        linear-gradient(135deg, #2d9d9b, #3ea9c7);
+      border-color: rgba(255, 255, 255, .25);
+      box-shadow: 0 8px 0 #217f80, 0 24px 36px rgba(38, 100, 106, .22);
+    }
+
+    .rain-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(105deg, transparent 0 25px, rgba(255, 255, 255, .12) 25px 27px, transparent 27px 47px);
+      opacity: .8;
+      transform: translateY(-10%);
+    }
+
+    .rain-card > * { position: relative; z-index: 1; }
+    .rain-card .side-head span { color: rgba(255, 255, 255, .76); font-size: 8px; font-weight: 800; }
+
+    .weather-now {
+      display: flex;
+      align-items: flex-end;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .weather-now strong {
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -.06em;
+    }
+
+    .weather-now div b { display: block; font-size: 10px; }
+    .weather-now div span { display: block; margin-top: 4px; color: rgba(255, 255, 255, .76); font-size: 8px; }
+
+    .weather-note {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .16);
+      font-size: 8px;
+      line-height: 1.55;
+    }
+
+    .peak-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .peak-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: rgba(23, 61, 57, .045);
+    }
+
+    .peak-row span { font-size: 8px; font-weight: 800; }
+    .peak-row small { display: block; margin-top: 3px; color: var(--faint); font-size: 7px; }
+    .peak-row b { color: #bd4a31; font-size: 10px; white-space: nowrap; }
+
+    .estimate-note {
+      margin-top: 10px;
+      color: var(--faint);
+      font-size: 7px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body class="stage-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg>
+        </span>
+        <span class="brand-name">行间</span>
+        <span class="brand-sub">BETWEEN<br>JOURNEYS</span>
+      </a>
+      <nav class="main-nav">
+        <a href="#">天气</a><a href="#">穿搭</a><a class="is-active" href="#">行程</a><a href="#">交通</a><a href="#">美食</a><a href="#">清单</a><a href="#">预算</a>
+      </nav>
+      <div class="topbar-spacer"></div>
+      <span class="soft-chip"><i></i>杭州 · 12°C 小雨</span>
+      <span class="user-chip">短途出行 · 一日</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow">05 / DAY PLANNER · 3D ROUTE TIMELINE</div>
+        <h1>把一天，走成一条有起伏的路线</h1>
+        <p>地点、停留、交通和空闲时间沿着立体路线展开；雨天优先室内，热门景点排队时间自动提醒。</p>
+      </div>
+      <div class="page-tools">
+        <span class="pill amber">小雨 · 室内优先</span>
+        <button class="btn" type="button">✦ 按天气优化行程</button>
+      </div>
+    </section>
+
+    <section class="itinerary-grid">
+      <div class="route-board">
+        <div class="board-head">
+          <div class="board-title">
+            <span class="board-title-mark">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3 14.5C5 9 8.7 7.7 11.2 9.5C14 11.5 15.6 7 17.2 5.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="3" cy="14.5" r="2" fill="#fff"/></svg>
+            </span>
+            <div><h2>杭州 · 雨天慢游路线</h2><p>2026-12-20 · 09:00—18:30 · 5 个地点 · 含 1 小时午餐与 30 分钟空闲</p></div>
+          </div>
+          <div class="route-board-head-tools" style="display:flex;gap:7px;">
+            <span class="pill mint">时间充足</span>
+            <span class="pill sky">已自动保存</span>
+          </div>
+        </div>
+
+        <div class="route-canvas">
+          <svg class="route-svg" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="#ff6c57"/>
+                <stop offset=".32" stop-color="#ffab36"/>
+                <stop offset=".64" stop-color="#34c4a3"/>
+                <stop offset="1" stop-color="#42b4e2"/>
+              </linearGradient>
+            </defs>
+            <path class="route-glow" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+            <path class="route-shadow" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+            <path class="route-side" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+            <path class="route-top" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+            <path class="route-color" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+            <path class="route-dash" d="M110 260C185 145 300 125 390 170C470 210 525 262 540 365C555 462 444 524 290 505C400 594 600 584 720 490C825 408 858 332 892 278"/>
+          </svg>
+
+          <span class="node-base node-1"></span>
+          <span class="node-base node-2"></span>
+          <span class="node-base node-3"></span>
+          <span class="node-base node-4"></span>
+          <span class="node-base node-5"></span>
+
+          <article class="stop-card stop-1">
+            <div class="stop-time"><span>09:00—10:30</span><b>景点</b></div>
+            <h3>西湖 · 断桥残雪</h3>
+            <p>雨西湖漫步，停留约 90 分钟；路面湿滑，建议防滑鞋。</p>
+            <div class="stop-tags"><span>停留 1.5h</span><span>户外</span></div>
+          </article>
+
+          <article class="stop-card stop-2">
+            <div class="stop-time"><span>11:00—12:40</span><b>景点</b></div>
+            <h3>灵隐寺 · 飞来峰</h3>
+            <p>上午客流较高，建议先看飞来峰石刻，再进入寺院。</p>
+            <div class="stop-tags"><span>停留 100m</span><span>预计排队 35m</span></div>
+          </article>
+
+          <article class="stop-card stop-3">
+            <div class="stop-time"><span>13:00—14:00</span><b>午餐</b></div>
+            <h3>知味观 · 杭帮菜</h3>
+            <p>安排 1 小时用餐，避开 12:30 高峰，靠近下一站。</p>
+            <div class="stop-tags"><span>午餐 1h</span><span>室内</span></div>
+          </article>
+
+          <article class="stop-card stop-4">
+            <div class="stop-time"><span>14:30—16:00</span><b>景点</b></div>
+            <h3>中国茶叶博物馆</h3>
+            <p>雨天室内展馆优先，适合品茶与避雨，节奏放慢。</p>
+            <div class="stop-tags"><span>停留 90m</span><span>室内</span></div>
+          </article>
+
+          <article class="stop-card stop-5">
+            <div class="stop-time"><span>16:30—18:00</span><b>景点</b></div>
+            <h3>河坊街 · 南宋御街</h3>
+            <p>傍晚逛街、买小食；安排 30 分钟机动空闲，不必赶路。</p>
+            <div class="stop-tags"><span>停留 90m</span><span>可留白</span></div>
+          </article>
+
+          <span class="route-gap gap-1">🚌 <b>25m</b><span>公交</span></span>
+          <span class="route-gap gap-2">🚕 <b>18m</b><span>打车</span></span>
+          <span class="route-gap gap-3">🚌 <b>22m</b><span>公交</span></span>
+          <span class="route-gap gap-4">🚲 <b>26m</b><span>骑行</span></span>
+
+          <div class="end-flag"><i>⌂</i>18:30 返回湖滨</div>
+        </div>
+      </div>
+
+      <aside class="itinerary-side">
+        <article class="side-card">
+          <div class="side-head">
+            <h3>时间体检</h3>
+            <span class="pill mint">充足</span>
+          </div>
+          <div class="time-ring-row">
+            <div class="time-ring"><div><strong>8.5h</strong><span>已安排</span></div></div>
+            <div class="time-legend">
+              <div><span><i></i>景点与排队</span><b>5.5h</b></div>
+              <div><span><i></i>用餐</span><b>1h</b></div>
+              <div><span><i></i>交通</span><b>1.5h</b></div>
+              <div><span><i></i>空闲</span><b>0.5h</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="side-card rain-card">
+          <div class="side-head">
+            <h3 style="color:#fff;">天气联动</h3>
+            <span>小雨 · 实时</span>
+          </div>
+          <div class="weather-now">
+            <strong>12°</strong>
+            <div><b>小雨 · 东北风 3 级</b><span>降水 3.8mm · 路面湿滑</span></div>
+          </div>
+          <div class="weather-note">系统已把小馆和茶博安排在下午，并增加 30 分钟机动时间；若雨势加大，会优先保留室内点。</div>
+        </article>
+
+        <article class="side-card">
+          <div class="side-head">
+            <h3>热度与排队预估</h3>
+            <span class="pill amber">估算值</span>
+          </div>
+          <div class="peak-list">
+            <div class="peak-row"><div><span>灵隐寺</span><small>周末 · 上午高峰</small></div><b>35—50m</b></div>
+            <div class="peak-row"><div><span>西湖断桥</span><small>小雨 · 人流适中</small></div><b>15—25m</b></div>
+            <div class="peak-row"><div><span>茶叶博物馆</span><small>室内 · 低峰</small></div><b>5—10m</b></div>
+          </div>
+          <div class="estimate-note">根据节假日、周末、季节与历史规律估算，不代表实时客流。</div>
+        </article>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

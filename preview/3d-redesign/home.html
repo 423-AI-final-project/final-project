@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行间 · 立体旅行桌面 · 竞赛效果稿</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .home-main {
+      min-height: calc(100vh - 104px);
+      display: grid;
+      grid-template-columns: minmax(0, .86fr) minmax(620px, 1.14fr);
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0 24px;
+    }
+
+    .home-copy { padding: 10px 0 18px 10px; }
+
+    .home-copy .eyebrow { margin-bottom: 12px; }
+
+    .home-title {
+      margin: 0;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: clamp(66px, 6.2vw, 91px);
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: -.065em;
+    }
+
+    .home-title em {
+      position: relative;
+      display: inline-block;
+      color: #ee5e43;
+      font-style: italic;
+      text-shadow: 4px 4px 0 #ffd55a, 8px 8px 0 rgba(255, 255, 255, .72);
+      transform: rotate(-1.2deg);
+    }
+
+    .home-title em::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: -6px;
+      bottom: 0;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--sun), var(--coral), var(--mint));
+      transform: rotate(-1deg);
+      opacity: .9;
+    }
+
+    .home-lead {
+      max-width: 560px;
+      margin: 24px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.86;
+      letter-spacing: .02em;
+    }
+
+    .mode-tags {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 23px;
+    }
+
+    .mode-tag {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .75);
+      color: rgba(23, 61, 57, .7);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+
+    .mode-tag i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(255, 108, 87, .12);
+    }
+
+    .mode-tag:nth-child(2) i { background: var(--sky); box-shadow: 0 0 0 4px rgba(66, 180, 226, .14); }
+
+    .entry-grid {
+      width: min(620px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      perspective: 1000px;
+    }
+
+    .entry-card {
+      --edge: #d55a3d;
+      position: relative;
+      min-height: 138px;
+      padding: 16px 17px 14px;
+      border: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      transform: rotateX(2deg) rotateY(-1deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 7px 0 var(--edge), 0 20px 30px rgba(48, 79, 70, .15);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-5px) rotateX(0) rotateY(0);
+      box-shadow: 0 10px 0 var(--edge), 0 27px 38px rgba(48, 79, 70, .18);
+    }
+
+    .entry-card::before {
+      content: "";
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      right: -52px;
+      bottom: -68px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .5);
+      box-shadow: 0 0 0 22px rgba(255, 255, 255, .13), 0 0 0 44px rgba(255, 255, 255, .07);
+    }
+
+    .entry-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 16%, rgba(255, 255, 255, .34) 36%, transparent 56%);
+      transform: translateX(-160%) skewX(-18deg);
+      animation: shine 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .entry-start {
+      color: #fff;
+      background: radial-gradient(circle at 92% 0%, rgba(255, 246, 204, .54), transparent 39%), linear-gradient(135deg, #ff6654, #ff8f46 58%, #ffbb32);
+      box-shadow: 0 7px 0 #d95239, 0 20px 32px rgba(255, 105, 87, .26);
+      --edge: #d95239;
+    }
+
+    .entry-plan { background: linear-gradient(135deg, #c8f7e8, #71ddbf); --edge: #3ca88e; }
+    .entry-record { background: linear-gradient(135deg, #c9f0fc, #8ed8f3); --edge: #4b9cc1; }
+    .entry-memory { background: linear-gradient(135deg, #ffd9e7, #f6abc7); --edge: #c96f94; }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .entry-no {
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .2em;
+      opacity: .74;
+    }
+
+    .entry-icon {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      opacity: .78;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+
+    .entry-name {
+      display: block;
+      margin-top: 12px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .entry-desc {
+      display: block;
+      margin-top: 6px;
+      font-size: 9px;
+      line-height: 1.55;
+      opacity: .74;
+    }
+
+    .home-footnote {
+      margin-top: 21px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--faint);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .home-footnote span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-footnote i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+
+    .desk-scene {
+      position: relative;
+      height: 790px;
+      perspective: 1500px;
+      transform-style: preserve-3d;
+    }
+
+    .scene-sun {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -18px;
+      top: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 30%, #fff8be 0, #ffd64e 43%, #ffb13e 74%, #ff805f);
+      box-shadow: 0 0 0 32px rgba(255, 255, 255, .22), 0 0 0 72px rgba(255, 255, 255, .12), inset -18px -24px 45px rgba(238, 101, 50, .18);
+      animation: floatY 7s ease-in-out infinite;
+    }
+
+    .scene-orbit {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .scene-orbit .dash {
+      stroke-dasharray: 10 12;
+      animation: routeDash 4.4s linear infinite;
+    }
+
+    .scene-orbit .plane {
+      animation: floatY 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .desk-base {
+      position: absolute;
+      z-index: 0;
+      width: 580px;
+      height: 540px;
+      right: 42px;
+      top: 145px;
+      border-radius: 48px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .42), rgba(255, 243, 204, .48));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 34px 60px rgba(82, 94, 66, .1);
+      transform: rotateX(8deg) rotateZ(-2deg);
+    }
+
+    .map-board {
+      position: absolute;
+      z-index: 2;
+      left: 28px;
+      top: 165px;
+      width: 555px;
+      height: 430px;
+      border: 2px solid rgba(255, 255, 255, .86);
+      border-radius: 32px;
+      overflow: hidden;
+      background: #f7fbef;
+      transform: rotateX(50deg) rotateZ(-13deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 17px 0 #c9d8ca, 0 31px 0 #b6c8be, 0 48px 68px rgba(45, 76, 67, .24);
+      animation: mapBreath 8s ease-in-out infinite;
+    }
+
+    .map-board svg { width: 100%; height: 100%; display: block; }
+
+    .map-board::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, .32), transparent 34%, rgba(255, 215, 111, .08));
+      pointer-events: none;
+    }
+
+    @keyframes mapBreath {
+      0%, 100% { transform: rotateX(50deg) rotateZ(-13deg) translateZ(0); }
+      50% { transform: rotateX(48.5deg) rotateZ(-12.3deg) translateZ(8px); }
+    }
+
+    .passport {
+      position: absolute;
+      z-index: 7;
+      left: 38px;
+      top: 510px;
+      width: 188px;
+      height: 250px;
+      padding: 21px 18px;
+      border-radius: 17px 22px 22px 17px;
+      color: #fffdf4;
+      background:
+        radial-gradient(circle at 75% 12%, rgba(255, 255, 255, .23), transparent 30%),
+        linear-gradient(145deg, #2f948a, #176e70);
+      transform: rotateX(8deg) rotateY(8deg) rotateZ(-7deg);
+      transform-style: preserve-3d;
+      box-shadow: 9px 12px 0 #105c60, 17px 24px 34px rgba(35, 67, 63, .27);
+      animation: floatRotate 6.6s ease-in-out infinite;
+      --rot: -7deg;
+    }
+
+    .passport::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, .26);
+      box-shadow: 3px 0 0 rgba(0, 0, 0, .06);
+    }
+
+    .passport-label {
+      display: block;
+      text-align: center;
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .22em;
+      opacity: .78;
+    }
+
+    .passport-globe {
+      width: 94px;
+      height: 94px;
+      margin: 26px auto 18px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 239, 186, .72);
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, rgba(255, 246, 202, .22), transparent 36%);
+      box-shadow: inset 0 0 0 6px rgba(255, 239, 186, .09);
+    }
+
+    .passport strong {
+      display: block;
+      text-align: center;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 19px;
+      letter-spacing: .12em;
+    }
+
+    .passport small {
+      display: block;
+      margin-top: 6px;
+      text-align: center;
+      font-size: 7px;
+      letter-spacing: .16em;
+      opacity: .65;
+    }
+
+    .ticket-main {
+      position: absolute;
+      z-index: 9;
+      right: -8px;
+      top: 148px;
+      width: 278px;
+      height: 146px;
+      padding: 17px 18px;
+      border-radius: 20px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 10%, rgba(255, 212, 71, .35), transparent 27%),
+        linear-gradient(145deg, #fffef9, #fff2cf);
+      border: 1px solid rgba(23, 61, 57, .1);
+      transform: rotateX(4deg) rotateY(-9deg) rotateZ(7deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 8px 0 #e1c994, 0 25px 38px rgba(45, 75, 66, .22);
+      animation: floatRotate 6.1s ease-in-out infinite;
+      --rot: 7deg;
+    }
+
+    .ticket-main::before, .ticket-main::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      top: 65px;
+      border-radius: 50%;
+      background: #fff7df;
+      box-shadow: inset 0 1px 2px rgba(23, 61, 57, .12);
+    }
+
+    .ticket-main::before { left: -8px; }
+    .ticket-main::after { right: -8px; }
+
+    .ticket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(23, 61, 57, .48);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .15em;
+    }
+
+    .ticket-head b {
+      padding: 4px 6px;
+      border-radius: 99px;
+      color: #fff;
+      background: var(--coral);
+      font-size: 7px;
+      letter-spacing: .03em;
+    }
+
+    .ticket-route {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 13px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .ticket-route i {
+      width: 32px;
+      height: 1px;
+      border-top: 2px dashed rgba(255, 105, 87, .64);
+    }
+
+    .ticket-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 15px;
+    }
+
+    .ticket-foot span {
+      color: rgba(23, 61, 57, .5);
+      font-size: 8px;
+      line-height: 1.5;
+    }
+
+    .barcode {
+      width: 72px;
+      height: 26px;
+      opacity: .54;
+      background: repeating-linear-gradient(90deg, #173d39 0 2px, transparent 2px 5px, #173d39 5px 6px, transparent 6px 9px);
+    }
+
+    .compass {
+      position: absolute;
+      z-index: 10;
+      right: 18px;
+      top: 458px;
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fffdf3, #ffe9ad);
+      border: 2px solid rgba(255, 255, 255, .88);
+      transform: rotateX(17deg) rotateY(-10deg) rotateZ(8deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 13px 0 #d5a64e, 0 24px 0 #b98637, 0 35px 44px rgba(72, 61, 32, .22), inset 0 0 0 10px rgba(255, 255, 255, .65);
+      animation: floatRotate 7.2s ease-in-out infinite;
+      --rot: 8deg;
+    }
+
+    .compass svg { width: 100%; height: 100%; display: block; }
+
+    .camera {
+      position: absolute;
+      z-index: 8;
+      right: 184px;
+      top: 555px;
+      width: 218px;
+      height: 152px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #fffef9, #f2ead7);
+      border: 1px solid rgba(23, 61, 57, .08);
+      transform: rotateX(9deg) rotateY(-5deg) rotateZ(-6deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 0 #c8c0ae, 0 28px 38px rgba(49, 76, 68, .22);
+      animation: floatRotate 6.8s ease-in-out infinite;
+      --rot: -6deg;
+    }
+
+    .camera::before {
+      content: "";
+      position: absolute;
+      left: 26px;
+      top: -13px;
+      width: 74px;
+      height: 24px;
+      border-radius: 12px 12px 0 0;
+      background: linear-gradient(145deg, #ff7c62, #ffb233);
+      box-shadow: 0 4px 0 #da633f;
+    }
+
+    .lens {
+      position: absolute;
+      left: 74px;
+      top: 25px;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 34%, #c8f6ff 0 8%, #4a94ac 10% 34%, #245b69 36% 56%, #173d46 58% 77%, #e6ded0 79% 100%);
+      box-shadow: 0 7px 0 #b8b09f, inset 0 0 0 7px rgba(255, 255, 255, .42), inset -10px -8px 16px rgba(0, 0, 0, .22);
+    }
+
+    .lens::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: 21px;
+      width: 21px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .62);
+      transform: rotate(-28deg);
+      filter: blur(1px);
+    }
+
+    .camera-dot {
+      position: absolute;
+      right: 22px;
+      top: 22px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd447, #ff9f1c);
+      box-shadow: 0 3px 0 #d07a20;
+    }
+
+    .weather-mini {
+      position: absolute;
+      z-index: 12;
+      left: 0;
+      top: 120px;
+      width: 172px;
+      padding: 14px 15px;
+      border-radius: 20px;
+      color: var(--ink);
+      transform: rotateX(3deg) rotateY(7deg) rotateZ(-4deg);
+      box-shadow: 0 7px 0 #d9d6ca, 0 21px 30px rgba(48, 78, 69, .17);
+      animation: floatRotate 5.6s ease-in-out infinite;
+      --rot: -4deg;
+    }
+
+    .weather-mini .mini-label {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(23, 61, 57, .48);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .weather-mini .mini-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+    }
+
+    .weather-mini strong { font-size: 32px; font-weight: 600; letter-spacing: -.05em; }
+    .weather-mini p { margin: 5px 0 0; color: var(--muted); font-size: 8px; font-weight: 700; }
+
+    .cloud-satellite {
+      position: absolute;
+      z-index: 11;
+      right: 330px;
+      top: 70px;
+      width: 158px;
+      height: 62px;
+      opacity: .92;
+      animation: floatY 6.7s ease-in-out infinite;
+    }
+
+    .go-stamp {
+      position: absolute;
+      z-index: 13;
+      right: 52px;
+      top: 48px;
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral), var(--orange));
+      box-shadow: 0 7px 0 #d6593d, 0 18px 28px rgba(255, 105, 87, .25), inset 0 0 0 5px rgba(255, 255, 255, .22);
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-align: center;
+      transform: rotate(9deg);
+      animation: floatRotate 5.2s ease-in-out infinite;
+      --rot: 9deg;
+    }
+
+    @media (max-width: 1220px) {
+      .home-main { grid-template-columns: 1fr; }
+      .desk-scene { display: none; }
+    }
+  </style>
+</head>
+<body class="stage-page">
+  <div class="home-wrap">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#">
+          <span class="brand-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">BETWEEN<br>JOURNEYS</span>
+        </a>
+        <div class="soft-chip"><i></i>实时天气 · 智能穿搭 · 旅行回忆</div>
+        <div class="topbar-spacer"></div>
+        <span class="user-chip">当前用户 · 旅行者</span>
+      </div>
+    </header>
+
+    <main class="page home-main">
+      <section class="home-copy">
+        <div class="eyebrow">3D TRAVEL JOURNAL · COMPETITION EDITION</div>
+        <h1 class="home-title">把日子，<br>过成<em>旅途。</em></h1>
+        <p class="home-lead">把天气、路线、预算和沿途的故事，收进一座会发光的立体旅行桌面。从一天的小出走到跨越昼夜的远行，每一次出发都有迹可循。</p>
+        <div class="mode-tags">
+          <span class="mode-tag"><i></i>一日短途 · SHORT ESCAPE</span>
+          <span class="mode-tag"><i></i>多日远行 · LONG VOYAGE</span>
+        </div>
+
+        <div class="entry-grid">
+          <button class="entry-card entry-start" type="button">
+            <div class="entry-top">
+              <span class="entry-no">01 · START</span>
+              <span class="entry-icon">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4.3 15.7L15.7 4.3M15.7 4.3H7.1M15.7 4.3V12.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <span class="entry-name">开启新旅程</span>
+            <span class="entry-desc">从一张空白地图开始，自由切换短途与长途。</span>
+          </button>
+
+          <button class="entry-card entry-plan" type="button">
+            <div class="entry-top">
+              <span class="entry-no">02 · PLAN</span>
+              <span class="entry-icon">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M3 14.5C4.8 9.1 8.5 7.5 11 9.4C13.9 11.6 15.4 6.6 17 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.2 3"/><circle cx="3" cy="14.5" r="1.8" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <span class="entry-name">旅程规划</span>
+            <span class="entry-desc">未完成的计划会像票券一样，整齐留在手账里。</span>
+          </button>
+
+          <button class="entry-card entry-record" type="button">
+            <div class="entry-top">
+              <span class="entry-no">03 · RECORD</span>
+              <span class="entry-icon">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><rect x="4" y="2.8" width="12" height="14.4" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 7H13M7 10H13M7 13H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <span class="entry-name">旅行记录</span>
+            <span class="entry-desc">每天去过的地方、花过的钱和拍下的瞬间。</span>
+          </button>
+
+          <button class="entry-card entry-memory" type="button">
+            <div class="entry-top">
+              <span class="entry-no">04 · MEMORY</span>
+              <span class="entry-icon">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><rect x="3" y="5.2" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.45"/><path d="M6.2 13L8.8 10.5L10.8 12.2L13.1 9.7L15.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.9" cy="8.2" r="2.2" fill="currentColor" fill-opacity=".2"/></svg>
+              </span>
+            </div>
+            <span class="entry-name">旅行回忆</span>
+            <span class="entry-desc">在中国地图上点亮足迹，让每一次心动重新浮现。</span>
+          </button>
+        </div>
+
+        <div class="home-footnote">
+          <span><i></i>实时天气驱动穿搭与行程</span>
+          <span><i></i>刷新后数据自动保留</span>
+          <span><i></i>每个人拥有独立空间</span>
+        </div>
+      </section>
+
+      <section class="desk-scene" aria-label="立体旅行桌面">
+        <div class="scene-sun"></div>
+        <div class="desk-base"></div>
+
+        <svg class="cloud-satellite" viewBox="0 0 180 74" fill="none" aria-hidden="true">
+          <ellipse cx="90" cy="67" rx="68" ry="8" fill="rgba(48,79,70,.12)"/>
+          <path d="M28 53H134C154 53 169 42 169 28C169 15 158 5 144 5C137 5 131 7 126 11C116 2 104 0 92 4C78 9 70 21 70 35C49 32 29 37 28 53Z" fill="#fffdf7"/>
+          <path d="M28 53H134C146 53 157 48 163 40C148 45 135 45 120 45H31C24 45 20 42 17 38C19 47 23 53 28 53Z" fill="#d8e7e2"/>
+          <path d="M70 35C70 21 78 9 92 4C103 0 115 2 125 11C120 13 115 16 111 21C106 13 99 9 91 9C82 9 75 19 75 33C73 34 72 35 70 35Z" fill="#fffef9"/>
+        </svg>
+
+        <svg class="scene-orbit" viewBox="0 0 720 790" fill="none" aria-hidden="true">
+          <path class="dash" d="M32 676C122 592 174 536 224 452C288 344 298 250 420 194C520 148 590 116 688 48" stroke="#ff6c57" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M54 677C139 598 191 540 242 457C305 351 316 261 432 207C526 162 600 124 684 60" stroke="#ffd447" stroke-width="4" stroke-linecap="round" opacity=".22"/>
+          <g class="plane" transform="translate(552 128) rotate(-17)">
+            <circle cx="0" cy="0" r="27" fill="#fffdf6" stroke="#ff6c57" stroke-width="2.2"/>
+            <path d="M-14 2L14-12L3 7L7 17L-3 9L-14 12L-8 3L-14 2Z" fill="#ff6c57"/>
+          </g>
+        </svg>
+
+        <div class="map-board">
+          <svg viewBox="0 0 560 430" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="mapSea" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#d8f1f7"/>
+                <stop offset="1" stop-color="#c1ebe4"/>
+              </linearGradient>
+              <linearGradient id="mapLand" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#fffdf4"/>
+                <stop offset="1" stop-color="#eef7df"/>
+              </linearGradient>
+              <pattern id="mapGrid" width="34" height="34" patternUnits="userSpaceOnUse">
+                <path d="M34 0H0V34" fill="none" stroke="rgba(23,61,57,.08)" stroke-width="1"/>
+              </pattern>
+              <filter id="mapShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#416e64" flood-opacity=".18"/>
+              </filter>
+            </defs>
+            <rect width="560" height="430" fill="url(#mapSea)"/>
+            <rect width="560" height="430" fill="url(#mapGrid)"/>
+            <path d="M0 0H226C194 46 172 80 167 118C162 157 191 175 173 211C156 246 105 256 87 295C67 337 55 368 0 430V0Z" fill="#fff6ce" opacity=".75"/>
+            <path d="M338 0H560V266C512 250 489 222 470 185C452 151 437 128 397 116C358 105 311 79 316 40C318 24 328 10 338 0Z" fill="#e7f7db" opacity=".9"/>
+            <path d="M76 302C126 270 168 274 204 237C236 204 224 160 258 132C296 101 350 112 391 148C433 185 451 236 500 260C449 295 414 320 350 333C271 350 203 376 144 408C104 380 71 350 76 302Z" fill="url(#mapLand)" stroke="#fff" stroke-width="3" filter="url(#mapShadow)"/>
+            <path d="M147 334C201 289 247 296 283 250C311 214 318 168 355 156C386 146 417 173 430 207" fill="none" stroke="#70c8b9" stroke-width="8" stroke-linecap="round" opacity=".38"/>
+            <path d="M210 346C256 314 303 300 348 268C384 243 408 222 444 210" fill="none" stroke="#7bb8ef" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+            <path d="M171 345C222 308 264 267 300 214C331 169 371 154 405 176C438 197 453 235 478 252" fill="none" stroke="#ff6c57" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10 13" class="map-route"/>
+            <g fill="#173d39" font-family="Avenir Next,PingFang SC,sans-serif" font-size="11" font-weight="800">
+              <g transform="translate(165 345)">
+                <circle r="17" fill="rgba(255,108,87,.16)"/>
+                <circle r="10" fill="#fff" stroke="#ff6c57" stroke-width="4"/>
+                <text x="-10" y="34">成都</text>
+              </g>
+              <g transform="translate(300 214)">
+                <circle r="18" fill="rgba(255,212,71,.28)"/>
+                <circle r="10" fill="#fff" stroke="#ffb32e" stroke-width="4"/>
+                <text x="-10" y="-20">西安</text>
+              </g>
+              <g transform="translate(405 176)">
+                <circle r="18" fill="rgba(51,195,162,.22)"/>
+                <circle r="10" fill="#fff" stroke="#33c3a2" stroke-width="4"/>
+                <text x="13" y="-8">杭州</text>
+              </g>
+              <g transform="translate(478 252)">
+                <circle r="18" fill="rgba(66,180,226,.2)"/>
+                <circle r="10" fill="#fff" stroke="#42b4e2" stroke-width="4"/>
+                <text x="13" y="6">厦门</text>
+              </g>
+            </g>
+            <g transform="translate(506 356)">
+              <circle r="30" fill="#fffdf6" stroke="#173d39" stroke-opacity=".12"/>
+              <path d="M0-20L6-5L20 0L6 5L0 20L-6 5L-20 0L-6-5Z" fill="#ff6c57"/>
+              <path d="M0-20L0 20M-20 0H20" stroke="#fff" stroke-width="1" opacity=".64"/>
+              <text x="-9" y="46" fill="#173d39" font-size="11" font-weight="900">N</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="weather-mini glass">
+          <div class="mini-label"><span>杭州 · 此刻</span><span>LIVE</span></div>
+          <div class="mini-main">
+            <strong>18°</strong>
+            <svg width="52" height="42" viewBox="0 0 52 42" fill="none">
+              <circle cx="35" cy="13" r="9" fill="#ffd447"/>
+              <path d="M9 34H34C42 34 47 29 47 23C47 17 42 13 36 13C33 7 27 3 20 5C14 7 11 12 11 18C5 18 2 22 2 26C2 31 5 34 9 34Z" fill="#eefaf5"/>
+            </svg>
+          </div>
+          <p>小雨 · 适合室内行程</p>
+        </div>
+
+        <div class="ticket-main">
+          <div class="ticket-head"><span>BOARDING PASS · JOURNEY</span><b>GO</b></div>
+          <div class="ticket-route"><span>杭州</span><i></i><span>成都</span></div>
+          <div class="ticket-foot">
+            <span>DATE · 12/20<br>SEAT · WINDOW</span>
+            <div class="barcode"></div>
+          </div>
+        </div>
+
+        <div class="passport">
+          <span class="passport-label">TRAVEL DOCUMENT</span>
+          <div class="passport-globe">
+            <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+              <circle cx="35" cy="35" r="27" stroke="#ffefb5" stroke-width="2"/>
+              <ellipse cx="35" cy="35" rx="13" ry="27" stroke="#ffefb5" stroke-width="1.6"/>
+              <path d="M8 35H62M13 22H57M13 48H57" stroke="#ffefb5" stroke-width="1.6"/>
+              <path d="M39 24L50 18L45 30L48 36L41 32L35 34L38 28L39 24Z" fill="#ffd447"/>
+            </svg>
+          </div>
+          <strong>行间护照</strong>
+          <small>COLLECT EVERY JOURNEY</small>
+        </div>
+
+        <div class="camera">
+          <span class="camera-dot"></span>
+          <div class="lens"></div>
+        </div>
+
+        <div class="compass">
+          <svg viewBox="0 0 158 158" fill="none">
+            <circle cx="79" cy="79" r="66" fill="rgba(255,255,255,.44)" stroke="rgba(23,61,57,.14)" stroke-width="1.5"/>
+            <circle cx="79" cy="79" r="48" fill="none" stroke="rgba(23,61,57,.09)" stroke-width="1"/>
+            <g fill="rgba(23,61,57,.55)" font-family="Avenir Next,PingFang SC,sans-serif" font-size="9" font-weight="900" text-anchor="middle">
+              <text x="79" y="23">N</text><text x="137" y="83">E</text><text x="79" y="142">S</text><text x="21" y="83">W</text>
+            </g>
+            <g transform="rotate(24 79 79)">
+              <path d="M79 34L91 79L79 70L67 79L79 34Z" fill="#ff6c57"/>
+              <path d="M79 124L91 79L79 88L67 79L79 124Z" fill="#2f8c80"/>
+            </g>
+            <circle cx="79" cy="79" r="8" fill="#fffdf4" stroke="#d8a44a" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="go-stamp">GO!<br>出发</div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

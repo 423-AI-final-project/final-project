@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行回忆 · 3D 中国足迹地图 · 竞赛效果稿</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .memory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .map-shell {
+      position: relative;
+      height: 710px;
+      overflow: hidden;
+      border: 1px solid rgba(23, 61, 57, .09);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, .9), transparent 24%),
+        radial-gradient(circle at 86% 84%, rgba(255, 212, 71, .18), transparent 25%),
+        radial-gradient(circle at 74% 20%, rgba(178, 236, 224, .28), transparent 28%),
+        linear-gradient(145deg, #f8f3de 0%, #e5f7ef 55%, #dcf2fa 100%);
+      box-shadow: var(--shadow-strong);
+    }
+
+    .map-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .36;
+      background-image: radial-gradient(rgba(23, 61, 57, .16) .9px, transparent 1.1px);
+      background-size: 22px 22px;
+      -webkit-mask-image: radial-gradient(circle at 50% 55%, #000, transparent 78%);
+      mask-image: radial-gradient(circle at 50% 55%, #000, transparent 78%);
+    }
+
+    .map-shell::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 34px;
+      width: 62%;
+      height: 86px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(45, 86, 79, .16), transparent 68%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .map-top {
+      position: absolute;
+      z-index: 12;
+      left: 22px;
+      right: 22px;
+      top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .map-top-left, .map-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-stat {
+      padding: 7px 11px;
+      border: 1px solid rgba(255, 255, 255, .78);
+      border-radius: 99px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .76);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 17px rgba(48, 79, 70, .08);
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .map-stat b { color: var(--ink); }
+
+    .map-canvas-wrap {
+      position: absolute;
+      inset: 64px 28px 44px 28px;
+      perspective: 1350px;
+      transform-style: preserve-3d;
+    }
+
+    #china3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform: rotateX(13deg) rotateZ(-2.3deg) translateY(14px) scale(.98);
+      transform-origin: 50% 58%;
+      filter: drop-shadow(0 32px 24px rgba(46, 82, 73, .18));
+    }
+
+    .map-legend {
+      position: absolute;
+      z-index: 13;
+      left: 22px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-item {
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, .78);
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 7px 15px rgba(48, 79, 70, .07);
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+    }
+
+    .legend-item i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255, 108, 87, .17);
+    }
+
+    .legend-item:nth-child(2) i { background: var(--mint); box-shadow: 0 0 0 3px rgba(51, 195, 162, .16); }
+    .legend-item:nth-child(3) i { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--orange); box-shadow: none; background: none; }
+
+    .map-tip {
+      position: absolute;
+      z-index: 13;
+      right: 20px;
+      bottom: 17px;
+      padding: 8px 11px;
+      border-radius: 99px;
+      background: rgba(23, 61, 57, .74);
+      color: rgba(255, 255, 255, .88);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .03em;
+      box-shadow: 0 10px 18px rgba(23, 61, 57, .18);
+    }
+
+    .compass-mini {
+      position: absolute;
+      z-index: 11;
+      right: 18px;
+      top: 74px;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .1), 0 14px 20px rgba(48, 79, 70, .1);
+      transform: rotate(7deg);
+    }
+
+    .compass-mini svg { width: 100%; height: 100%; }
+
+    .memory-side {
+      display: grid;
+      gap: 13px;
+      align-content: start;
+    }
+
+    .memory-summary {
+      padding: 17px 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fffef8, #fff5d9);
+      box-shadow: 0 10px 0 rgba(23, 61, 57, .07), var(--shadow);
+    }
+
+    .summary-item {
+      padding: 10px 10px 9px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(23, 61, 57, .07);
+    }
+
+    .summary-item span {
+      display: block;
+      color: rgba(23, 61, 57, .48);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .09em;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .summary-item small {
+      margin-left: 2px;
+      color: rgba(23, 61, 57, .5);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .memory-card-main {
+      overflow: hidden;
+      border-radius: 24px;
+      background: #fffdf6;
+      box-shadow: 0 9px 0 #dfd1af, 0 28px 42px rgba(48, 79, 70, .17);
+      transform: rotate(.2deg);
+    }
+
+    .memory-cover {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+      background: #c9eef3;
+    }
+
+    .memory-cover svg { width: 100%; height: 100%; display: block; }
+
+    .memory-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 36%, rgba(17, 52, 47, .68));
+    }
+
+    .memory-cover-title {
+      position: absolute;
+      z-index: 2;
+      left: 17px;
+      right: 17px;
+      bottom: 15px;
+      color: #fff;
+    }
+
+    .memory-cover-title span {
+      display: inline-flex;
+      padding: 5px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .19);
+      backdrop-filter: blur(8px);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .memory-cover-title h2 {
+      margin: 8px 0 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 24px;
+      line-height: 1.15;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, .22);
+    }
+
+    .memory-body { padding: 15px 16px 16px; }
+
+    .memory-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mood-badge {
+      padding: 6px 9px;
+      border-radius: 99px;
+      color: #965500;
+      background: rgba(255, 205, 75, .24);
+      font-size: 8px;
+      font-weight: 900;
+    }
+
+    .memory-date {
+      color: rgba(23, 61, 57, .48);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .memory-quote {
+      margin: 12px 0 0;
+      padding: 11px 12px;
+      border-radius: 13px;
+      color: rgba(23, 61, 57, .78);
+      background: linear-gradient(135deg, rgba(255, 226, 137, .31), rgba(120, 220, 195, .17));
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 12px;
+      line-height: 1.66;
+    }
+
+    .memory-places {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 12px;
+    }
+
+    .memory-places span {
+      padding: 5px 7px;
+      border-radius: 7px;
+      color: rgba(23, 61, 57, .63);
+      background: rgba(23, 61, 57, .06);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .memory-photos {
+      display: grid;
+      grid-template-columns: 1.2fr .9fr .9fr;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .memory-photo {
+      position: relative;
+      height: 76px;
+      overflow: hidden;
+      border: 3px solid #fffdf8;
+      border-radius: 12px;
+      background: #d8f0ea;
+      box-shadow: 0 8px 14px rgba(48, 79, 70, .13);
+      transform: rotate(var(--rot, 0deg));
+    }
+
+    .memory-photo:nth-child(1) { --rot: -2deg; }
+    .memory-photo:nth-child(2) { --rot: 1.8deg; margin-top: 6px; }
+    .memory-photo:nth-child(3) { --rot: -1deg; margin-top: 3px; }
+
+    .memory-photo svg { width: 100%; height: 100%; display: block; }
+
+    .memory-source {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 13px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(23, 61, 57, .08);
+      color: rgba(23, 61, 57, .48);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .memory-source b {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #087862;
+      font-weight: 900;
+    }
+
+    .memory-source i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+  </style>
+</head>
+<body class="stage-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg>
+        </span>
+        <span class="brand-name">行间</span>
+        <span class="brand-sub">BETWEEN<br>JOURNEYS</span>
+      </a>
+      <nav class="main-nav">
+        <a href="#">首页</a>
+        <a href="#">旅程规划</a>
+        <a href="#">旅行记录</a>
+        <a class="is-active" href="#">旅行回忆</a>
+      </nav>
+      <div class="topbar-spacer"></div>
+      <span class="soft-chip"><i></i>数据来自当前用户旅行记录</span>
+      <span class="user-chip">旅行者 · 独立空间</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow">04 / TRAVEL MEMORIES · 3D CHINA MAP</div>
+        <h1>去过的地方，都在地图上发光</h1>
+        <p>立体中国地图从旅行记录中自动读取足迹；点亮城市、连接路线，再把那次旅行的感受与照片重新唤醒。</p>
+      </div>
+      <div class="page-tools">
+        <div class="segmented"><span class="is-active">全部足迹</span><span>短途</span><span>长途</span></div>
+        <span class="pill mint">7 城已点亮</span>
+      </div>
+    </section>
+
+    <section class="memory-grid">
+      <div class="map-shell">
+        <div class="map-top">
+          <div class="map-top-left">
+            <span class="map-stat"><b>3D</b> 立体中国足迹地图</span>
+            <span class="pill amber">点击图钉唤醒回忆</span>
+          </div>
+          <div class="map-top-right">
+            <span class="map-stat">已点亮 <b>7 / 34</b> 省级行政区</span>
+          </div>
+        </div>
+
+        <div class="compass-mini" aria-hidden="true">
+          <svg viewBox="0 0 74 74" fill="none">
+            <circle cx="37" cy="37" r="30" fill="rgba(255,255,255,.55)" stroke="rgba(23,61,57,.13)" stroke-width="1.4"/>
+            <g transform="rotate(24 37 37)">
+              <path d="M37 15L43 37L37 33L31 37L37 15Z" fill="#ff6c57"/>
+              <path d="M37 59L43 37L37 41L31 37L37 59Z" fill="#2d8f82"/>
+            </g>
+            <circle cx="37" cy="37" r="4" fill="#fffdf5" stroke="#d5a34a" stroke-width="2"/>
+            <text x="37" y="10" text-anchor="middle" fill="#173d39" font-size="7" font-weight="900">N</text>
+          </svg>
+        </div>
+
+        <div class="map-canvas-wrap">
+          <canvas id="china3d"></canvas>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><i></i>选中的回忆</span>
+          <span class="legend-item"><i></i>已点亮城市</span>
+          <span class="legend-item"><i></i>旅行路线</span>
+        </div>
+        <div class="map-tip">✦ 每一条路线都来自真实旅行记录</div>
+      </div>
+
+      <aside class="memory-side">
+        <div class="memory-summary">
+          <div class="summary-item"><span>点亮城市</span><strong>7<small>座</small></strong></div>
+          <div class="summary-item"><span>旅行记录</span><strong>4<small>趟</small></strong></div>
+          <div class="summary-item"><span>珍藏照片</span><strong>26<small>张</small></strong></div>
+        </div>
+
+        <article class="memory-card-main">
+          <div class="memory-cover">
+            <svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="cdSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd38f"/><stop offset=".55" stop-color="#ffe6cb"/><stop offset="1" stop-color="#b9e7e5"/></linearGradient>
+                <linearGradient id="cdHill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#65c8b5"/><stop offset="1" stop-color="#1d8078"/></linearGradient>
+              </defs>
+              <rect width="340" height="190" fill="url(#cdSky)"/>
+              <circle cx="262" cy="45" r="28" fill="#ffd447"/>
+              <circle cx="262" cy="45" r="46" fill="#ffd447" opacity=".16"/>
+              <path d="M0 112L58 76L105 105L156 55L209 102L262 66L340 116V190H0Z" fill="#82d3c5"/>
+              <path d="M0 139L61 107L112 132L171 94L222 134L274 106L340 142V190H0Z" fill="url(#cdHill)"/>
+              <g opacity=".94">
+                <rect x="76" y="128" width="59" height="42" rx="8" fill="#fff8e8"/>
+                <path d="M70 130L105 106L141 130" fill="none" stroke="#173d39" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="94" y="144" width="20" height="26" rx="4" fill="#ff6c57"/>
+                <g fill="#166d66">
+                  <circle cx="26" cy="147" r="17"/><circle cx="48" cy="154" r="14"/><circle cx="309" cy="151" r="18"/>
+                </g>
+              </g>
+              <path d="M0 160C56 149 96 169 151 157C209 145 254 164 340 148V190H0Z" fill="#176f6a" opacity=".56"/>
+            </svg>
+            <div class="memory-cover-title">
+              <span>CHENGDU · 5 DAYS 4 NIGHTS</span>
+              <h2>成都 · 5 天 4 晚慢旅行</h2>
+            </div>
+          </div>
+          <div class="memory-body">
+            <div class="memory-meta">
+              <span class="mood-badge">🤩 兴奋 · 满足</span>
+              <span class="memory-date">2026.12.20 — 12.24 · 与朋友同行</span>
+            </div>
+            <p class="memory-quote">“从熊猫基地一路走到老城，在文殊院喝茶，晚上吃火锅聊到很晚。旅行的意义，大概就是这些被认真记住的普通瞬间。”</p>
+            <div class="memory-places">
+              <span>熊猫基地</span><span>文殊院</span><span>宽窄巷子</span><span>都江堰</span><span>春熙路</span>
+            </div>
+            <div class="memory-photos">
+              <div class="memory-photo">
+                <svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+                  <rect width="120" height="80" fill="#c8eef3"/>
+                  <circle cx="94" cy="19" r="12" fill="#ffd447"/>
+                  <path d="M0 55L34 30L58 50L84 23L120 56V80H0Z" fill="#64c6b2"/>
+                  <rect y="57" width="120" height="23" fill="#44abc6"/>
+                </svg>
+              </div>
+              <div class="memory-photo">
+                <svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+                  <rect width="120" height="80" fill="#ffe4bb"/>
+                  <path d="M0 62L40 34L68 56L93 35L120 60V80H0Z" fill="#ff9c6f"/>
+                  <circle cx="26" cy="21" r="12" fill="#fff4a3"/>
+                  <path d="M0 67H120V80H0Z" fill="#ed7357"/>
+                </svg>
+              </div>
+              <div class="memory-photo">
+                <svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+                  <rect width="120" height="80" fill="#d9f2df"/>
+                  <g fill="#2c9b84"><circle cx="24" cy="40" r="17"/><circle cx="49" cy="31" r="20"/><circle cx="78" cy="42" r="17"/><circle cx="101" cy="34" r="15"/></g>
+                  <path d="M0 67C28 58 45 72 71 63C94 55 106 66 120 60V80H0Z" fill="#178673"/>
+                </svg>
+              </div>
+            </div>
+            <div class="memory-source">
+              <span>照片 · 心情 · 花费自动同步</span>
+              <b><i></i>旅行记录自动读取</b>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <script src="../../site/assets/china-data.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById("china3d");
+      const ctx = canvas.getContext("2d");
+      const W = 1120, H = 760, DPR = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      ctx.scale(DPR, DPR);
+
+      const features = (window.CHINA_GEO?.features || []).filter(f => f.properties.adcode !== "100000_JD");
+      const mercator = ([lon, lat]) => [lon * Math.PI / 180, -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+
+      function eachPolygon(feature, fn) {
+        const g = feature.geometry;
+        const polygons = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
+        polygons.forEach(poly => fn(poly));
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      features.forEach(feature => eachPolygon(feature, poly => {
+        const outer = poly[0] || [];
+        const maxLat = Math.max(...outer.map(point => point[1]));
+        if (maxLat < 17.2) return;
+        outer.forEach(point => {
+          const [x, y] = mercator(point);
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        });
+      }));
+
+      const padX = 132, padY = 96;
+      const scale = Math.min((W - padX * 2) / (maxX - minX), (H - padY * 2) / (maxY - minY));
+      const offsetX = (W - (maxX - minX) * scale) / 2 - minX * scale;
+      const offsetY = (H - (maxY - minY) * scale) / 2 - minY * scale;
+      const project = ([lon, lat]) => {
+        const [x, y] = mercator([lon, lat]);
+        return [offsetX + x * scale, offsetY + y * scale];
+      };
+
+      function pathFor(feature) {
+        const path = new Path2D();
+        eachPolygon(feature, poly => {
+          const outer = poly[0] || [];
+          const maxLat = Math.max(...outer.map(point => point[1]));
+          if (maxLat < 17.2) return;
+          poly.forEach(ring => {
+            ring.forEach((point, index) => {
+              const [x, y] = project(point);
+              if (index === 0) path.moveTo(x, y); else path.lineTo(x, y);
+            });
+            path.closePath();
+          });
+        });
+        return path;
+      }
+
+      function parseHex(hex) {
+        const value = hex.replace("#", "");
+        return [parseInt(value.slice(0, 2), 16), parseInt(value.slice(2, 4), 16), parseInt(value.slice(4, 6), 16)];
+      }
+      function mix(hex, amount, target = 255) {
+        const [r, g, b] = parseHex(hex);
+        const m = value => Math.round(value + (target - value) * amount);
+        return `rgb(${m(r)},${m(g)},${m(b)})`;
+      }
+
+      const palette = [
+        "#ffd76e", "#95e0c8", "#8fd6ea", "#ffb798", "#f4b1cb", "#c8bcf2",
+        "#d7e6a1", "#ffd2a4", "#a7dfd8", "#f2c2e6", "#b7d8f2", "#ffc3b0"
+      ];
+
+      const paths = features.map((feature, index) => ({
+        feature,
+        path: pathFor(feature),
+        color: palette[index % palette.length]
+      }));
+
+      // Map thickness: stacked extrusion layers under the top surface.
+      for (let depth = 22; depth >= 2; depth -= 2) {
+        paths.forEach(({ path, color }) => {
+          ctx.save();
+          ctx.translate(0, depth);
+          ctx.fillStyle = mix(color, .48, 52);
+          ctx.fill(path, "evenodd");
+          ctx.restore();
+        });
+      }
+
+      // Soft ground shadow.
+      ctx.save();
+      ctx.globalAlpha = .16;
+      ctx.filter = "blur(14px)";
+      ctx.translate(0, 27);
+      paths.forEach(({ path }) => {
+        ctx.fillStyle = "#315d55";
+        ctx.fill(path, "evenodd");
+      });
+      ctx.restore();
+
+      // Top surfaces with pastel gradients and crisp borders.
+      const mapGradient = ctx.createLinearGradient(80, 50, W - 80, H - 60);
+      mapGradient.addColorStop(0, "rgba(255,255,255,.25)");
+      mapGradient.addColorStop(.52, "rgba(255,255,255,0)");
+      mapGradient.addColorStop(1, "rgba(23,61,57,.06)");
+
+      paths.forEach(({ path, color }) => {
+        const gradient = ctx.createLinearGradient(120, 100, W - 120, H - 100);
+        gradient.addColorStop(0, mix(color, .25));
+        gradient.addColorStop(.52, color);
+        gradient.addColorStop(1, mix(color, .12, 36));
+        ctx.fillStyle = gradient;
+        ctx.fill(path, "evenodd");
+      });
+
+      paths.forEach(({ path }) => {
+        ctx.strokeStyle = "rgba(255,255,255,.86)";
+        ctx.lineWidth = 1.7;
+        ctx.stroke(path);
+      });
+
+      ctx.fillStyle = mapGradient;
+      paths.forEach(({ path }) => ctx.fill(path, "evenodd"));
+
+      // Highlight ridge lines for a toy-board feel.
+      ctx.save();
+      ctx.globalAlpha = .28;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      paths.forEach(({ path }) => {
+        ctx.save();
+        ctx.translate(0, -1);
+        ctx.stroke(path);
+        ctx.restore();
+      });
+      ctx.restore();
+
+      const cities = {
+        hangzhou: { name: "杭州", coord: [120.155, 30.274], tone: "#33c3a2" },
+        chengdu: { name: "成都", coord: [104.066, 30.572], tone: "#ff6c57", selected: true },
+        xian: { name: "西安", coord: [108.94, 34.34], tone: "#ffa62d" },
+        beijing: { name: "北京", coord: [116.4, 39.904], tone: "#ef7da7" },
+        guangzhou: { name: "广州", coord: [113.26, 23.13], tone: "#42b4e2" },
+        xiamen: { name: "厦门", coord: [118.09, 24.48], tone: "#36b9a4" },
+        sanya: { name: "三亚", coord: [109.51, 18.25], tone: "#ff9f38" }
+      };
+
+      function drawArc(aKey, bKey, color) {
+        const a = project(cities[aKey].coord);
+        const b = project(cities[bKey].coord);
+        const mx = (a[0] + b[0]) / 2;
+        const my = (a[1] + b[1]) / 2 - Math.max(40, Math.abs(b[0] - a[0]) * .18);
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = .18;
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1] - 9); ctx.quadraticCurveTo(mx, my, b[0], b[1] - 9); ctx.stroke();
+        ctx.globalAlpha = .9;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 12]);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1] - 9); ctx.quadraticCurveTo(mx, my, b[0], b[1] - 9); ctx.stroke();
+        ctx.restore();
+      }
+
+      drawArc("chengdu", "xian", "#ff9a48");
+      drawArc("xian", "hangzhou", "#ffb343");
+      drawArc("hangzhou", "xiamen", "#40b7d9");
+      drawArc("xiamen", "sanya", "#43c5a7");
+      drawArc("beijing", "chengdu", "#ee7da7");
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      Object.values(cities).forEach(city => {
+        const [x, y] = project(city.coord);
+        const selected = Boolean(city.selected);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = "rgba(23,61,57,.18)";
+        ctx.beginPath(); ctx.ellipse(0, 7, selected ? 23 : 15, selected ? 10 : 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (selected) {
+          ctx.strokeStyle = "rgba(255,108,87,.26)";
+          ctx.lineWidth = 3;
+          [30, 43].forEach(radius => {
+            ctx.beginPath(); ctx.ellipse(0, -8, radius, radius * .46, 0, 0, Math.PI * 2); ctx.stroke();
+          });
+        }
+
+        const stemTop = selected ? -26 : -20;
+        ctx.strokeStyle = city.tone;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, stemTop + 6); ctx.stroke();
+
+        ctx.shadowColor = "rgba(23,61,57,.22)";
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = "#fffdf6";
+        ctx.beginPath(); ctx.arc(0, stemTop, selected ? 14 : 10, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = city.tone;
+        ctx.beginPath(); ctx.arc(0, stemTop, selected ? 9 : 6.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.85)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = `${selected ? "900 15px" : "800 12px"} "PingFang SC", "Avenir Next", sans-serif`;
+        const label = city.name;
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 18;
+        const pillH = selected ? 27 : 23;
+        const labelX = selected ? 21 : 14;
+        const labelY = stemTop - pillH / 2;
+        ctx.fillStyle = selected ? "rgba(23,61,57,.9)" : "rgba(255,255,255,.9)";
+        ctx.shadowColor = "rgba(48,79,70,.14)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        roundedRect(labelX, labelY, pillW, pillH, pillH / 2);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = selected ? "#fffdf6" : "#173d39";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, labelX + 9, labelY + pillH / 2 + .5);
+        ctx.restore();
+      });
+
+      // Small plane marker on the longest route.
+      const a = project(cities.xian.coord), b = project(cities.hangzhou.coord);
+      const t = .58, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.max(40, Math.abs(b[0] - a[0]) * .18);
+      const px = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mx + t * t * b[0];
+      const py = (1 - t) * (1 - t) * (a[1] - 9) + 2 * (1 - t) * t * my + t * t * (b[1] - 9);
+      ctx.save();
+      ctx.translate(px, py - 12);
+      ctx.rotate(-.32);
+      ctx.fillStyle = "#fffdf6";
+      ctx.strokeStyle = "#ff6c57";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ff6c57";
+      ctx.beginPath(); ctx.moveTo(-9, 1); ctx.lineTo(10, -7); ctx.lineTo(2, 6); ctx.lineTo(4, 11); ctx.lineTo(-2, 6); ctx.lineTo(-9, 8); ctx.lineTo(-4, 2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    })();
+  </script>
+</body>
+</html>

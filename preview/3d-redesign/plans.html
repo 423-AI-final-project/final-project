@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅程规划 · 立体票券卡片 · 竞赛效果稿</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .ticket-board {
+      position: relative;
+      display: grid;
+      gap: 23px;
+      padding: 6px 4px 16px;
+      perspective: 1300px;
+    }
+
+    .board-deco {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .deco-one {
+      width: 250px;
+      height: 250px;
+      right: 108px;
+      top: -26px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 105, 87, .22);
+      box-shadow: inset 0 0 0 28px rgba(255, 255, 255, .24);
+    }
+
+    .deco-two {
+      width: 184px;
+      height: 104px;
+      left: -18px;
+      bottom: 18px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(186, 241, 223, .44), rgba(255, 226, 126, .34));
+      transform: rotate(-12deg);
+      filter: blur(1px);
+    }
+
+    .ticket-card {
+      --accent: #ff8a4f;
+      --accent-2: #ffb741;
+      --edge: #df6a3d;
+      --stub: #fff0d7;
+      position: relative;
+      min-height: 188px;
+      display: grid;
+      grid-template-columns: 176px minmax(0, 1fr) 210px 160px;
+      align-items: stretch;
+      border: 1px solid rgba(23, 61, 57, .09);
+      border-radius: 27px;
+      background:
+        radial-gradient(circle at 97% 0%, rgba(255, 255, 255, .88), transparent 24%),
+        linear-gradient(145deg, #fffef9, #fff9e9);
+      box-shadow: 0 10px 0 var(--edge), 0 30px 50px rgba(48, 79, 70, .16);
+      transform: rotateX(1.8deg) rotateZ(var(--tilt, 0deg));
+      transform-origin: 50% 100%;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .ticket-card:nth-of-type(1) { --tilt: -.35deg; }
+    .ticket-card:nth-of-type(2) { --tilt: .3deg; }
+    .ticket-card:nth-of-type(3) { --tilt: -.18deg; }
+
+    .ticket-card:hover {
+      transform: translateY(-6px) rotateX(0) rotateZ(0);
+      box-shadow: 0 14px 0 var(--edge), 0 39px 58px rgba(48, 79, 70, .2);
+    }
+
+    .ticket-card.long {
+      --accent: #46b8e0;
+      --accent-2: #7e9dec;
+      --edge: #378fc0;
+      --stub: #eaf7fe;
+    }
+
+    .ticket-card.rose {
+      --accent: #ef7ca8;
+      --accent-2: #ffb56d;
+      --edge: #c9638b;
+      --stub: #fff0f5;
+    }
+
+    .ticket-card::before, .ticket-card::after {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      width: 24px;
+      height: 24px;
+      top: 50%;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: #fff7e6;
+      box-shadow: inset 0 1px 3px rgba(23, 61, 57, .14);
+    }
+
+    .ticket-card::before { left: -13px; }
+    .ticket-card::after { right: -13px; }
+
+    .ticket-thumb {
+      padding: 16px 0 16px 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .thumb-frame {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #ffd6a3, #8cd7e2);
+      box-shadow: 0 8px 0 rgba(23, 61, 57, .1), 0 18px 24px rgba(48, 79, 70, .14);
+      transform: rotateY(4deg);
+    }
+
+    .long .thumb-frame { box-shadow: 0 8px 0 rgba(33, 87, 115, .1), 0 18px 24px rgba(45, 109, 144, .16); }
+
+    .thumb-frame svg { width: 100%; height: 100%; display: block; }
+
+    .thumb-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 3;
+      padding: 5px 7px;
+      border-radius: 99px;
+      color: #fff;
+      background: rgba(23, 61, 57, .64);
+      backdrop-filter: blur(8px);
+      font-size: 7px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .ticket-main {
+      min-width: 0;
+      padding: 23px 24px 20px 16px;
+    }
+
+    .ticket-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .ticket-title-row h2 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    .ticket-date {
+      margin: 8px 0 0;
+      color: rgba(23, 61, 57, .55);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .ticket-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .ticket-tags span {
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: rgba(23, 61, 57, .62);
+      background: rgba(23, 61, 57, .055);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .ticket-tags span:first-child {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .ticket-progress {
+      padding: 20px 20px 20px 4px;
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .progress-ring {
+      --p: 86%;
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0 var(--p), rgba(23, 61, 57, .08) var(--p) 100%);
+      box-shadow: 0 6px 0 rgba(23, 61, 57, .08), 0 14px 18px rgba(48, 79, 70, .1);
+    }
+
+    .progress-ring::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #fffdf6;
+      box-shadow: inset 0 2px 4px rgba(23, 61, 57, .07);
+    }
+
+    .progress-ring strong {
+      position: relative;
+      z-index: 1;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .progress-copy span {
+      display: block;
+      color: rgba(23, 61, 57, .47);
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .progress-copy b {
+      display: block;
+      margin-top: 5px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 17px;
+    }
+
+    .mini-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 12px;
+    }
+
+    .mini-steps i {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(23, 61, 57, .09);
+    }
+
+    .mini-steps i.done { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+    .ticket-stub {
+      position: relative;
+      padding: 18px 18px 16px 20px;
+      border-left: 2px dashed rgba(23, 61, 57, .14);
+      border-radius: 0 27px 27px 0;
+      background: var(--stub);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+    }
+
+    .ticket-stub::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 16px;
+      bottom: 16px;
+      width: 1px;
+      background: rgba(255, 255, 255, .7);
+    }
+
+    .stub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .stub-top span {
+      color: rgba(23, 61, 57, .45);
+      font-size: 7px;
+      font-weight: 900;
+      line-height: 1.5;
+      letter-spacing: .1em;
+    }
+
+    .stub-top b {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .delete-x {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 105, 87, .25);
+      border-radius: 50%;
+      color: #b5412e;
+      background: rgba(255, 255, 255, .9);
+      font-size: 17px;
+      line-height: 1;
+      box-shadow: 0 4px 9px rgba(48, 79, 70, .1);
+    }
+
+    .stub-code {
+      height: 24px;
+      margin: 9px 0 10px;
+      opacity: .42;
+      background: repeating-linear-gradient(90deg, #173d39 0 2px, transparent 2px 5px, #173d39 5px 7px, transparent 7px 10px);
+    }
+
+    .stub-action {
+      width: 100%;
+      height: 37px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 4px 0 var(--edge), 0 10px 15px color-mix(in srgb, var(--edge) 24%, transparent);
+      font-size: 9px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .page-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 18px;
+      color: var(--faint);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .page-meta-line span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-meta-line i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+  </style>
+</head>
+<body class="stage-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg>
+        </span>
+        <span class="brand-name">行间</span>
+        <span class="brand-sub">BETWEEN<br>JOURNEYS</span>
+      </a>
+      <nav class="main-nav">
+        <a href="#">首页</a>
+        <a class="is-active" href="#">旅程规划</a>
+        <a href="#">旅行记录</a>
+        <a href="#">旅行回忆</a>
+      </nav>
+      <div class="topbar-spacer"></div>
+      <span class="user-chip">3 个已保存计划</span>
+      <button class="btn" type="button">＋ 开启新旅程</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div class="page-title">
+        <div class="eyebrow">02 / JOURNEY PLANNING · 立体票券</div>
+        <h1>继续还没走完的那一程</h1>
+        <p>每一条规划都像一张有厚度的旅行票券：目的地、日期、完成度和继续编辑的入口一眼可见。</p>
+      </div>
+      <div class="page-tools">
+        <div class="segmented"><span class="is-active">全部 3</span><span>短途 2</span><span>长途 1</span></div>
+        <span class="pill mint">● 已自动保存</span>
+      </div>
+    </section>
+
+    <div class="page-meta-line">
+      <span><i></i>点击票券继续规划</span>
+      <span>● 历史修改每 5 秒自动保存</span>
+      <span>● 删除后旧页面不会重新写回</span>
+    </div>
+
+    <section class="ticket-board">
+      <div class="board-deco deco-one"></div>
+      <div class="board-deco deco-two"></div>
+
+      <article class="ticket-card" style="--p:86%;">
+        <div class="ticket-thumb">
+          <div class="thumb-frame">
+            <span class="thumb-badge">SHORT ESCAPE</span>
+            <svg viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="hainanSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe77a"/><stop offset=".55" stop-color="#ffd4a7"/><stop offset="1" stop-color="#79d7e6"/></linearGradient>
+                <linearGradient id="hainanSea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#54c5dc"/><stop offset="1" stop-color="#1e99af"/></linearGradient>
+              </defs>
+              <rect width="150" height="150" fill="url(#hainanSky)"/>
+              <circle cx="104" cy="38" r="20" fill="#ffd447"/>
+              <circle cx="104" cy="38" r="33" fill="#ffd447" opacity=".17"/>
+              <path d="M0 88L29 64L55 82L84 52L112 80L150 61V106H0Z" fill="#62cbb4"/>
+              <rect y="92" width="150" height="58" fill="url(#hainanSea)"/>
+              <path d="M0 105C28 97 41 116 73 106C104 96 123 111 150 103" fill="none" stroke="#fff6cf" stroke-width="4" opacity=".7"/>
+              <path d="M70 88C68 74 70 64 79 53" fill="none" stroke="#fffdf2" stroke-width="4" stroke-linecap="round"/>
+              <path d="M79 53C73 57 68 60 63 61M79 53C86 58 92 61 97 61M79 53C75 48 72 43 68 40M79 53C84 48 88 43 93 40" stroke="#288d72" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ticket-main">
+          <div class="ticket-title-row">
+            <h2>海南 · 一日海岛短途</h2>
+            <span class="pill amber">进行中 · 86%</span>
+          </div>
+          <p class="ticket-date">2026-12-20 · 1 人 · 三亚 / 海口 · 短途一日</p>
+          <div class="ticket-tags">
+            <span># 短途</span><span># 1 天</span><span># 天气已同步</span><span># 5 套穿搭</span>
+          </div>
+        </div>
+
+        <div class="ticket-progress">
+          <div class="progress-ring" style="--p:86%;">
+            <strong>86%</strong>
+          </div>
+          <div class="progress-copy">
+            <span>PLAN COMPLETION</span>
+            <b>还差预算与清单</b>
+            <div class="mini-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="ticket-stub">
+          <div class="stub-top">
+            <div><span>LAST EDITED<b>12/20 · 13:31</b></span></div>
+            <button class="delete-x" type="button" aria-label="删除规划">×</button>
+          </div>
+          <div class="stub-code"></div>
+          <button class="stub-action" type="button">继续规划 →</button>
+        </div>
+      </article>
+
+      <article class="ticket-card long" style="--p:57%;">
+        <div class="ticket-thumb">
+          <div class="thumb-frame">
+            <span class="thumb-badge">LONG VOYAGE</span>
+            <svg viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="chengduSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9effa"/><stop offset="1" stop-color="#f8dfd0"/></linearGradient>
+                <linearGradient id="chengduMount" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#61c4b8"/><stop offset="1" stop-color="#1f817c"/></linearGradient>
+              </defs>
+              <rect width="150" height="150" fill="url(#chengduSky)"/>
+              <circle cx="112" cy="34" r="16" fill="#ffd447"/>
+              <path d="M0 96L34 68L58 87L86 48L116 88L150 66V150H0Z" fill="#7cd1c6"/>
+              <path d="M0 118L38 91L72 112L103 77L136 111L150 102V150H0Z" fill="url(#chengduMount)"/>
+              <path d="M32 108C54 100 65 110 82 102C100 94 115 103 136 94" fill="none" stroke="#fff7db" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+              <g transform="translate(41 108)">
+                <rect x="-15" y="-20" width="30" height="30" rx="6" fill="#fff8e8"/>
+                <path d="M-19-10L0-23L19-10" fill="none" stroke="#173d39" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="-4" y="-4" width="8" height="14" rx="2" fill="#ff6c57"/>
+              </g>
+              <g fill="#1a6f68">
+                <circle cx="14" cy="118" r="11"/><circle cx="27" cy="124" r="9"/><circle cx="138" cy="124" r="11"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ticket-main">
+          <div class="ticket-title-row">
+            <h2>成都 · 5 天 4 晚慢旅行</h2>
+            <span class="pill sky">进行中 · 57%</span>
+          </div>
+          <p class="ticket-date">2026-12-20 至 2026-12-24 · 2 人 · 成都 · 多日远行</p>
+          <div class="ticket-tags">
+            <span># 长途</span><span># 5 天 4 晚</span><span># 行程已生成</span><span># 酒店预算</span>
+          </div>
+        </div>
+
+        <div class="ticket-progress">
+          <div class="progress-ring" style="--p:57%;">
+            <strong>57%</strong>
+          </div>
+          <div class="progress-copy">
+            <span>PLAN COMPLETION</span>
+            <b>清单和预算待完善</b>
+            <div class="mini-steps"><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="ticket-stub">
+          <div class="stub-top">
+            <div><span>LAST EDITED<b>12/20 · 12:48</b></span></div>
+            <button class="delete-x" type="button" aria-label="删除规划">×</button>
+          </div>
+          <div class="stub-code"></div>
+          <button class="stub-action" type="button">继续规划 →</button>
+        </div>
+      </article>
+
+      <article class="ticket-card rose" style="--p:43%;">
+        <div class="ticket-thumb">
+          <div class="thumb-frame">
+            <span class="thumb-badge">WEEKEND</span>
+            <svg viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="suzhouSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd8e5"/><stop offset=".64" stop-color="#fff1cf"/><stop offset="1" stop-color="#a9dfe4"/></linearGradient>
+              </defs>
+              <rect width="150" height="150" fill="url(#suzhouSky)"/>
+              <circle cx="105" cy="35" r="15" fill="#fff8d7"/>
+              <path d="M0 106C26 103 46 112 74 105C102 98 128 109 150 101V150H0Z" fill="#77c8d1"/>
+              <path d="M26 105V76H70V105M52 105V86H107V105M91 105V72H134V105" fill="#fffaf0" stroke="#d79a79" stroke-width="2"/>
+              <path d="M20 77L48 61L76 77M45 87L79 69L113 87M85 73L113 56L141 73" fill="none" stroke="#ee7da7" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M0 120C28 114 50 125 78 118C109 110 128 122 150 114" fill="none" stroke="#fffdf2" stroke-width="5" opacity=".72"/>
+              <g stroke="#7bb9cc" stroke-width="2" stroke-linecap="round" opacity=".7">
+                <path d="M22 25L17 34M37 19L32 28M123 95L118 104M136 87L131 96"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ticket-main">
+          <div class="ticket-title-row">
+            <h2>苏州 · 雨夜漫步计划</h2>
+            <span class="pill rose">刚起步 · 43%</span>
+          </div>
+          <p class="ticket-date">2026-12-21 · 1 人 · 苏州 · 短途夜游</p>
+          <div class="ticket-tags">
+            <span># 短途</span><span># 1 天</span><span># 小雨</span><span># 雨具清单</span>
+          </div>
+        </div>
+
+        <div class="ticket-progress">
+          <div class="progress-ring" style="--p:43%;">
+            <strong>43%</strong>
+          </div>
+          <div class="progress-copy">
+            <span>PLAN COMPLETION</span>
+            <b>美食与行程待添加</b>
+            <div class="mini-steps"><i class="done"></i><i class="done"></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="ticket-stub">
+          <div class="stub-top">
+            <div><span>LAST EDITED<b>12/20 · 11:06</b></span></div>
+            <button class="delete-x" type="button" aria-label="删除规划">×</button>
+          </div>
+          <div class="stub-code"></div>
+          <button class="stub-action" type="button">继续规划 →</button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
