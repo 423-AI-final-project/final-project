@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>天气实况 · 行间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230B1D1E'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='%23F5F0E5' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%239CD9BD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/weather-scene.css">
+  <style>
+    .searchbox { min-width: 610px; }
+    .searchbox .date-filter {
+      display: flex; align-items: center; gap: 7px; padding: 0 10px;
+      border-left: 1px solid rgba(23,61,57,.12); border-right: 1px solid rgba(23,61,57,.12);
+    }
+    .searchbox .date-filter span { color: rgba(23,61,57,.48); font-size: 8px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+    .searchbox .date-filter input { width: 126px; font-size: 10px; font-weight: 700; }
+    .searchbox .today-shortcut { height: 23px; padding: 0 8px; border: 1px solid rgba(255,105,87,.24); border-radius: 99px; color: #b6412e; background: rgba(255,105,87,.09); font-size: 8px; font-weight: 800; cursor: pointer; }
+    .searchbox .today-shortcut:hover { color: #fff; background: linear-gradient(135deg, #ff6957, #ff9f1c); }
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/?enter=1" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#F5F0E5" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#9CD9BD"/>
+              <path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#F4B45F"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+
+        <nav class="main-nav" aria-label="短途出行功能导航">
+          <a class="is-active" href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a href="checklist.html">清单</a>
+          <a href="budget.html">预算</a>
+        </nav>
+
+        <div class="topbar-spacer"></div>
+
+        <a class="module-back-button" href="http://localhost:3100/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1" title="回到首页">
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          首页
+        </a>
+        <div class="module-switch" aria-label="出行模块">
+          <span class="is-current" aria-current="page">短途出行</span>
+          <a href="http://localhost:3102/weather.html" title="切换到长途远行">长途远行</a>
+        </div>
+
+        <div class="plan-pill" title="当前旅行规划">
+          <i></i>
+          <span>当前规划</span>
+          <strong>杭州 · 一日短途</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">01 / Weather live · 天气实况</div>
+          <h1>杭州此刻，3.7°C 的小雨</h1>
+          <p>实时天气来自 Open-Meteo · 2026年12月15日 周二 17:00 更新</p>
+        </div>
+
+        <form class="searchbox" id="weather-search" aria-label="搜索目的地天气">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input value="杭州" aria-label="目的地城市" placeholder="输入国内目的地，例如：成都">
+          <label class="date-filter"><span>日期</span><input type="date" aria-label="选择出行日期"><button class="today-shortcut" id="weather-today-btn" type="button">今天</button></label>
+          <button type="submit">查看天气</button>
+        </form>
+      </section>
+
+      <section class="weather-grid" aria-label="杭州实时天气看板">
+        <article class="card weather-hero">
+          <div class="location-line">
+            <div class="location-name">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 16.2C9 16.2 14 11.7 14 7.2C14 4.3 11.8 2.1 9 2.1C6.2 2.1 4 4.3 4 7.2C4 11.7 9 16.2 9 16.2Z" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="9" cy="7.1" r="1.7" fill="currentColor"/>
+              </svg>
+              浙江 · 杭州市
+              <span class="pill mint"><i></i>实时数据</span>
+            </div>
+            <span class="updated-time">17:00 · UTC+8</span>
+          </div>
+
+          <div class="weather-hero-body">
+            <div>
+              <div class="condition">小雨 · 轻雾</div>
+              <div class="temp-row">
+                <span class="temp-big">3.7</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <div class="temp-meta">
+                <span>体感 <strong>0.2°C</strong></span>
+                <span>最高 <strong>4.4°</strong></span>
+                <span>最低 <strong>2.9°</strong></span>
+              </div>
+            </div>
+
+            <div class="weather-art" aria-hidden="true">
+              <svg class="weather-art-svg" viewBox="0 0 180 120" fill="none">
+                <circle cx="128" cy="35" r="25" fill="#F4B45F" fill-opacity=".88"/>
+                <circle cx="128" cy="35" r="39" fill="#F4B45F" fill-opacity=".08"/>
+                <path d="M43 88H132C151 88 166 74 166 56C166 39 153 25 136 23C129 10 115 2 99 2C77 2 59 19 58 41C42 41 28 54 28 69C28 81 34 88 43 88Z" fill="#DCE9E1"/>
+                <path d="M52 88H132C142 88 151 83 157 75C146 80 136 82 124 82H49C40 82 32 80 26 75C32 83 42 88 52 88Z" fill="#A9C8C1" fill-opacity=".6"/>
+                <g stroke="#8EC8D1" stroke-width="3" stroke-linecap="round">
+                  <path d="M61 100L55 111"/>
+                  <path d="M84 100L78 113"/>
+                  <path d="M108 100L102 111"/>
+                </g>
+              </svg>
+
+              <div class="aqi-badge">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="48" fill="rgba(8,27,28,.54)" stroke="rgba(245,240,229,.09)" stroke-width="8"/>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="url(#aqiGradient)" stroke-width="8" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="211"/>
+                  <defs>
+                    <linearGradient id="aqiGradient" x1="12" y1="12" x2="108" y2="108">
+                      <stop stop-color="#9CD9BD"/>
+                      <stop offset=".55" stop-color="#F4B45F"/>
+                      <stop offset="1" stop-color="#E78F70"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="aqi-text">
+                  <strong>90</strong>
+                  <span>AQI · 良</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="weather-metrics">
+            <div class="metric">
+              <span>相对湿度</span>
+              <strong>85<small>%</small></strong>
+            </div>
+            <div class="metric">
+              <span>风向风速</span>
+              <strong>北风 <small>2级</small></strong>
+            </div>
+            <div class="metric">
+              <span>降水概率</span>
+              <strong>43<small>%</small></strong>
+            </div>
+            <div class="metric">
+              <span>紫外线</span>
+              <strong>弱 <small>0.8</small></strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="card hourly-card">
+          <div class="hourly-top">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 5V9L11.8 10.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              24 小时预报
+            </h2>
+            <span class="pill coral"><i></i>傍晚小雨，夜间转阴</span>
+          </div>
+
+          <div class="hourly-list">
+            <div class="hour is-now">
+              <div class="hour-time">现在 17:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 22H25C30 22 33 19 33 15.2C33 11.7 30.2 8.8 26.7 8.5C25.3 4.2 21.3 1.5 16.7 1.5C11.5 1.5 7.2 5.4 6.7 10.5C3.8 10.8 1.5 13 1.5 15.8C1.5 19.3 4.3 22 8 22Z" fill="#E3EEE8"/>
+                  <path d="M11 27L9 32M18 27L16 32M25 27L23 32" stroke="#8EC8D1" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="hour-temp">3.7°</div>
+              <div class="rain-meter"><i style="width:41%"></i></div>
+              <div class="hour-rain">41%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">18:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 22H25C30 22 33 19 33 15.2C33 11.7 30.2 8.8 26.7 8.5C25.3 4.2 21.3 1.5 16.7 1.5C11.5 1.5 7.2 5.4 6.7 10.5C3.8 10.8 1.5 13 1.5 15.8C1.5 19.3 4.3 22 8 22Z" fill="#D9E7E2"/>
+                  <path d="M12 27L10 31M19 27L17 31M26 27L24 31" stroke="#8EC8D1" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+                </svg>
+              </div>
+              <div class="hour-temp">3.5°</div>
+              <div class="rain-meter"><i style="width:29%"></i></div>
+              <div class="hour-rain">29%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">19:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 22H25C30 22 33 19 33 15.2C33 11.7 30.2 8.8 26.7 8.5C25.3 4.2 21.3 1.5 16.7 1.5C11.5 1.5 7.2 5.4 6.7 10.5C3.8 10.8 1.5 13 1.5 15.8C1.5 19.3 4.3 22 8 22Z" fill="#D9E7E2"/>
+                  <path d="M15 29H23" stroke="#8EC8D1" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+                </svg>
+              </div>
+              <div class="hour-temp">3.5°</div>
+              <div class="rain-meter"><i style="width:12%"></i></div>
+              <div class="hour-rain">12%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">20:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 23H25C30 23 33 20 33 16.2C33 12.7 30.2 9.8 26.7 9.5C25.3 5.2 21.3 2.5 16.7 2.5C11.5 2.5 7.2 6.4 6.7 11.5C3.8 11.8 1.5 14 1.5 16.8C1.5 20.3 4.3 23 8 23Z" fill="#D9E7E2"/>
+                </svg>
+              </div>
+              <div class="hour-temp">3.4°</div>
+              <div class="rain-meter"><i style="width:0%"></i></div>
+              <div class="hour-rain">0%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">21:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M12 25H25C30 25 33 22 33 18.2C33 14.7 30.2 11.8 26.7 11.5C25.3 7.2 21.3 4.5 16.7 4.5C11.5 4.5 7.2 8.4 6.7 13.5C3.8 13.8 1.5 16 1.5 18.8C1.5 22.3 7.3 25 12 25Z" fill="#D9E7E2"/>
+                  <path d="M5 11.5C5.2 7 8.7 3.4 13.2 3.2C10.5 5.2 9.4 8.2 9.6 11.6L5 11.5Z" fill="#F4B45F"/>
+                </svg>
+              </div>
+              <div class="hour-temp">3.1°</div>
+              <div class="rain-meter"><i style="width:0%"></i></div>
+              <div class="hour-rain">0%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">22:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 23H25C30 23 33 20 33 16.2C33 12.7 30.2 9.8 26.7 9.5C25.3 5.2 21.3 2.5 16.7 2.5C11.5 2.5 7.2 6.4 6.7 11.5C3.8 11.8 1.5 14 1.5 16.8C1.5 20.3 4.3 23 8 23Z" fill="#ADC4C0"/>
+                </svg>
+              </div>
+              <div class="hour-temp">2.9°</div>
+              <div class="rain-meter"><i style="width:0%"></i></div>
+              <div class="hour-rain">0%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">23:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 23H25C30 23 33 20 33 16.2C33 12.7 30.2 9.8 26.7 9.5C25.3 5.2 21.3 2.5 16.7 2.5C11.5 2.5 7.2 6.4 6.7 11.5C3.8 11.8 1.5 14 1.5 16.8C1.5 20.3 4.3 23 8 23Z" fill="#ADC4C0"/>
+                </svg>
+              </div>
+              <div class="hour-temp">2.9°</div>
+              <div class="rain-meter"><i style="width:0%"></i></div>
+              <div class="hour-rain">0%</div>
+            </div>
+
+            <div class="hour">
+              <div class="hour-time">00:00</div>
+              <div class="hour-icon">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <path d="M8 23H25C30 23 33 20 33 16.2C33 12.7 30.2 9.8 26.7 9.5C25.3 5.2 21.3 2.5 16.7 2.5C11.5 2.5 7.2 6.4 6.7 11.5C3.8 11.8 1.5 14 1.5 16.8C1.5 20.3 4.3 23 8 23Z" fill="#ADC4C0"/>
+                </svg>
+              </div>
+              <div class="hour-temp">2.9°</div>
+              <div class="rain-meter"><i style="width:0%"></i></div>
+              <div class="hour-rain">0%</div>
+            </div>
+          </div>
+
+          <div class="hourly-footer">
+            <span>气温趋势</span>
+            <div class="trend" aria-hidden="true">
+              <svg viewBox="0 0 600 28" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#9CD9BD" stop-opacity=".24"/>
+                    <stop offset="1" stop-color="#9CD9BD" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M2 8C50 8 78 12 110 12S160 15 190 15S240 20 270 20S320 22 350 22S405 20 435 20S490 24 525 24S575 24 598 24V28H2Z" fill="url(#trendFill)"/>
+                <path d="M2 8C50 8 78 12 110 12S160 15 190 15S240 20 270 20S320 22 350 22S405 20 435 20S490 24 525 24S575 24 598 24" fill="none" stroke="#9CD9BD" stroke-width="2" stroke-linecap="round"/>
+                <g fill="#F5F0E5">
+                  <circle cx="2" cy="8" r="3"/><circle cx="110" cy="12" r="3"/><circle cx="190" cy="15" r="3"/><circle cx="270" cy="20" r="3"/><circle cx="350" cy="22" r="3"/><circle cx="435" cy="20" r="3"/><circle cx="525" cy="24" r="3"/><circle cx="598" cy="24" r="3"/>
+                </g>
+              </svg>
+            </div>
+            <span>后半夜稳定在 2.9°C 左右</span>
+          </div>
+        </article>
+
+        <article class="card wind-card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2 6H11.5C13.4 6 15 4.6 15 3C15 1.8 14.1 1 13 1C12 1 11.1 1.7 11 2.7M2 9H15M2 12H9.2C10.7 12 12 13.2 12 14.5C12 15.5 11.2 16.5 10 16.5C9 16.5 8.2 15.8 8 14.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              风
+            </h2>
+            <span class="card-subtitle">Wind</span>
+          </div>
+          <div class="wind-body">
+            <div class="compass" aria-label="北风">
+              <span class="compass-dir n">北</span>
+              <span class="compass-dir e">东</span>
+              <span class="compass-dir s">南</span>
+              <span class="compass-dir w">西</span>
+              <span class="compass-needle"></span>
+              <div class="compass-core">
+                <div class="compass-center">
+                  <strong>2级</strong>
+                  <span>北风</span>
+                </div>
+              </div>
+            </div>
+            <div class="wind-stats">
+              <div class="wind-stat">
+                <span>持续风速</span>
+                <strong>10.6 km/h</strong>
+              </div>
+              <div class="wind-stat">
+                <span>最大阵风</span>
+                <strong>25.6 km/h</strong>
+              </div>
+              <div class="wind-stat">
+                <span>出行影响</span>
+                <strong style="color:var(--mint)">雨伞易翻 · 注意</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card humidity-card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M9 1.8C9 1.8 4.2 7.1 4.2 11.1C4.2 13.8 6.3 16.1 9 16.1C11.7 16.1 13.8 13.8 13.8 11.1C13.8 7.1 9 1.8 9 1.8Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M6.6 11.5C6.8 12.8 7.7 13.6 8.8 13.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              湿度
+            </h2>
+            <span class="card-subtitle">Humidity</span>
+          </div>
+          <div class="humidity-body">
+            <div class="gauge">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="47" fill="none" stroke="rgba(245,240,229,.08)" stroke-width="9" stroke-dasharray="265 295" stroke-linecap="round" transform="rotate(-45 60 60)"/>
+                <circle cx="60" cy="60" r="47" fill="none" stroke="#7EAFCA" stroke-width="9" stroke-dasharray="225 295" stroke-linecap="round" transform="rotate(-45 60 60)"/>
+              </svg>
+              <div class="gauge-center">
+                <strong>85%</strong>
+                <span>特别湿润</span>
+              </div>
+            </div>
+            <div class="comfort-list">
+              <div class="comfort-row">
+                <span>露点温度</span>
+                <strong>约 1.4°C</strong>
+              </div>
+              <div class="comfort-row">
+                <span>体感判断</span>
+                <strong>湿冷，贴身衣物需保暖</strong>
+              </div>
+              <div class="comfort-row">
+                <span>晾晒条件</span>
+                <strong style="color:var(--amber-2)">不适宜</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card forecast-card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="2" y="3" width="14" height="13" rx="2.2" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M2 7H16M6 1.8V4.2M12 1.8V4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              多日预报
+            </h2>
+            <span class="pill mint"><i></i>周四短暂放晴</span>
+          </div>
+
+          <div class="forecast-list">
+            <div class="forecast-day is-today">
+              <div class="forecast-date"><strong>今天</strong><span>12/15 · 周二</span></div>
+              <div class="forecast-middle">
+                <div class="forecast-icon">
+                  <svg width="37" height="37" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                    <path d="M8 22H26C31 22 34 19 34 15.1C34 11.4 31 8.5 27.4 8.2C26 3.8 21.8 1 17 1C11.6 1 7.2 5 6.7 10.2C3.7 10.5 1.2 12.8 1.2 15.7C1.2 19.3 4.1 22 8 22Z" fill="#D9E7E2"/>
+                    <path d="M12 27L10 32M19 27L17 32M26 27L24 32" stroke="#8EC8D1" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="forecast-temp"><strong>4.4°</strong><span>2.9°</span></div>
+              </div>
+              <div class="forecast-rain"><span>小雨</span><span>降水 43%</span></div>
+            </div>
+
+            <div class="forecast-day">
+              <div class="forecast-date"><strong>明天</strong><span>12/16 · 周三</span></div>
+              <div class="forecast-middle">
+                <div class="forecast-icon">
+                  <svg width="37" height="37" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                    <path d="M8 22H26C31 22 34 19 34 15.1C34 11.4 31 8.5 27.4 8.2C26 3.8 21.8 1 17 1C11.6 1 7.2 5 6.7 10.2C3.7 10.5 1.2 12.8 1.2 15.7C1.2 19.3 4.1 22 8 22Z" fill="#AFC6C3"/>
+                    <path d="M10 27L8 33M17 27L15 34M24 27L22 33M30 27L28 32" stroke="#7EAFCA" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="forecast-temp"><strong>5.5°</strong><span>2.6°</span></div>
+              </div>
+              <div class="forecast-rain"><span>中雨</span><span>降水 100%</span></div>
+            </div>
+
+            <div class="forecast-day">
+              <div class="forecast-date"><strong>周四</strong><span>12/17 · 周五前</span></div>
+              <div class="forecast-middle">
+                <div class="forecast-icon">
+                  <svg width="37" height="37" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                    <circle cx="26" cy="12" r="8" fill="#F4B45F"/>
+                    <g stroke="#F4B45F" stroke-width="1.6" stroke-linecap="round">
+                      <path d="M26 1V3M26 21V23M15 12H17M35 12H37M18.2 4.2L19.6 5.6M32.4 18.4L33.8 19.8M33.8 4.2L32.4 5.6M19.6 18.4L18.2 19.8"/>
+                    </g>
+                    <path d="M7 25H23C27.5 25 30.3 22.2 30.3 18.8C30.3 15.3 27.7 12.6 24.2 12.4C22.9 8.2 19.3 5.2 14.8 5.2C9.9 5.2 5.8 8.9 5.4 13.7C2.8 14 1 16 1 18.6C1 21.8 3.6 25 7 25Z" fill="#D9E7E2"/>
+                  </svg>
+                </div>
+                <div class="forecast-temp"><strong>8.1°</strong><span>1.2°</span></div>
+              </div>
+              <div class="forecast-rain"><span>多云</span><span>降水 29%</span></div>
+            </div>
+
+            <div class="forecast-day">
+              <div class="forecast-date"><strong>周五</strong><span>12/18 · 周六前</span></div>
+              <div class="forecast-middle">
+                <div class="forecast-icon">
+                  <svg width="37" height="37" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                    <path d="M8 22H26C31 22 34 19 34 15.1C34 11.4 31 8.5 27.4 8.2C26 3.8 21.8 1 17 1C11.6 1 7.2 5 6.7 10.2C3.7 10.5 1.2 12.8 1.2 15.7C1.2 19.3 4.1 22 8 22Z" fill="#AFC6C3"/>
+                    <path d="M10 27L8 33M17 27L15 34M24 27L22 33M30 27L28 32" stroke="#7EAFCA" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="forecast-temp"><strong>9.0°</strong><span>2.5°</span></div>
+              </div>
+              <div class="forecast-rain"><span>中雨</span><span>降水 94%</span></div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="advice-strip">
+          <div class="advice-label">今天的一日提示</div>
+          <p><strong>小雨 + 湿冷：</strong>先安排浙江省博物馆等室内点位，把西湖户外段放在雨势减弱的 20:00 后；全天带伞，鞋子优先防滑。</p>
+          <div class="weather-source">天气数据：Open-Meteo Forecast &amp; Air Quality · 2026-12-15 17:00<br>AQI 为美国 AQI 数值；空气质量、风力和预报均为接口返回结果</div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="assets/app.js" defer></script>
+  <script src="assets/weather-scene.js" defer></script>
+</body>
+</html>

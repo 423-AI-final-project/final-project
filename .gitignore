@@ -1,0 +1,7 @@
+.env
+node_modules
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+apps/*/data/
+.DS_Store

@@ -1,0 +1,57 @@
+行间旅行网站｜本地运行说明
+========================================
+
+一、怎么打开
+1. 打开“行间旅行网站”文件夹。
+2. 双击“启动网页.command”。
+3. 等待终端显示“行间旅行已启动”。
+4. 浏览器会自动打开：
+   http://localhost:3100
+
+二、怎么关闭
+回到启动时弹出的终端窗口，按 Control + C。
+不要直接删除正在运行的数据文件。
+
+三、三个本地地址
+首页：     http://localhost:3100
+短途出行： http://localhost:3101
+长途远行： http://localhost:3102
+
+四、数据保存在哪里
+桌面上的可见数据库文件夹：
+桌面/张慧期末作业/数据库
+
+其中：
+数据库/short-trip/short-trip.sqlite
+数据库/long-trip/long-trip.sqlite
+数据库/platform/platform.sqlite
+
+网页运行时的修改会实时写入这里。
+
+项目内部对应路径：
+短途数据库：
+apps/short-trip/data/short-trip.sqlite
+
+长途数据库：
+apps/long-trip/data/long-trip.sqlite
+
+用户与多用户平台数据库：
+apps/data/platform.sqlite
+
+用户上传照片：
+apps/short-trip/data/uploads
+apps/long-trip/data/uploads
+
+备份前请先停止网站，再整体复制“数据库”文件夹，不要只复制网页 HTML。
+
+五、当前运行模式
+本地默认是演示模式，不需要登录。
+天气、地图、路线来自 Open-Meteo 与高德地图。
+.env 中保存了本机高德配置，请不要发给别人。
+
+六、如果浏览器没有自动打开
+手动访问 http://localhost:3100
+
+七、如果提示 Node.js 不存在
+此电脑需要安装 Node.js 22.5 或更高版本。
+当前生成网站使用的电脑已经安装，无需重复安装。
