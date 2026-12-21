@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅程规划 · 行间概念稿</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="assets/plans-ticket.css">
+  <style>
+    .plan-count{padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.74);font-size:10px;font-weight:700;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/?enter=1"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+        <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅程规划中心</span></div>
+        <div class="topbar-spacer"></div>
+        <a class="module-back-button" href="/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="http://localhost:3100/?enter=1">⌂ 首页</a>
+        <span class="plan-count">0 个已保存计划</span>
+        <button class="btn btn-primary" type="button">＋ 开启新旅程</button>
+      </div>
+    </header>
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title"><div class="eyebrow2">02 / Journey Planning · 立体票券</div><h1>继续还没走完的那一程</h1><p>每一条规划都像一张有厚度的旅行票券：目的地、日期、完成度和继续编辑的入口一眼可见。</p></div>
+        <div class="page-tools"><div class="segmented"><button class="is-active">全部 0</button><button>短途 0</button><button>长途 0</button></div><span class="pill mint"><i></i>已自动恢复上次进度</span></div>
+      </section>
+      <div class="page-meta-line">
+        <span><i></i>点击票券继续规划</span>
+        <span>● 历史修改每 5 秒自动保存</span>
+        <span>● 删除后旧页面不会重新写回</span>
+      </div>
+      <section class="plans-layout ticket-board">
+        <div class="board-deco deco-one"></div>
+        <div class="board-deco deco-two"></div>
+        <div class="ticket-list" id="plan-list"><div class="card" style="padding:60px;text-align:center;color:rgba(23,61,57,.55)">正在读取当前用户的旅程规划…</div></div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/plans.js"></script>
+</body>
+</html>

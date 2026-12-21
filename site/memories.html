@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>旅行回忆 · 3D 中国足迹地图</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .memory-board{position:relative;height:760px;overflow:hidden;border:1px solid rgba(23,61,57,.10);border-radius:28px;background:radial-gradient(circle at 15% 18%,rgba(255,255,255,.88),transparent 25%),radial-gradient(circle at 86% 84%,rgba(255,212,71,.15),transparent 25%),radial-gradient(circle at 74% 18%,rgba(170,234,222,.28),transparent 28%),linear-gradient(145deg,#f8f3de 0%,#e5f7ef 55%,#dcf2fa 100%);box-shadow:0 28px 56px rgba(46,78,68,.17)}
+    .memory-board::before{content:"";position:absolute;inset:0;z-index:0;opacity:.34;background-image:radial-gradient(rgba(23,61,57,.16) .9px,transparent 1.1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 55%,#000,transparent 78%);mask-image:radial-gradient(circle at 50% 55%,#000,transparent 78%);pointer-events:none}
+    .memory-board::after{content:"";position:absolute;left:50%;bottom:32px;width:62%;height:86px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(45,86,79,.16),transparent 68%);filter:blur(8px);pointer-events:none}
+    #china-map{position:absolute;z-index:1;left:26px;right:26px;top:54px;bottom:32px;width:calc(100% - 52px);height:calc(100% - 86px);transform:none;filter:drop-shadow(0 28px 22px rgba(46,82,73,.18));cursor:default}
+    .map-top{position:absolute;z-index:12;left:22px;right:22px;top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.map-top-left,.map-top-right{display:flex;align-items:center;gap:8px}.map-top .pill{background:rgba(255,255,255,.82);backdrop-filter:blur(10px)}
+    .map-stat{padding:7px 11px;border:1px solid rgba(255,255,255,.78);border-radius:99px;color:rgba(23,61,57,.62);background:rgba(255,255,255,.76);backdrop-filter:blur(12px);box-shadow:0 8px 17px rgba(48,79,70,.08);font-size:9px;font-weight:800}.map-stat b{color:#173d39}
+    .compass-mini{position:absolute;z-index:11;right:20px;top:72px;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 6px 0 rgba(23,61,57,.1),0 14px 20px rgba(48,79,70,.1);transform:rotate(7deg);pointer-events:none}.compass-mini svg{width:100%;height:100%}
+    .footprint{position:absolute;z-index:12;left:22px;bottom:20px;width:292px;padding:13px 15px;border:1px solid rgba(255,255,255,.8);border-radius:17px;background:rgba(255,255,255,.82);box-shadow:0 13px 25px rgba(48,79,69,.12);backdrop-filter:blur(14px)}.footprint-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:rgba(23,61,57,.55)}.footprint-head b{color:#c24c30}.footprint-bar{height:7px;margin-top:9px;border-radius:99px;background:rgba(23,61,57,.08);overflow:hidden}.footprint-bar i{display:block;width:0%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#26b99a,#ffb21e,#ff6957);transition:width .5s ease}.footprint p{margin:8px 0 0;font-size:8px;color:rgba(23,61,57,.52);line-height:1.5}
+    .map-hint{position:absolute;z-index:12;left:50%;bottom:20px;transform:translateX(-50%);padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.82);color:rgba(23,61,57,.55);font-size:8px;font-weight:700;box-shadow:0 7px 16px rgba(48,78,68,.1);backdrop-filter:blur(10px);white-space:nowrap}
+    .ocean-stamp{position:absolute;z-index:12;right:24px;bottom:24px;width:116px;height:116px;display:grid;place-content:center;gap:4px;border:1px solid rgba(23,61,57,.09);border-radius:50%;background:rgba(255,253,246,.9);box-shadow:0 12px 24px rgba(37,104,93,.14);text-align:center;transform:rotate(3deg)}.ocean-stamp strong{font-family:"Songti SC","STSong",serif;font-size:15px;color:#147c70}.ocean-stamp span{font-size:7px;color:rgba(23,61,57,.48);letter-spacing:.05em}.ocean-stamp i{width:25px;height:25px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#7ed7c9,#ffd66b);color:#fff;font-style:normal;font-size:13px}
+    .memory-popover{position:absolute;z-index:28;width:min(462px,calc(100% - 36px));display:flex;flex-direction:column;gap:10px;padding:4px;opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .16s ease,transform .2s ease,visibility .16s ease}
+    .memory-popover[hidden]{display:none}.memory-popover.is-visible{opacity:1;visibility:visible;transform:none}
+    .memory-popover:before{content:"";position:absolute;top:74px;width:12px;height:12px;border-radius:50%;background:#ff6957;box-shadow:0 0 0 6px rgba(255,105,87,.18),0 5px 12px rgba(255,105,87,.28)}
+    .memory-popover[data-side="right"]:before{left:-14px}.memory-popover[data-side="left"]:before{right:-14px}
+    .memory-close{position:absolute;z-index:34;right:10px;top:10px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.68);border-radius:50%;color:#fff;background:rgba(23,61,57,.58);font-size:18px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}.memory-close:hover{background:#ff6957}
+    .float-card{border:1px solid rgba(23,61,57,.09);border-radius:18px;background:rgba(255,253,246,.97);box-shadow:0 15px 31px rgba(42,73,64,.17);backdrop-filter:blur(16px)}
+    .float-item{opacity:0;animation:memoryFloatIn .5s cubic-bezier(.2,.82,.2,1) forwards;animation-delay:var(--d,0ms);transform-origin:left bottom}
+    .memory-title-card{position:relative;padding:17px 18px;overflow:hidden;color:#fff;background:radial-gradient(circle at 100% 0%,rgba(255,222,128,.82),transparent 35%),linear-gradient(135deg,#2dae99,#31a9cb)}
+    .memory-title-card:after{content:"✦";position:absolute;right:52px;top:12px;color:rgba(255,255,255,.42);font-size:58px;line-height:1;transform:rotate(12deg)}
+    .memory-title-card span{position:relative;z-index:1;display:block;font-size:8px;font-weight:800;letter-spacing:.15em;opacity:.88}.memory-title-card h2{position:relative;z-index:1;margin:7px 38px 0 0;font-family:"Songti SC","STSong",serif;font-size:23px;line-height:1.15}
+    .memory-feel-card{padding:14px 15px}.memory-feel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.memory-mood{padding:5px 8px;border-radius:99px;color:#915100;background:rgba(255,178,30,.17);font-size:8px;font-weight:800}.memory-date{color:rgba(23,61,57,.5);font-size:8px}
+    .memory-feel-card h3,.memory-place-card h3{margin:12px 0 7px;color:rgba(23,61,57,.5);font-size:8px;font-weight:800;letter-spacing:.12em}
+    .memory-quote{margin:0;padding:10px 11px;border-radius:12px;color:rgba(23,61,57,.78);background:linear-gradient(135deg,rgba(255,224,132,.29),rgba(104,219,192,.17));font-family:"Songti SC","STSong",serif;font-size:11px;line-height:1.68}
+    .memory-place-card{padding:12px 15px 14px}.memory-place-card h3{margin-top:0}.memory-places{display:flex;flex-wrap:wrap;gap:5px}.memory-places span{padding:5px 7px;border-radius:7px;color:rgba(23,61,57,.64);background:rgba(23,61,57,.06);font-size:8px}
+    .memory-photo-heading{display:flex;align-items:center;justify-content:space-between;padding:0 5px;color:rgba(23,61,57,.54);font-size:8px;font-weight:800;letter-spacing:.1em}.memory-photo-heading b{color:#08745f;font-weight:800}
+    .memory-photo-field{display:grid;grid-template-columns:1.2fr .85fr .85fr;gap:11px;align-items:start;padding:8px 4px 6px}.memory-photo-field.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}.memory-photo-field.is-single{grid-template-columns:1fr}.memory-photo-field.is-many{grid-template-columns:repeat(2,minmax(0,1fr));max-height:300px;overflow-y:auto;padding:10px 7px 12px;scrollbar-width:thin;scrollbar-color:rgba(38,185,154,.45) rgba(23,61,57,.06)}
+    .float-photo{position:relative;margin:0;height:148px;border:4px solid #fffdf7;border-radius:16px;overflow:hidden;background:#d7f2ea;box-shadow:0 13px 25px rgba(42,73,64,.18);transform:rotate(var(--rot,0deg));transform-origin:center}.float-photo:nth-child(2){margin-top:18px}.float-photo:nth-child(3){margin-top:5px}.memory-photo-field.is-many .float-photo,.memory-photo-field.is-two .float-photo{margin-top:0}.memory-photo-field.is-many .float-photo{height:120px}.float-photo.float-item{animation-name:memoryPhotoLaunch;animation-duration:.76s;animation-timing-function:cubic-bezier(.16,.86,.28,1.18)}.float-photo img{width:100%;height:100%;object-fit:cover;display:block}.float-photo figcaption{position:absolute;right:6px;bottom:6px;padding:4px 7px;border-radius:99px;color:#fff;background:rgba(23,61,57,.72);font-size:8px;font-weight:800}
+    .memory-foot-card{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;color:rgba(23,61,57,.5);font-size:8px}.memory-source{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:8px;color:#08745f;background:rgba(38,185,154,.12);font-weight:800}
+    .ocean-stamp,.map-hint,.footprint{transition:opacity .18s ease}.memory-popover:not([hidden]) ~ .ocean-stamp,.memory-popover:not([hidden]) ~ .map-hint{opacity:0;pointer-events:none}
+    @keyframes memoryFloatIn{0%{opacity:0;transform:translateY(28px) scale(.88) rotate(var(--rot,0deg))}62%{opacity:1;transform:translateY(-5px) scale(1.025) rotate(var(--rot,0deg))}100%{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot,0deg))}}
+    @keyframes memoryPhotoLaunch{0%{opacity:0;transform:translate(var(--lx,-90px),var(--ly,90px)) scale(.16) rotate(-10deg)}52%{opacity:1;transform:translate(8px,-7px) scale(1.12) rotate(var(--rot,0deg))}72%{opacity:1;transform:translate(-4px,3px) scale(.96) rotate(var(--rot,0deg))}88%{transform:translate(2px,-1px) scale(1.025) rotate(var(--rot,0deg))}100%{opacity:1;transform:translate(0,0) scale(1) rotate(var(--rot,0deg))}}
+    @media (max-width:1280px){.footprint{width:260px}.map-hint{bottom:16px}.ocean-stamp{right:16px;bottom:16px}}
+  </style>
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/?enter=1"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+      <div class="main-nav" style="padding:9px 12px"><span style="font-size:11px;font-weight:700;color:#173d39">旅行回忆 · 3D 中国足迹地图</span></div><div class="topbar-spacer"></div><a class="module-back-button" href="/modules.html" title="返回模块选择">← 返回</a>
+        <a class="home-button" href="/?enter=1">⌂ 首页</a><span class="pill mint"><i></i>数据来自当前用户</span>
+    </div></header>
+    <main class="module-main">
+      <section class="page-head"><div class="page-title"><div class="eyebrow2">04 / Travel memories · 旅行回忆</div><h1>去过的地方，都会在地图上发光</h1><p>立体中国地图从旅行记录中自动读取足迹；点击任意省份会像拼图一样浮起，再点地图上的圆点，那次旅行的感受、地点和照片会从点位旁依次浮出。</p></div><div class="page-tools"><span class="pill amber"><i></i>正在读取当前用户的旅行记录</span><span class="pill mint"><i></i>0 次旅行 · 0 张照片</span></div></section>
+      <section class="memory-board">
+        <div class="map-top">
+          <div class="map-top-left"><span class="pill mint"><i></i>3D 立体中国足迹地图</span><span class="pill"><i></i>点击省份浮起 · 点击圆点看回忆</span></div>
+          <div class="map-top-right"><span class="map-stat">已点亮 <b>0 / 34</b> 省级行政区</span></div>
+        </div>
+        <div class="compass-mini" aria-hidden="true"><svg viewBox="0 0 74 74" fill="none"><circle cx="37" cy="37" r="30" fill="rgba(255,255,255,.55)" stroke="rgba(23,61,57,.13)" stroke-width="1.4"/><g transform="rotate(24 37 37)"><path d="M37 15L43 37L37 33L31 37L37 15Z" fill="#ff6c57"/><path d="M37 59L43 37L37 41L31 37L37 59Z" fill="#2d8f82"/></g><circle cx="37" cy="37" r="4" fill="#fffdf5" stroke="#d5a34a" stroke-width="2"/><text x="37" y="10" text-anchor="middle" fill="#173d39" font-size="7" font-weight="900">N</text></svg></div>
+        <canvas id="china-map" role="img" aria-label="立体中国足迹地图"></canvas>
+        <div class="footprint"><div class="footprint-head"><span>已点亮地点</span><b>0 个</b></div><div class="footprint-bar"><i style="width:0%"></i></div><p>点亮的每一处都来自当前用户自己的旅行记录；没有记录的账号不会显示任何回忆点。</p></div>
+        <div class="memory-popover" id="memory-popover" hidden></div>
+        <div class="map-hint">✦ 点击省份拼图浮起 · 点击圆点唤醒回忆</div>
+        <div class="ocean-stamp"><i>⌁</i><strong>山海足迹</strong><span>0 个地点已点亮</span></div>
+      </section>
+    </main>
+  </div>
+  <script src="assets/china-data.js"></script>
+  <script>
+    const memories = {};
+    let mapPoints = [];
+    let selectedKey = null;
+    const board = document.querySelector(".memory-board");
+    const popover = document.querySelector("#memory-popover");
+    const canvas = document.querySelector("#china-map");
+    const ctx = canvas.getContext("2d");
+    const W = 1120, H = 760, DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.scale(DPR, DPR);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function hideMemory() {
+      if (!popover) return;
+      selectedKey = null;
+      popover.classList.remove("is-visible");
+      popover.hidden = true;
+      popover.innerHTML = "";
+      drawMap();
+    }
+    function positionPopover(x, y) {
+      if (!popover) return;
+      const bw = board.clientWidth, bh = board.clientHeight;
+      popover.hidden = false;
+      popover.classList.remove("is-visible");
+      popover.style.visibility = "hidden";
+      requestAnimationFrame(() => {
+        const pw = popover.offsetWidth || 462, ph = popover.offsetHeight || 620;
+        let side = x > bw * .62 ? "left" : "right";
+        let left = side === "right" ? x + 38 : x - pw - 38;
+        if (left < 18) { left = 18; side = "right"; }
+        if (left + pw > bw - 18) { left = Math.max(18, bw - pw - 18); side = "left"; }
+        const top = Math.max(52, Math.min(bh - ph - 34, y - ph * .28));
+        popover.dataset.side = side;
+        popover.style.left = `${left}px`;
+        popover.style.top = `${top}px`;
+        popover.style.visibility = "visible";
+        popover.classList.add("is-visible");
+      });
+    }
+    function renderPopup(key, params) {
+      const m = memories[key]; if (!m) return;
+      selectedKey = key; drawMap();
+      const photos = (m.photos || []).filter(Boolean), shown = photos;
+      const dTitle = 0, dFeel = 90, dPlace = 180, dPhotoHead = 270, photoBase = 330;
+      const photoDelays = shown.map((_, i) => photoBase + Math.min(i * 110, 1400));
+      const lastPhotoDelay = photoDelays.at(-1) || photoBase, dFoot = lastPhotoDelay + 140;
+      const photoFieldClass = shown.length >= 4 ? "is-many" : shown.length === 3 ? "" : shown.length === 2 ? "is-two" : shown.length === 1 ? "is-single" : "";
+      popover.innerHTML = `
+        <button class="memory-close" type="button" aria-label="关闭这段回忆">×</button>
+        <article class="float-card memory-title-card float-item" style="--d:${dTitle}ms"><span>${esc(m.city)} · ${esc(m.date)}</span><h2>${esc(m.name)}</h2></article>
+        <article class="float-card memory-feel-card float-item" style="--d:${dFeel}ms"><div class="memory-feel-head"><span class="memory-mood">${esc(m.mood)}</span><span class="memory-date">${esc(m.count)}</span></div><h3>那一天的感受</h3><p class="memory-quote">“${esc(m.quote)}”</p></article>
+        ${m.places?.length ? `<article class="float-card memory-place-card float-item" style="--d:${dPlace}ms"><h3>去过的地方</h3><div class="memory-places">${m.places.map((x) => `<span>${esc(x)}</span>`).join("")}</div></article>` : ""}
+        ${shown.length ? `<div class="memory-photo-heading float-item" style="--d:${dPhotoHead}ms"><span>旅行照片</span><b>全部 ${shown.length} 张</b></div><div class="memory-photo-field ${photoFieldClass}">${shown.map((src, i) => `<figure class="float-photo float-item" style="--d:${photoDelays[i]}ms;--rot:${["-2deg", "1.8deg", "-1deg", "1.2deg"][i % 4]};--lx:${i % 2 === 0 ? "-72px" : "72px"};--ly:${72 + Math.floor(i / 2) * 24}px"><img src="${esc(src)}" alt="旅行照片 ${i + 1}"></figure>`).join("")}</div>` : ""}
+        <div class="float-card memory-foot-card float-item" style="--d:${dFoot}ms"><span class="memory-source">⌁ 旅行记录自动读取</span><span>${esc(m.spend)}</span></div>`;
+      const ev = params?.event || params || {};
+      const x = Number.isFinite(ev.offsetX) ? ev.offsetX : board.clientWidth * .5;
+      const y = Number.isFinite(ev.offsetY) ? ev.offsetY : board.clientHeight * .48;
+      positionPopover(x, y);
+      popover.querySelector(".memory-close")?.addEventListener("click", hideMemory);
+    }
+    window.selectMemory = renderPopup;
+
+    const features = (window.CHINA_GEO?.features || []).filter((f) => f.properties.adcode !== "100000_JD");
+    const mercator = ([lon, lat]) => [lon * Math.PI / 180, -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+    function eachPolygon(feature, fn) {
+      const g = feature.geometry;
+      const polygons = g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
+      polygons.forEach((poly) => fn(poly));
+    }
+    function visiblePolygon(poly) {
+      const outer = poly[0] || [];
+      if (outer.length < 12) return false;
+      const xs = outer.map((p) => p[0]);
+      const ys = outer.map((p) => p[1]);
+      const span = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      return Math.max(...ys) >= 17.8 && span >= 0.05;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    features.forEach((feature) => eachPolygon(feature, (poly) => {
+      if (!visiblePolygon(poly)) return;
+      const outer = poly[0] || [];
+      outer.forEach((point) => {
+        const [x, y] = mercator(point);
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      });
+    }));
+    const padX = 132, padY = 92;
+    const scale = Math.min((W - padX * 2) / (maxX - minX), (H - padY * 2) / (maxY - minY));
+    const offsetX = (W - (maxX - minX) * scale) / 2 - minX * scale;
+    const offsetY = (H - (maxY - minY) * scale) / 2 - minY * scale;
+    const project = ([lon, lat]) => { const [x, y] = mercator([lon, lat]); return [offsetX + x * scale, offsetY + y * scale]; };
+    function pathFor(feature) {
+      const path = new Path2D();
+      eachPolygon(feature, (poly) => {
+        if (!visiblePolygon(poly)) return;
+        poly.forEach((ring) => {
+          ring.forEach((point, index) => {
+            const [x, y] = project(point);
+            if (index === 0) path.moveTo(x, y); else path.lineTo(x, y);
+          });
+          path.closePath();
+        });
+      });
+      return path;
+    }
+    function parseHex(hex) { const v = hex.replace("#", ""); return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)]; }
+    function mix(hex, amount, target = 255) { const [r, g, b] = parseHex(hex); const m = (v) => Math.round(v + (target - v) * amount); return `rgb(${m(r)},${m(g)},${m(b)})`; }
+    const palette = ["#ffd76e", "#95e0c8", "#8fd6ea", "#ffb798", "#f4b1cb", "#c8bcf2", "#d7e6a1", "#ffd2a4", "#a7dfd8", "#f2c2e6", "#b7d8f2", "#ffc3b0"];
+    const LIFT_DISTANCE = 38;
+    const LABEL_NUDGES = {
+      "北京市": [-11, -4],
+      "天津市": [11, 7],
+      "上海市": [17, 5],
+      "香港特别行政区": [13, 10],
+      "澳门特别行政区": [-14, 11]
+    };
+    function shortProvinceName(name) {
+      return String(name || "").replace(/(壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市)$/, "");
+    }
+    function ringArea(points) {
+      let area = 0;
+      for (let i = 0; i < points.length; i++) {
+        const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length];
+        area += x1 * y2 - x2 * y1;
+      }
+      return area / 2;
+    }
+    function ringCentroid(points) {
+      let twiceArea = 0, cx = 0, cy = 0;
+      for (let i = 0; i < points.length; i++) {
+        const [x1, y1] = points[i], [x2, y2] = points[(i + 1) % points.length];
+        const cross = x1 * y2 - x2 * y1;
+        twiceArea += cross;
+        cx += (x1 + x2) * cross;
+        cy += (y1 + y2) * cross;
+      }
+      if (Math.abs(twiceArea) < .001) {
+        const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+        return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+      }
+      return [cx / (3 * twiceArea), cy / (3 * twiceArea)];
+    }
+    function pointInRing(x, y, points) {
+      let inside = false;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const xi = points[i][0], yi = points[i][1], xj = points[j][0], yj = points[j][1];
+        const cross = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || .000001) + xi);
+        if (cross) inside = !inside;
+      }
+      return inside;
+    }
+    function labelPointForFeature(feature) {
+      let best = null, bestArea = 0;
+      eachPolygon(feature, (poly) => {
+        if (!visiblePolygon(poly)) return;
+        const ring = (poly[0] || []).map(project);
+        if (ring.length < 3) return;
+        const area = Math.abs(ringArea(ring));
+        if (area > bestArea) { best = ring; bestArea = area; }
+      });
+      if (!best) return null;
+      const [cx, cy] = ringCentroid(best);
+      if (pointInRing(cx, cy, best)) return [cx, cy];
+      const xs = best.map((p) => p[0]), ys = best.map((p) => p[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      let fallback = null, fallbackDist = Infinity;
+      for (let row = 1; row < 18; row++) {
+        for (let col = 1; col < 18; col++) {
+          const x = minX + (maxX - minX) * col / 18;
+          const y = minY + (maxY - minY) * row / 18;
+          if (!pointInRing(x, y, best)) continue;
+          const dist = Math.hypot(x - cx, y - cy);
+          if (dist < fallbackDist) { fallbackDist = dist; fallback = [x, y]; }
+        }
+      }
+      return fallback || [cx, cy];
+    }
+    const paths = features.map((feature, index) => ({
+      name: feature.properties.name,
+      label: shortProvinceName(feature.properties.name),
+      labelPoint: labelPointForFeature(feature),
+      feature,
+      path: pathFor(feature),
+      color: palette[index % palette.length],
+      lift: 0
+    }));
+    let selectedProvince = "";
+    let hoverProvince = "";
+    let mapAnimationFrame = 0;
+    let screenMarkers = [];
+
+    function drawArc(a, b, color) {
+      const mx = (a[0] + b[0]) / 2;
+      const my = (a[1] + b[1]) / 2 - Math.max(40, Math.abs(b[0] - a[0]) * .18);
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = .18; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] - 9); ctx.quadraticCurveTo(mx, my, b[0], b[1] - 9); ctx.stroke();
+      ctx.globalAlpha = .88; ctx.lineWidth = 3; ctx.setLineDash([10, 12]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] - 9); ctx.quadraticCurveTo(mx, my, b[0], b[1] - 9); ctx.stroke();
+      ctx.restore();
+    }
+    function roundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function targetLift(item) {
+      if (item.name === selectedProvince) return 1;
+      if (item.name === hoverProvince) return .16;
+      return 0;
+    }
+
+    function stepMapAnimation() {
+      mapAnimationFrame = 0;
+      let moving = false;
+      paths.forEach((item) => {
+        const target = targetLift(item);
+        const delta = target - item.lift;
+        if (Math.abs(delta) > .003) {
+          item.lift += delta * .24;
+          moving = true;
+        } else {
+          item.lift = target;
+        }
+      });
+      drawMap();
+      if (moving) mapAnimationFrame = requestAnimationFrame(stepMapAnimation);
+    }
+
+    function animateMap() {
+      if (!mapAnimationFrame) mapAnimationFrame = requestAnimationFrame(stepMapAnimation);
+    }
+
+    function drawMap() {
+      ctx.clearRect(0, 0, W, H);
+      const ordered = paths.map((item, index) => ({ item, index })).sort((a, b) => a.item.lift - b.item.lift);
+
+      // A lifted province casts its own soft shadow back onto the map board.
+      paths.forEach((item) => {
+        if (item.lift < .02) return;
+        ctx.save();
+        ctx.globalAlpha = .22 * item.lift;
+        ctx.filter = "blur(11px)";
+        ctx.translate(0, 28 + item.lift * 5);
+        ctx.fillStyle = "#214a45";
+        ctx.fill(item.path, "evenodd");
+        ctx.restore();
+      });
+
+      // Map thickness. A selected or hovered piece rises above its neighbours.
+      for (let depth = 22; depth >= 2; depth -= 2) {
+        ordered.forEach(({ item }) => {
+          ctx.save();
+          ctx.translate(0, depth - item.lift * LIFT_DISTANCE);
+          ctx.fillStyle = mix(item.color, .48, 52);
+          ctx.fill(item.path, "evenodd");
+          ctx.restore();
+        });
+      }
+
+      // Soft ground shadow for the complete map.
+      ctx.save();
+      ctx.globalAlpha = .15; ctx.filter = "blur(14px)"; ctx.translate(0, 27);
+      paths.forEach(({ path }) => { ctx.fillStyle = "#315d55"; ctx.fill(path, "evenodd"); });
+      ctx.restore();
+
+      // Pastel top surfaces.
+      ordered.forEach(({ item }) => {
+        const { path, color } = item;
+        const lift = item.lift * LIFT_DISTANCE;
+        const active = item.name === selectedProvince;
+        ctx.save();
+        ctx.translate(0, -lift);
+        if (item.lift > .05) {
+          ctx.shadowColor = `rgba(255,166,45,${.64 * item.lift})`;
+          ctx.shadowBlur = 32 * item.lift;
+          ctx.shadowOffsetY = 8 * item.lift;
+        }
+        const gradient = ctx.createLinearGradient(120, 90, W - 120, H - 90);
+        gradient.addColorStop(0, mix(color, active ? .36 : .25));
+        gradient.addColorStop(.52, color);
+        gradient.addColorStop(1, mix(color, .12, 36));
+        ctx.fillStyle = gradient;
+        ctx.fill(path, "evenodd");
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = active ? "#fffdf6" : item.lift > .08 ? "rgba(255,255,255,.96)" : "rgba(255,255,255,.86)";
+        ctx.lineWidth = active ? 3 : item.lift > .08 ? 2.2 : 1.7;
+        ctx.stroke(path);
+        if (active) {
+          ctx.strokeStyle = "rgba(255,184,55,.9)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke(path);
+        }
+        ctx.restore();
+      });
+
+      // Every province-level region carries a concise province name.
+      ordered.forEach(({ item }) => {
+        if (!item.labelPoint) return;
+        const [dx, dy] = LABEL_NUDGES[item.name] || [0, 0];
+        const lift = item.lift * LIFT_DISTANCE;
+        const active = item.name === selectedProvince || item.name === hoverProvince;
+        ctx.save();
+        ctx.font = `${active ? "900 10.5px" : "800 9px"} "PingFang SC","Microsoft YaHei","Avenir Next",sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(255,253,246,.96)";
+        ctx.lineWidth = active ? 3.7 : 3.1;
+        ctx.strokeText(item.label, item.labelPoint[0] + dx, item.labelPoint[1] + dy - lift);
+        ctx.fillStyle = active ? "#173d39" : "#28544d";
+        ctx.fillText(item.label, item.labelPoint[0] + dx, item.labelPoint[1] + dy - lift);
+        ctx.restore();
+      });
+
+      ctx.save(); ctx.globalAlpha = .26; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1;
+      paths.forEach(({ path, lift }) => { ctx.save(); ctx.translate(0, -lift * LIFT_DISTANCE - 1); ctx.stroke(path); ctx.restore(); });
+      ctx.restore();
+
+      const positions = mapPoints.map((p) => {
+        const [x, y] = project(p.value);
+        const provinceLift = p.provinceIndex != null ? paths[p.provinceIndex].lift * LIFT_DISTANCE : 0;
+        return { ...p, x: x + (p.jx || 0), y: y + (p.jy || 0) - provinceLift };
+      });
+      for (let i = 0; i < positions.length - 1; i++) {
+        const colors = ["#ff9a48", "#ffb343", "#40b7d9", "#43c5a7", "#ee7da7"];
+        drawArc([positions[i].x, positions[i].y], [positions[i + 1].x, positions[i + 1].y], colors[i % colors.length]);
+      }
+      screenMarkers = [];
+      positions.forEach((city) => {
+        const selected = city.key === selectedKey;
+        const tone = selected ? "#ff6c57" : city.tone || "#33c3a2";
+        ctx.save();
+        ctx.translate(city.x, city.y);
+        ctx.fillStyle = "rgba(23,61,57,.18)";
+        ctx.beginPath(); ctx.ellipse(0, 7, selected ? 23 : 15, selected ? 10 : 7, 0, 0, Math.PI * 2); ctx.fill();
+        if (selected) {
+          ctx.strokeStyle = "rgba(255,108,87,.28)"; ctx.lineWidth = 3;
+          [30, 43].forEach((radius) => { ctx.beginPath(); ctx.ellipse(0, -8, radius, radius * .46, 0, 0, Math.PI * 2); ctx.stroke(); });
+        }
+        const stemTop = selected ? -26 : -20;
+        ctx.strokeStyle = tone; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, stemTop + 6); ctx.stroke();
+        ctx.shadowColor = "rgba(23,61,57,.22)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 5;
+        ctx.fillStyle = "#fffdf6"; ctx.beginPath(); ctx.arc(0, stemTop, selected ? 14 : 10, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.fillStyle = tone; ctx.beginPath(); ctx.arc(0, stemTop, selected ? 9 : 6.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = `${selected ? "900 15px" : "800 12px"} "PingFang SC","Avenir Next",sans-serif`;
+        const label = city.name || "旅行";
+        const textW = ctx.measureText(label).width, pillW = textW + 18, pillH = selected ? 27 : 23;
+        const labelX = selected ? 21 : 14, labelY = stemTop - pillH / 2;
+        ctx.fillStyle = selected ? "rgba(23,61,57,.9)" : "rgba(255,255,255,.9)";
+        ctx.shadowColor = "rgba(48,79,70,.14)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+        roundedRect(labelX, labelY, pillW, pillH, pillH / 2); ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.fillStyle = selected ? "#fffdf6" : "#173d39"; ctx.textBaseline = "middle";
+        ctx.fillText(label, labelX + 9, labelY + pillH / 2 + .5);
+        ctx.restore();
+        screenMarkers.push({ key: city.key, x: city.x, y: city.y - 12 });
+      });
+    }
+
+    function canvasPoint(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) / rect.width * W,
+        y: (clientY - rect.top) / rect.height * H
+      };
+    }
+
+    function pickProvince(clientX, clientY) {
+      const { x, y } = canvasPoint(clientX, clientY);
+      const ordered = paths.map((item, index) => ({ item, index })).sort((a, b) => b.item.lift - a.item.lift);
+      for (const { item } of ordered) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const hit = ctx.isPointInPath(item.path, x, y + item.lift * LIFT_DISTANCE, "evenodd");
+        ctx.restore();
+        if (hit) return item;
+      }
+      return null;
+    }
+
+    function provinceIndexAt(point) {
+      const [x, y] = project(point);
+      for (let i = paths.length - 1; i >= 0; i--) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const hit = ctx.isPointInPath(paths[i].path, x, y, "evenodd");
+        ctx.restore();
+        if (hit) return i;
+      }
+      return null;
+    }
+
+    function hitMarker(clientX, clientY) {
+      const { x, y } = canvasPoint(clientX, clientY);
+      let best = null;
+      screenMarkers.forEach((marker) => {
+        const d = Math.hypot(marker.x - x, marker.y - y);
+        if (!best || d < best.d) best = { ...marker, d };
+      });
+      return best && best.d <= 52 ? best : null;
+    }
+    canvas.addEventListener("mousemove", (event) => {
+      const marker = hitMarker(event.clientX, event.clientY);
+      const nextHover = marker ? "" : (pickProvince(event.clientX, event.clientY)?.name || "");
+      if (nextHover !== hoverProvince) {
+        hoverProvince = nextHover;
+        animateMap();
+      }
+      canvas.style.cursor = marker || nextHover ? "pointer" : "default";
+    });
+    canvas.addEventListener("mouseleave", () => {
+      if (!hoverProvince) return;
+      hoverProvince = "";
+      animateMap();
+    });
+    canvas.addEventListener("click", (event) => {
+      const hit = hitMarker(event.clientX, event.clientY);
+      if (hit) {
+        const boardRect = board.getBoundingClientRect();
+        renderPopup(hit.key, { event: { offsetX: event.clientX - boardRect.left, offsetY: event.clientY - boardRect.top } });
+        return;
+      }
+      const province = pickProvince(event.clientX, event.clientY);
+      if (!province) return;
+      selectedProvince = selectedProvince === province.name ? "" : province.name;
+      canvas.dataset.lifted = selectedProvince;
+      animateMap();
+    });
+
+    function renderMemorySummary(items) {
+      Object.keys(memories).forEach((k) => delete memories[k]);
+      const located = items.filter((m) => Array.isArray(m.coord) && m.coord.length === 2 && m.coord.every(Number.isFinite));
+      located.forEach((m) => {
+        memories[m.id] = { name: m.name, city: m.city, coord: m.coord, date: m.date, mood: m.mood, quote: m.quote, places: m.places, photos: Array.isArray(m.photos) ? m.photos : [], count: m.count, spend: m.spend };
+      });
+      const usage = new Map();
+      mapPoints = located.map((m, index) => {
+        const key = `${Math.round(m.coord[0] * 8)}:${Math.round(m.coord[1] * 8)}`;
+        const n = usage.get(key) || 0;
+        usage.set(key, n + 1);
+        const angle = n * 2.4, radius = n === 0 ? 0 : 14 + Math.floor(n / 4) * 7;
+        return {
+          key: m.id,
+          name: (m.city || m.name || "旅行").split("·").pop().trim(),
+          value: m.coord,
+          provinceIndex: provinceIndexAt(m.coord),
+          tone: ["#33c3a2", "#ff6c57", "#ffa62d", "#42b4e2", "#ee7da7"][index % 5],
+          jx: Math.cos(angle) * radius,
+          jy: Math.sin(angle) * radius
+        };
+      });
+      const photoTotal = items.reduce((sum, m) => sum + (m.photos?.length || 0), 0);
+      const unlocated = items.length - located.length;
+      document.querySelector(".page-tools .pill.amber").innerHTML = `<i></i>${located.length ? `已点亮 ${located.length} 个地点` : items.length ? "待补充可定位地点" : "还没有旅行记录"}`;
+      document.querySelector(".page-tools .pill.mint").innerHTML = `<i></i>${items.length} 次旅行 · ${photoTotal} 张照片`;
+      document.querySelector(".footprint-head b").textContent = `${located.length} 个地点`;
+      const bar = document.querySelector(".footprint-bar i"); if (bar) bar.style.width = `${Math.min(100, located.length / 34 * 100)}%`;
+      document.querySelector(".map-stat b").textContent = `${located.length} / 34`;
+      document.querySelector(".ocean-stamp span").textContent = `${located.length} 个地点已点亮`;
+      const hint = document.querySelector(".map-hint");
+      if (hint) hint.textContent = located.length ? "✦ 点击省份拼图浮起 · 点击圆点唤醒回忆" : items.length ? `当前账号已有 ${items.length} 条旅行记录，但 ${unlocated} 条尚未填写可定位地点` : "当前账号还没有旅行记录，先去「旅行记录」写下旅程";
+      hideMemory();
+    }
+
+    drawMap();
+    fetch("/api/memories").then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(({ items = [] }) => renderMemorySummary(Array.isArray(items) ? items : [])).catch(() => renderMemorySummary([]));
+    window.addEventListener("resize", () => { if (selectedKey) hideMemory(); });
+  </script>
+</body>
+</html>
