@@ -1,0 +1,23 @@
+行间旅行网站｜数据库说明
+========================================
+
+这个文件夹保存网站的真实数据库和上传照片。
+网页运行时修改的数据会直接写入这里，不是静态备份。
+
+short-trip/
+  short-trip.sqlite   短途旅行数据库
+  uploads/            短途旅行上传照片
+
+long-trip/
+  long-trip.sqlite    长途旅行数据库
+  uploads/            长途旅行上传照片
+
+platform/
+  platform.sqlite     用户、登录账号和多用户平台数据库
+  platform.sqlite-wal SQLite 正在使用的数据日志，请勿单独删除
+  platform.sqlite-shm SQLite 共享内存文件，请勿单独删除
+
+备份方法：
+1. 先按 Control + C 关闭网站服务。
+2. 整体复制“数据库”文件夹。
+3. 不要用文本编辑器打开或修改 .sqlite 文件。
