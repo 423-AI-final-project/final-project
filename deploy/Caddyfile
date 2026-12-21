@@ -1,0 +1,14 @@
+{$XJ_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3100
+}
+
+{$XJ_SHORT_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3101
+}
+
+{$XJ_LONG_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3102
+}

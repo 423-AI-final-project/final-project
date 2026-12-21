@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多日天气 · 行间长途远行</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FF6957'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFD447'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/module2.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/" aria-label="行间首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/><path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/>
+            </svg>
+          </span>
+          <span class="brand-name">行间</span>
+          <span class="brand-sub">Between<br>Journeys</span>
+        </a>
+        <nav class="main-nav" aria-label="长途远行功能导航">
+          <a class="is-active" href="weather.html">天气</a>
+          <a href="outfits.html">穿搭</a>
+          <a href="itinerary.html">行程</a>
+          <a href="transport.html">交通</a>
+          <a href="food-wheel.html">美食</a>
+          <a href="checklist.html">清单</a>
+          <a href="budget.html">预算</a>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          首页
+        </a>
+        <div class="module-switch" aria-label="出行模块">
+          <a href="http://localhost:3101/weather.html" title="切换到短途出行">短途出行</a>
+          <span class="is-current" aria-current="page">长途远行</span>
+        </div>
+        <div class="plan-pill" title="当前旅行规划"><i></i><span>当前规划</span><strong>成都 · 5天4晚</strong></div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">01 / Trip weather · 多日天气实况</div>
+          <h1>成都 5 天，天气先看这一屏</h1>
+          <p>Open-Meteo 真实预报 · 2026-12-18 至 2026-12-22 · 12月15日 18:30 更新</p>
+        </div>
+        <form class="trip-search" id="trip-search" aria-label="搜索长途旅行天气">
+          <label class="trip-input"><span>目的地</span><input value="成都" aria-label="旅行目的地"></label>
+          <label class="trip-input"><span>旅行天数</span><input value="5 天" aria-label="旅行天数"></label>
+          <label class="trip-input"><span>出发日期</span><input value="2026-12-18" aria-label="出发日期"></label>
+          <button class="trip-search-btn" type="submit">查看旅程天气</button>
+        </form>
+      </section>
+
+      <section class="trip-days-strip" id="trip-days" aria-label="成都五天天气">
+        <button class="trip-day" type="button" data-day="0">
+          <div class="trip-day-head"><strong>Day 1 · 12/18</strong><span>周五 · 小雨</span></div>
+          <div class="trip-day-theme">抵达成都 · 室内优先</div>
+          <div class="trip-day-body">
+            <div class="trip-day-weather">
+              <span class="trip-day-icon"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><path d="M8 22H25C30 22 33 19 33 15.2C33 11.7 30.2 8.8 26.7 8.5C25.3 4.2 21.3 1.5 16.7 1.5C11.5 1.5 7.2 5.4 6.7 10.5C3.8 10.8 1.5 13 1.5 15.8C1.5 19.3 4.3 22 8 22Z" fill="#C5DDD8"/><path d="M11 27L9 32M18 27L16 32M25 27L23 32" stroke="#36A9DF" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+              <div><span>最高 / 最低</span><strong>7.9°<small>/ 4.4°</small></strong></div>
+            </div>
+            <div class="trip-day-extra"><b>降水 69%</b><span>UV 2.3 · 弱</span></div>
+          </div>
+        </button>
+        <button class="trip-day is-selected" type="button" data-day="1">
+          <div class="trip-day-head"><strong>Day 2 · 12/19</strong><span>周六 · 宜出行</span></div>
+          <div class="trip-day-theme">熊猫基地 · 老城慢游</div>
+          <div class="trip-day-body">
+            <div class="trip-day-weather">
+              <span class="trip-day-icon"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><circle cx="23" cy="12" r="7" fill="#FFD447"/><path d="M7 25H23C28 25 31 22 31 18.2C31 14.6 28.2 11.8 24.7 11.5C23.3 7.2 19.3 4.5 14.7 4.5C9.5 4.5 5.2 8.4 4.7 13.5C1.8 13.8 0 16 0 18.8C0 22.3 3.3 25 7 25Z" fill="#E4F6F1"/></svg></span>
+              <div><span>最高 / 最低</span><strong>7.9°<small>/ 1.1°</small></strong></div>
+            </div>
+            <div class="trip-day-extra"><b>降水 8%</b><span>UV 4.0 · 中等</span></div>
+          </div>
+        </button>
+        <button class="trip-day" type="button" data-day="2">
+          <div class="trip-day-head"><strong>Day 3 · 12/20</strong><span>周日 · 多云</span></div>
+          <div class="trip-day-theme">都江堰 · 古城夜色</div>
+          <div class="trip-day-body">
+            <div class="trip-day-weather">
+              <span class="trip-day-icon"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><circle cx="24" cy="11" r="7" fill="#FFD447"/><path d="M6 24H22C27 24 30 21 30 17.2C30 13.6 27.2 10.8 23.7 10.5C22.3 6.2 18.3 3.5 13.7 3.5C8.5 3.5 4.2 7.4 3.7 12.5C1.2 12.8 -1 14.8 -1 17.4C-1 21.2 2.6 24 6 24Z" fill="#DDF5EF"/></svg></span>
+              <div><span>最高 / 最低</span><strong>7.9°<small>/ -0.6°</small></strong></div>
+            </div>
+            <div class="trip-day-extra"><b>降水 4%</b><span>UV 3.6 · 中等</span></div>
+          </div>
+        </button>
+        <button class="trip-day" type="button" data-day="3">
+          <div class="trip-day-head"><strong>Day 4 · 12/21</strong><span>周一 · 晴</span></div>
+          <div class="trip-day-theme">乐山 · 大佛与美食</div>
+          <div class="trip-day-body">
+            <div class="trip-day-weather">
+              <span class="trip-day-icon"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="8" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="2" stroke-linecap="round"><path d="M18 3V6M18 30V33M3 18H6M30 18H33M7.4 7.4L9.5 9.5M26.5 26.5L28.6 28.6M28.6 7.4L26.5 9.5M9.5 26.5L7.4 28.6"/></g></svg></span>
+              <div><span>最高 / 最低</span><strong>9.1°<small>/ -1.1°</small></strong></div>
+            </div>
+            <div class="trip-day-extra"><b>降水 3%</b><span>UV 3.7 · 中等</span></div>
+          </div>
+        </button>
+        <button class="trip-day" type="button" data-day="4">
+          <div class="trip-day-head"><strong>Day 5 · 12/22</strong><span>周二 · 阴</span></div>
+          <div class="trip-day-theme">公园慢生活 · 返程</div>
+          <div class="trip-day-body">
+            <div class="trip-day-weather">
+              <span class="trip-day-icon"><svg width="28" height="28" viewBox="0 0 36 36" fill="none"><path d="M7 23H25C30 23 33 20 33 16.2C33 12.7 30.2 9.8 26.7 9.5C25.3 5.2 21.3 2.5 16.7 2.5C11.5 2.5 7.2 6.4 6.7 11.5C3.8 11.8 1.5 14 1.5 16.8C1.5 20.3 3.3 23 7 23Z" fill="#C5DDD8"/></svg></span>
+              <div><span>最高 / 最低</span><strong>9.9°<small>/ -1.3°</small></strong></div>
+            </div>
+            <div class="trip-day-extra"><b>降水 0%</b><span>UV 3.6 · 中等</span></div>
+          </div>
+        </button>
+      </section>
+
+      <section class="long-weather-grid" aria-label="所选日期详细天气">
+        <article class="card long-day-hero">
+          <div class="long-day-top">
+            <div>
+              <div class="day-label" id="hero-day-label">Day 2 · 2026年12月19日 周六</div>
+              <h2 id="hero-theme">多云转晴，适合户外主线</h2>
+              <p id="hero-note">熊猫基地安排在上午，老城点位放下午</p>
+            </div>
+            <span class="pill amber" id="hero-pill"><i></i>天气窗口佳</span>
+          </div>
+          <div class="long-day-main">
+            <div class="long-day-temp">
+              <div class="condition" id="hero-condition">多云转晴</div>
+              <div class="temp-row"><span class="temp-big" id="hero-high">7.9</span><span class="temp-unit">°C</span></div>
+              <div class="temp-meta"><span>最低 <strong id="hero-low">1.1°</strong></span><span>昼夜温差 <strong id="hero-diff">6.8°</strong></span><span>日出 <strong id="hero-sunrise">07:55</strong></span></div>
+            </div>
+            <div class="long-day-aqi">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="47" fill="none" stroke="rgba(23,61,57,.10)" stroke-width="8"/>
+                <circle cx="60" cy="60" r="47" fill="none" stroke="#26b99a" stroke-width="8" stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="227"/>
+              </svg>
+              <div class="long-day-aqi-copy"><strong>65</strong><span>AQI · 良</span></div>
+            </div>
+          </div>
+          <div class="long-day-metrics">
+            <div class="long-metric"><span>降水概率</span><strong id="hero-rain">8%</strong></div>
+            <div class="long-metric"><span>紫外线最高</span><strong id="hero-uv">3.95 · 中等</strong></div>
+            <div class="long-metric"><span>日落时间</span><strong id="hero-sunset">18:05</strong></div>
+            <div class="long-metric"><span>空气质量</span><strong>AQI 65 · 良</strong></div>
+          </div>
+        </article>
+
+        <article class="card long-hourly-card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.8" stroke="currentColor" stroke-width="1.5"/><path d="M9 5V9L11.8 10.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span id="hourly-title">12/19 出行时段 · 逐小时预报</span>
+            </h2>
+            <span class="pill mint"><i></i>14:00—17:00 最舒适</span>
+          </div>
+          <div class="hourly7">
+            <div class="hourly7-item"><span>09:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="4" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="1.2" stroke-linecap="round"><path d="M9 1.5V3M9 15V16.5M1.5 9H3M15 9H16.5M3.7 3.7L4.8 4.8M13.2 13.2L14.3 14.3M14.3 3.7L13.2 4.8M4.8 13.2L3.7 14.3"/></g></svg></div><strong>2.2°</strong><small>降水 2%</small></div>
+            <div class="hourly7-item"><span>11:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="4" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="1.2" stroke-linecap="round"><path d="M9 1.5V3M9 15V16.5M1.5 9H3M15 9H16.5M3.7 3.7L4.8 4.8M13.2 13.2L14.3 14.3M14.3 3.7L13.2 4.8M4.8 13.2L3.7 14.3"/></g></svg></div><strong>5.3°</strong><small>降水 6%</small></div>
+            <div class="hourly7-item"><span>13:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="4" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="1.2" stroke-linecap="round"><path d="M9 1.5V3M9 15V16.5M1.5 9H3M15 9H16.5M3.7 3.7L4.8 4.8M13.2 13.2L14.3 14.3M14.3 3.7L13.2 4.8M4.8 13.2L3.7 14.3"/></g></svg></div><strong>7.1°</strong><small>降水 2%</small></div>
+            <div class="hourly7-item is-peak"><span>15:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="4" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="1.2" stroke-linecap="round"><path d="M9 1.5V3M9 15V16.5M1.5 9H3M15 9H16.5M3.7 3.7L4.8 4.8M13.2 13.2L14.3 14.3M14.3 3.7L13.2 4.8M4.8 13.2L3.7 14.3"/></g></svg></div><strong>7.9°</strong><small>降水 0%</small></div>
+            <div class="hourly7-item is-peak"><span>17:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="4" fill="#FFD447"/><g stroke="#FF9F1C" stroke-width="1.2" stroke-linecap="round"><path d="M9 1.5V3M9 15V16.5M1.5 9H3M15 9H16.5M3.7 3.7L4.8 4.8M13.2 13.2L14.3 14.3M14.3 3.7L13.2 4.8M4.8 13.2L3.7 14.3"/></g></svg></div><strong>7.5°</strong><small>降水 0%</small></div>
+            <div class="hourly7-item"><span>19:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="11" cy="7" r="4" fill="#FFD447"/><path d="M3 12H11C13 12 14 11 14 9.5C14 8.1 13 7 11.5 7C11 5.2 9.5 4 7.7 4C5.6 4 4 5.6 3.8 7.6C2.5 7.7 1.8 8.5 1.8 9.5C1.8 10.9 2.3 12 3 12Z" fill="#DFF5EF"/></svg></div><strong>5.7°</strong><small>降水 0%</small></div>
+            <div class="hourly7-item"><span>21:00</span><div class="mini-sun"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="11" cy="7" r="4" fill="#FFD447"/><path d="M3 12H11C13 12 14 11 14 9.5C14 8.1 13 7 11.5 7C11 5.2 9.5 4 7.7 4C5.6 4 4 5.6 3.8 7.6C2.5 7.7 1.8 8.5 1.8 9.5C1.8 10.9 2.3 12 3 12Z" fill="#DFF5EF"/></svg></div><strong>4.2°</strong><small>降水 0%</small></div>
+          </div>
+          <div class="long-trend">
+            <div class="long-trend-head"><span>气温在午后达到 7.9°C</span><span>日落后降至 6°C 以下，晚间加围巾</span></div>
+            <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="longTrendFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#26b99a" stop-opacity=".30"/><stop offset="1" stop-color="#26b99a" stop-opacity="0"/></linearGradient></defs>
+              <g stroke="rgba(23,61,57,.08)" stroke-width="1"><path d="M0 28H600"/><path d="M0 66H600"/><path d="M0 104H600"/></g>
+              <path d="M8 119L105 87L202 62L299 47L396 56L493 88L590 112V145H8Z" fill="url(#longTrendFill)"/>
+              <path d="M8 119L105 87L202 62L299 47L396 56L493 88L590 112" fill="none" stroke="#26b99a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <g fill="#fff" stroke="#26b99a" stroke-width="3"><circle cx="8" cy="119" r="5"/><circle cx="105" cy="87" r="5"/><circle cx="202" cy="62" r="5"/><circle cx="299" cy="47" r="5"/><circle cx="396" cy="56" r="5"/><circle cx="493" cy="88" r="5"/><circle cx="590" cy="112" r="5"/></g>
+              <g fill="#173d39" font-size="11" font-weight="600" font-family="Arial"><text x="0" y="143">2.2°</text><text x="278" y="35">7.9°</text><text x="557" y="136">4.2°</text></g>
+            </svg>
+          </div>
+        </article>
+
+        <aside class="long-weather-side">
+          <article class="card long-wind-card">
+            <div class="card-head">
+              <h2 class="card-title">风</h2><span class="card-subtitle">Wind · NE</span>
+            </div>
+            <div class="long-wind-body">
+              <div class="compass" aria-label="东北风 2 级">
+                <span class="compass-dir n">北</span><span class="compass-dir e">东</span><span class="compass-dir s">南</span><span class="compass-dir w">西</span>
+                <span class="compass-needle" style="transform:translate(-50%,-50%) rotate(37deg)"></span>
+                <div class="compass-core"><div class="compass-center"><strong>2级</strong><span>东北风</span></div></div>
+              </div>
+              <div class="wind-stats">
+                <div class="wind-stat"><span>持续风速</span><strong>6.9 km/h</strong></div>
+                <div class="wind-stat"><span>最大阵风</span><strong>17.6 km/h</strong></div>
+                <div class="wind-stat"><span>体感温度</span><strong>2.1°C</strong></div>
+              </div>
+            </div>
+            <div class="long-wind-note">午后风力轻，适合熊猫基地与老城步行；傍晚回酒店前加一条围巾。</div>
+          </article>
+
+          <article class="card long-humidity-card">
+            <div class="card-head"><h2 class="card-title">湿度与紫外线</h2><span class="card-subtitle">Comfort</span></div>
+            <div class="long-humidity-body">
+              <div class="gauge">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="47" fill="none" stroke="rgba(23,61,57,.10)" stroke-width="9" stroke-dasharray="265 295" stroke-linecap="round" transform="rotate(-45 60 60)"/><circle cx="60" cy="60" r="47" fill="none" stroke="#2fa6df" stroke-width="9" stroke-dasharray="220 295" stroke-linecap="round" transform="rotate(-45 60 60)"/></svg>
+                <div class="gauge-center"><strong>83%</strong><span>较湿润</span></div>
+              </div>
+              <div class="comfort-list">
+                <div class="comfort-row"><span>体感判断</span><strong>早晚湿冷 · 午间舒适</strong></div>
+                <div class="comfort-row"><span>穿衣建议</span><strong>薄羽绒 + 抓绒中层</strong></div>
+                <div class="comfort-row"><span>晾晒条件</span><strong style="color:#c15a17">一般</strong></div>
+              </div>
+            </div>
+            <div class="uv-scale">
+              <div class="uv-scale-head"><span>紫外线最高指数</span><b>3.95 · 中等</b></div>
+              <div class="uv-bar"><i></i></div>
+            </div>
+          </article>
+        </aside>
+      </section>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const weatherDays = [
+      { label: "Day 1 · 2026年12月18日 周五", theme: "小雨，抵达后先走室内", note: "成都博物馆与春熙路商圈更适合第一天", pill: "带伞出行", condition: "小雨", high: "7.9", low: "4.4", diff: "3.5", sunrise: "07:54", sunset: "18:05", rain: "69%", uv: "2.25 · 较弱" },
+      { label: "Day 2 · 2026年12月19日 周六", theme: "多云转晴，适合户外主线", note: "熊猫基地安排在上午，老城点位放下午", pill: "天气窗口佳", condition: "多云转晴", high: "7.9", low: "1.1", diff: "6.8", sunrise: "07:55", sunset: "18:05", rain: "8%", uv: "3.95 · 中等" },
+      { label: "Day 3 · 2026年12月20日 周日", theme: "多云，清晨接近 0°C", note: "都江堰与古城适合全天，早晚加保暖层", pill: "早晚偏冷", condition: "多云", high: "7.9", low: "-0.6", diff: "8.5", sunrise: "07:55", sunset: "18:06", rain: "4%", uv: "3.55 · 中等" },
+      { label: "Day 4 · 2026年12月21日 周一", theme: "晴朗，乐山视野更通透", note: "江边风大，登大佛栈道注意防滑", pill: "适合远足", condition: "晴", high: "9.1", low: "-1.1", diff: "10.2", sunrise: "07:56", sunset: "18:06", rain: "3%", uv: "3.65 · 中等" },
+      { label: "Day 5 · 2026年12月22日 周二", theme: "阴天，适合慢游后返程", note: "人民公园与杜甫草堂结束后留足返程时间", pill: "温和返程", condition: "阴", high: "9.9", low: "-1.3", diff: "11.2", sunrise: "07:56", sunset: "18:07", rain: "0%", uv: "3.55 · 中等" }
+    ];
+    const dayButtons = [...document.querySelectorAll(".trip-day")];
+    const toast = document.querySelector(".toast");
+    let toastTimer;
+
+    function selectDay(index) {
+      dayButtons.forEach((button) => button.classList.remove("is-selected"));
+      dayButtons[index].classList.add("is-selected");
+      const d = weatherDays[index];
+      document.querySelector("#hero-day-label").textContent = d.label;
+      document.querySelector("#hero-theme").textContent = d.theme;
+      document.querySelector("#hero-note").textContent = d.note;
+      document.querySelector("#hero-pill").innerHTML = `<i></i>${d.pill}`;
+      document.querySelector("#hero-condition").textContent = d.condition;
+      document.querySelector("#hero-high").textContent = d.high;
+      document.querySelector("#hero-low").textContent = `${d.low}°`;
+      document.querySelector("#hero-diff").textContent = `${d.diff}°`;
+      document.querySelector("#hero-sunrise").textContent = d.sunrise;
+      document.querySelector("#hero-sunset").textContent = d.sunset;
+      document.querySelector("#hero-rain").textContent = d.rain;
+      document.querySelector("#hero-uv").textContent = d.uv;
+    }
+
+    dayButtons.forEach((button, index) => button.addEventListener("click", () => selectDay(index)));
+    document.querySelector("#trip-search").addEventListener("submit", (event) => {
+      event.preventDefault();
+      toast.textContent = "静态效果图：正式版本会调用 Open-Meteo，并按目的地、天数和出发日期重新加载逐日预报。";
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2500);
+    });
+  </script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>长途多日记账 · 行间</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23FF6957'/%3E%3Cpath d='M8 22C11 14 16 10 24 8' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23FFD447'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/module2.css">
+</head>
+<body>
+  <div class="m1-page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="http://localhost:3100/" aria-label="行间首页"><span class="brand-mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 17.5C7.4 11.5 12.1 7.3 19 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="17.5" r="2.2" fill="#FFD447"/><path d="M18.8 3.6L15.4 7l3.6 3.2L22.4 7l-3.6-3.4Z" fill="#fff"/></svg></span><span class="brand-name">行间</span><span class="brand-sub">Between<br>Journeys</span></a>
+        <nav class="main-nav" aria-label="长途远行功能导航"><a href="weather.html">天气</a><a href="outfits.html">穿搭</a><a href="itinerary.html">行程</a><a href="transport.html">交通</a><a href="food-wheel.html">美食</a><a href="checklist.html">清单</a><a class="is-active" href="budget.html">预算</a></nav>
+        <div class="topbar-spacer"></div>
+        <a class="home-button" href="http://localhost:3100/" title="回到首页">
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.5 8.4L9 2.5L15.5 8.4V15.2H11.4V10.8H6.6V15.2H2.5V8.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          首页
+        </a>
+        <div class="module-switch" aria-label="出行模块">
+          <a href="http://localhost:3101/expenses.html" title="切换到短途出行">短途出行</a>
+          <span class="is-current" aria-current="page">长途远行</span>
+        </div>
+        <div class="plan-pill" title="当前旅行规划"><i></i><span>当前规划</span><strong>成都 · 5天4晚</strong></div>
+      </div>
+    </header>
+
+    <main class="module-main">
+      <section class="page-head">
+        <div class="page-title">
+          <div class="eyebrow2">07 / Multi-day expense book · 多日记账</div>
+          <h1>5 天账目，每一天和整趟都算清楚</h1>
+          <p>2026-12-18 至 2026-12-22 · 7 种消费类型 · 支持每日合计与本次旅行总消费</p>
+        </div>
+        <div class="page-tools"><span class="pill mint"><i></i>SQLite · 已自动保存</span><button class="btn btn-primary" type="button" id="m2-add-btn"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.2V13.8M2.2 8H13.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>记一笔</button></div>
+      </section>
+
+      <section class="expense-day-strip" id="expense-day-strip" aria-label="每日消费合计">
+        <button class="expense-day-tab" type="button" data-day="1"><div class="expense-day-tab-top"><strong>Day 1 · 12/18</strong><span>抵达</span></div><div class="expense-day-tab-bottom"><span>5 笔</span><b>¥1,311.50</b></div></button>
+        <button class="expense-day-tab" type="button" data-day="2"><div class="expense-day-tab-top"><strong>Day 2 · 12/19</strong><span>熊猫·老城</span></div><div class="expense-day-tab-bottom"><span>6 笔</span><b>¥375.00</b></div></button>
+        <button class="expense-day-tab is-active" type="button" data-day="3"><div class="expense-day-tab-top"><strong>Day 3 · 12/20</strong><span>都江堰</span></div><div class="expense-day-tab-bottom"><span>8 笔</span><b>¥343.00</b></div></button>
+        <button class="expense-day-tab" type="button" data-day="4"><div class="expense-day-tab-top"><strong>Day 4 · 12/21</strong><span>乐山</span></div><div class="expense-day-tab-bottom"><span>7 笔</span><b>¥380.00</b></div></button>
+        <button class="expense-day-tab" type="button" data-day="5"><div class="expense-day-tab-top"><strong>Day 5 · 12/22</strong><span>返程</span></div><div class="expense-day-tab-bottom"><span>5 笔</span><b>¥808.00</b></div></button>
+      </section>
+
+      <section class="long-expense-layout" aria-label="成都五天记账">
+        <article class="card expense-card">
+          <div class="expense-head">
+            <div class="expense-head-title"><h2>Day 3 · 都江堰消费明细</h2><span>12/20 周日 · 共 8 笔</span></div>
+            <div class="filter-tabs" id="m2-filter-tabs"><button class="is-active" data-filter="all" type="button">全部</button><button data-filter="food" type="button">餐饮</button><button data-filter="shopping" type="button">购物</button><button data-filter="transport" type="button">交通</button><button data-filter="fun" type="button">娱乐</button><button data-filter="medical" type="button">医疗</button><button data-filter="hotel" type="button">酒店</button><button data-filter="other" type="button">其他</button></div>
+          </div>
+          <div class="expense-table">
+            <div class="expense-table-head"><span>时间</span><span>类型</span><span>备注与说明</span><span>金额</span></div>
+            <div class="expense-row" data-category="transport"><span class="expense-time">09:10</span><span class="expense-category transport"><i>交</i>交通</span><div class="expense-note"><strong>城际列车 · 成都犀浦 → 都江堰</strong><small>往返中的去程，提前 15 分钟到站</small></div><span class="expense-amount">− ¥10.00</span></div>
+            <div class="expense-row" data-category="transport"><span class="expense-time">10:00</span><span class="expense-category transport"><i>交</i>交通</span><div class="expense-note"><strong>都江堰站 → 景区打车</strong><small>4 人拼车，个人分摊</small></div><span class="expense-amount">− ¥22.00</span></div>
+            <div class="expense-row" data-category="fun"><span class="expense-time">10:20</span><span class="expense-category fun"><i>娱</i>娱乐</span><div class="expense-note"><strong>都江堰景区门票</strong><small>学生优惠票，含离堆公园与安澜索桥</small></div><span class="expense-amount">− ¥80.00</span></div>
+            <div class="expense-row" data-category="food"><span class="expense-time">12:15</span><span class="expense-category food"><i>餐</i>餐饮</span><div class="expense-note"><strong>午餐 · 灌县古城</strong><small>葱葱卷、豆花与热汤面</small></div><span class="expense-amount">− ¥58.00</span></div>
+            <div class="expense-row" data-category="food"><span class="expense-time">15:00</span><span class="expense-category food"><i>餐</i>餐饮</span><div class="expense-note"><strong>南桥边热茶与小吃</strong><small>休息 30 分钟，补充热量</small></div><span class="expense-amount">− ¥35.00</span></div>
+            <div class="expense-row" data-category="transport"><span class="expense-time">16:35</span><span class="expense-category transport"><i>交</i>交通</span><div class="expense-note"><strong>返程城际 + 成都地铁</strong><small>都江堰 → 犀浦 → 春熙路</small></div><span class="expense-amount">− ¥48.00</span></div>
+            <div class="expense-row" data-category="shopping"><span class="expense-time">18:00</span><span class="expense-category shopping"><i>购</i>购物</span><div class="expense-note"><strong>都江堰文创伴手礼</strong><small>水利主题冰箱贴 2 枚</small></div><span class="expense-amount">− ¥45.00</span></div>
+            <div class="expense-row" data-category="food"><span class="expense-time">19:20</span><span class="expense-category food"><i>餐</i>餐饮</span><div class="expense-note"><strong>晚餐 · 成都市区</strong><small>回酒店附近吃冒菜与米饭</small></div><span class="expense-amount">− ¥45.00</span></div>
+          </div>
+          <div class="expense-table-foot"><span>Day 3 当天合计 · 12月20日</span><strong>¥343.00</strong></div>
+        </article>
+
+        <aside class="long-expense-side">
+          <article class="card trip-total-card">
+            <div class="card-head"><h2 class="card-title">本次旅行总消费</h2><span class="pill mint"><i></i>预算内</span></div>
+            <div class="total-amount-label">成都 5 天 4 晚 · 12/18—12/22</div>
+            <div class="total-amount"><span>¥</span><strong>3,217.50</strong></div>
+            <div class="budget-line"><span>旅行预算 ¥4,000.00</span><b>剩余 ¥782.50</b></div>
+            <div class="budget-track"><i style="width:80.4%"></i></div>
+            <div class="total-stats"><div class="total-stat"><span>旅行天数</span><strong>5 天 4 晚</strong></div><div class="total-stat"><span>平均每天</span><strong>¥643.50</strong></div><div class="total-stat"><span>预算使用</span><strong>80.4%</strong></div></div>
+          </article>
+
+          <article class="card category-card long-category-card">
+            <div class="card-head"><h2 class="card-title">整趟旅行分类占比</h2><span class="card-subtitle">7 categories</span></div>
+            <div class="category-breakdown">
+              <div class="category-row"><div class="category-row-top"><span><i></i>餐饮</span><b>¥732.00</b></div><div class="category-bar"><i style="width:49%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>购物</span><b>¥201.00</b></div><div class="category-bar"><i style="width:14%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>交通</span><b>¥1,489.50</b></div><div class="category-bar"><i style="width:100%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>娱乐</span><b>¥215.00</b></div><div class="category-bar"><i style="width:15%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>医疗</span><b>¥24.00</b></div><div class="category-bar"><i style="width:2%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>酒店</span><b>¥518.00</b></div><div class="category-bar"><i style="width:35%"></i></div></div>
+              <div class="category-row"><div class="category-row-top"><span><i></i>其他</span><b>¥38.00</b></div><div class="category-bar"><i style="width:3%"></i></div></div>
+            </div>
+          </article>
+
+          <article class="card quick-add-card long-quick-add">
+            <div class="card-head"><h2 class="card-title">快速记一笔</h2><span class="card-subtitle">Quick add</span></div>
+            <form class="quick-form" id="m2-quick-form">
+              <div class="amount-row"><div class="amount-input-wrap"><span>¥</span><input class="field" type="number" min="0" step="0.01" placeholder="0.00" aria-label="消费金额"></div><select class="field category-select" aria-label="消费类型"><option>餐饮</option><option>购物</option><option>交通</option><option>娱乐</option><option>医疗</option><option>酒店</option><option>其他</option></select></div>
+              <input class="field note-field" placeholder="备注：例如 酒店补差价、晚餐、伴手礼…" aria-label="消费备注">
+              <button class="btn btn-primary quick-submit" type="submit">保存并更新当日与总消费</button>
+            </form>
+            <div class="quick-tip"><i></i><span>正式版本会立即写入 SQLite，并同步更新当日合计与本次旅行总消费。</span></div>
+          </article>
+        </aside>
+      </section>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script>
+    const toast = document.querySelector(".toast"); let timer;
+    function showToast(message){ toast.textContent=message; toast.classList.add("is-visible"); clearTimeout(timer); timer=setTimeout(()=>toast.classList.remove("is-visible"),2200); }
+    const dayTabs=[...document.querySelectorAll(".expense-day-tab")];
+    dayTabs.forEach((tab,index)=>tab.addEventListener("click",()=>{dayTabs.forEach(t=>t.classList.remove("is-active"));tab.classList.add("is-active");showToast(`静态效果图已切换到 Day ${index+1}；正式版本会展示该日明细。`);}));
+    const rows=[...document.querySelectorAll(".expense-row")]; const filters=[...document.querySelectorAll("#m2-filter-tabs button")];
+    filters.forEach(btn=>btn.addEventListener("click",()=>{filters.forEach(b=>b.classList.remove("is-active"));btn.classList.add("is-active");rows.forEach(row=>row.style.display=btn.dataset.filter==="all"||row.dataset.category===btn.dataset.filter?"":"none");}));
+    document.querySelector("#m2-quick-form").addEventListener("submit",e=>{e.preventDefault();showToast("静态效果图：正式版本会校验金额、写入 SQLite 并重算每日与旅行总额。");});
+    document.querySelector("#m2-add-btn").addEventListener("click",()=>{document.querySelector(".amount-input-wrap input").focus();showToast("已定位到“快速记一笔”。");});
+  </script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
