@@ -91,17 +91,28 @@
     }
   }
 
+  const SNOWFLAKE_SVG = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.2v19.6M4.4 6.6l15.2 10.8M19.6 6.6 4.4 17.4"/>
+        <path d="M9.3 4.5 12 6.6l2.7-2.1M9.3 19.5 12 17.4l2.7 2.1"/>
+        <path d="m5.4 10.4.4-3.2 3 .9M18.6 13.6l-.4 3.2-3-.9M5.4 13.6l.4 3.2 3-.9M18.6 10.4l-.4-3.2-3 .9"/>
+      </g>
+    </svg>`;
+
   function buildSnow(count) {
     snowLayer.innerHTML = "";
     for (let i = 0; i < count; i++) {
       const flake = document.createElement("span");
       flake.className = "xj-flake";
+      flake.innerHTML = SNOWFLAKE_SVG;
       flake.style.setProperty("--x", `${Math.random() * 102}%`);
-      flake.style.setProperty("--size", `${3 + Math.random() * 4}px`);
-      flake.style.setProperty("--dur", `${5 + Math.random() * 5}s`);
-      flake.style.setProperty("--delay", `${-Math.random() * 7}s`);
-      flake.style.setProperty("--op", `${.45 + Math.random() * .45}`);
-      flake.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
+      flake.style.setProperty("--size", `${12 + Math.random() * 9}px`);
+      flake.style.setProperty("--dur", `${5.5 + Math.random() * 5}s`);
+      flake.style.setProperty("--delay", `${-Math.random() * 8}s`);
+      flake.style.setProperty("--op", `${.72 + Math.random() * .26}`);
+      flake.style.setProperty("--drift", `${-90 + Math.random() * 180}px`);
+      flake.style.setProperty("--spin", `${6 + Math.random() * 6}s`);
       snowLayer.appendChild(flake);
     }
   }

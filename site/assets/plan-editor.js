@@ -134,12 +134,6 @@
     }
   }
 
-  function leaveEditor() {
-    if (window.__xjBack) window.__xjBack("/plans.html");
-    else if (window.__xjNavigate) window.__xjNavigate("/plans.html");
-    else location.href = "/plans.html";
-  }
-
   await load();
   if (!deleted) fill();
   setInterval(() => {
@@ -157,28 +151,6 @@
     }
   }, 1000);
   $$(".save-btn,.top-save").forEach((button) => button.addEventListener("click", () => save(false)));
-  $$(".reminder-card .modal-actions button").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const label = button.textContent.trim();
-      if (label.includes("留在此页")) {
-        toast("已留在当前页面，未完成的修改会继续保留在编辑器中。");
-        return;
-      }
-      if (label.includes("保存并离开")) {
-        const saved = await save(true);
-        if (saved !== false) leaveEditor();
-        return;
-      }
-      if (label.includes("不保存离开")) {
-        dirty = false;
-        leaveEditor();
-        return;
-      }
-      if (label.includes("立即保存")) {
-        await save(false);
-      }
-    });
-  });
   window.addEventListener("beforeunload", (event) => {
     if (dirty) {
       event.preventDefault();

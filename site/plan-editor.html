@@ -6,8 +6,8 @@
   <title>编辑旅程规划 · 行间概念稿</title>
   <link rel="stylesheet" href="shared.css">
   <style>
-    .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 388px;gap:16px;min-height:742px}
-    .editor-left,.editor-right{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 388px;gap:16px;align-items:stretch}
+    .editor-left,.editor-right{display:contents}
     .save-btn{height:42px;padding:0 16px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,#ff6957,#ff9f1c);box-shadow:0 9px 18px rgba(255,105,87,.22);font-size:10px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
     .plan-summary{padding:20px 21px;min-height:196px}
     .summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-top:14px}
@@ -21,10 +21,11 @@
     .edit-preview{padding:17px 20px;min-height:250px}
     .edit-table{display:grid;gap:7px;margin-top:12px}.edit-row{display:grid;grid-template-columns:82px 1fr 74px;align-items:center;gap:9px;padding:9px 11px;border:1px solid rgba(23,61,57,.075);border-radius:11px;background:rgba(255,255,255,.6);font-size:9px}.edit-row span{color:rgba(23,61,57,.48)}.edit-row b{font-weight:700}.edit-row input{width:100%;border:0;outline:0;background:transparent;color:#173d39;font:inherit}.edit-row button{border:0;border-radius:8px;background:rgba(255,178,30,.16);color:#a65c00;padding:6px;font-size:8px;font-weight:700}
     .autosave-card{padding:19px 20px;height:258px}.autosave-main{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:18px;margin-top:13px}.countdown-ring{position:relative;width:122px;height:122px;display:grid;place-items:center}.countdown-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.countdown-ring strong{display:block;text-align:center;font-size:29px;line-height:1}.countdown-ring span{display:block;margin-top:5px;text-align:center;font-size:8px;color:#08745f;font-weight:700}.save-facts{display:grid;gap:9px}.save-fact{font-size:9px;color:rgba(23,61,57,.6)}.save-fact b{display:block;margin-top:3px;color:#173d39;font-size:11px}
-    .reminder-card{padding:19px 20px;flex:1;background:linear-gradient(155deg,#fffdf6,#fff4e6);border-color:rgba(255,105,87,.18)}
-    .reminder-title{display:flex;gap:9px;align-items:center;font-family:"Songti SC","STSong",serif;font-size:18px;font-weight:700}.reminder-title i{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#ffb21e;color:#533500;font-style:normal;font-size:14px}
-    .reminder-card p{margin:10px 0 0;color:rgba(23,61,57,.64);font-size:9px;line-height:1.65}.modal-demo{margin-top:14px;padding:14px;border-radius:15px;background:#fff;border:1px solid rgba(23,61,57,.09);box-shadow:0 12px 24px rgba(48,80,69,.11)}
-    .modal-demo strong{display:block;font-size:11px}.modal-demo p{margin-top:5px;font-size:8px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.modal-actions button{height:31px;border:1px solid rgba(23,61,57,.12);border-radius:9px;background:rgba(23,61,57,.035);font-size:8px;font-weight:700}.modal-actions button.primary{border:0;background:linear-gradient(135deg,#ff6957,#ff9f1c);color:#fff}
+    .plan-summary{grid-column:1;grid-row:1}
+    .autosave-card{grid-column:2;grid-row:1;height:auto;min-height:258px}
+    .feature-card{grid-column:1/-1;grid-row:2}
+    .edit-preview{grid-column:1/-1;grid-row:3}
+    @media (max-width:980px){.editor-layout{grid-template-columns:1fr}.plan-summary,.autosave-card,.feature-card,.edit-preview{grid-column:1;grid-row:auto}}
   </style>
 </head>
 <body>
@@ -71,7 +72,6 @@
         </div>
         <aside class="editor-right">
           <article class="card autosave-card"><div class="card-head"><h2 class="card-title">自动保存</h2><span class="pill mint"><i></i>运行中</span></div><div class="autosave-main"><div class="countdown-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="rgba(23,61,57,.09)" stroke-width="9"/><circle cx="60" cy="60" r="49" fill="none" stroke="#26b99a" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="118"/></svg><div><strong>3 秒</strong><span>后自动保存</span></div></div><div class="save-facts"><div class="save-fact">上次保存<b>今天 09:41:25</b></div><div class="save-fact">保存位置<b>旅程规划 · 成都草稿</b></div><div class="save-fact">手动保存<b>右上角“立即保存”随时可用</b></div></div></div></article>
-          <article class="card reminder-card"><div class="reminder-title"><i>!</i>离开网页前，记得保存</div><p>如果关闭页面、返回首页或切换到其他系统，系统会检查是否有还没最终保存的修改。</p><div class="modal-demo"><strong>这份旅程还没有最终保存</strong><p>是否保存刚才的修改到“旅程规划”？</p><div class="modal-actions"><button>留在此页</button><button class="primary">保存并离开</button></div><div class="modal-actions"><button>不保存离开</button><button>立即保存</button></div></div><p style="margin-top:12px">点击“保存并离开”后，规划会出现在旅程规划列表最上方；选择“不保存离开”时，仍会保留最近一次 5 秒自动保存的版本。</p></article>
         </aside>
       </section>
     </main>
