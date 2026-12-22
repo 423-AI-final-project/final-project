@@ -14,6 +14,8 @@
 
   const isLong = document.body.dataset.itineraryMode === "long" || location.port === "3102";
   const moduleKey = isLong ? "long-trip" : "short-trip";
+  const planStorageKey = `xj-plan-id-${moduleKey}`;
+  const PLAN_STEPS = ["天气", "穿搭", "行程", "交通", "美食", "清单", "预算"];
   const defaultCity = document.body.dataset.defaultCity || (isLong ? "成都" : "杭州");
   const scheduleList = $("#schedule-list");
   const tabs = $("#trip-day-tabs");
@@ -57,6 +59,37 @@
     if (!response.ok || data.ok === false) throw new Error(data.error || `请求失败 (${response.status})`);
     return data;
   }
+  function activePlanId() {
+    try { return localStorage.getItem(planStorageKey) || ""; } catch { return ""; }
+  }
+  async function loadLinkedPlan(planId) {
+    if (!planId) return null;
+    try {
+      return (await api(`/api/state/${encodeURIComponent(`plan:${planId}`)}`)).value || null;
+    } catch {
+      return null;
+    }
+  }
+  function hasUsableItinerary(value) {
+    const days = value?.plan?.days;
+    return Array.isArray(days) && days.some((day) =>
+      (Array.isArray(day?.items) && day.items.length > 0)
+      || (Array.isArray(day?.rows) && day.rows.some((row) => row?.type === "attraction" || row?.type === "food"))
+    );
+  }
+  function itineraryRowsFromState(value) {
+    const days = value?.plan?.days;
+    if (!Array.isArray(days) || !days.length) return [];
+    return days.map((day) => {
+      const titles = (Array.isArray(day?.rows) ? day.rows : [])
+        .filter((row) => row && row.type !== "transport" && row.type !== "free")
+        .map((row) => String(row.title || row.placeName || "").trim())
+        .filter(Boolean);
+      if (titles.length) return titles.join(" → ");
+      const names = (Array.isArray(day?.items) ? day.items : []).map((item) => String(item?.name || "").trim()).filter(Boolean);
+      return names.join(" → ") || "自由活动";
+    });
+  }
   async function validatePlaceName(name) {
     const key = `${state.city}|${name}`;
     if (placeValidationCache.has(key)) return placeValidationCache.get(key);
@@ -64,30 +97,68 @@
     placeValidationCache.set(key, data);
     return data;
   }
-  async function loadPlannerState() {
+  async function loadPlannerState(planId = "") {
     try {
-      const data = await api(`/api/state/${encodeURIComponent(moduleKey + ":itinerary-planner")}`);
+      const key = `${moduleKey}:itinerary-planner${planId ? `:${planId}` : ""}`;
+      const data = await api(`/api/state/${encodeURIComponent(key)}`);
       return data.value || null;
     } catch {
       return null;
     }
   }
+  function plannerSnapshot() {
+    return {
+      city: state.city,
+      places: state.places,
+      start: state.start,
+      end: state.end,
+      plan: state.plan,
+      optimized: state.optimized,
+      savedAt: new Date().toISOString()
+    };
+  }
+  async function syncLinkedPlan(planId, snapshot) {
+    if (!planId) return;
+    try {
+      const key = encodeURIComponent(`plan:${planId}`);
+      const current = (await api(`/api/state/${key}`)).value;
+      if (!current) return;
+      const usable = hasUsableItinerary(snapshot);
+      const features = (Array.isArray(current.features) ? current.features : []).filter((item) => item !== "行程");
+      if (usable) features.push("行程");
+      const value = {
+        ...current,
+        features: [...new Set(features)],
+        progress: Math.round(new Set(features.filter((item) => PLAN_STEPS.includes(item))).size / PLAN_STEPS.length * 100),
+        updatedAt: new Date().toISOString()
+      };
+      if (usable) {
+        value.itinerary = snapshot;
+        value.itineraryRows = itineraryRowsFromState(snapshot);
+      } else {
+        delete value.itinerary;
+        delete value.itineraryRows;
+      }
+      await api(`/api/state/${key}`, { method: "PUT", body: JSON.stringify({ value }) });
+      try { localStorage.setItem(`${planStorageKey}-meta`, JSON.stringify(value)); } catch {}
+    } catch (error) {
+      console.warn("itinerary plan sync:", error.message);
+    }
+  }
   async function savePlannerState() {
     try {
-      await api(`/api/state/${encodeURIComponent(moduleKey + ":itinerary-planner")}`, {
+      const snapshot = plannerSnapshot();
+      const planId = activePlanId();
+      const writes = [api(`/api/state/${encodeURIComponent(moduleKey + ":itinerary-planner")}`, {
         method: "PUT",
-        body: JSON.stringify({
-          value: {
-            city: state.city,
-            places: state.places,
-            start: state.start,
-            end: state.end,
-            plan: state.plan,
-            optimized: state.optimized,
-            savedAt: new Date().toISOString()
-          }
-        })
-      });
+        body: JSON.stringify({ value: snapshot })
+      })];
+      if (planId) writes.push(api(`/api/state/${encodeURIComponent(`${moduleKey}:itinerary-planner:${planId}`)}`, {
+        method: "PUT",
+        body: JSON.stringify({ value: snapshot })
+      }));
+      await Promise.all(writes);
+      await syncLinkedPlan(planId, snapshot);
       const status = $("#schedule-save-state");
       if (status) status.innerHTML = "<i></i>已保存到 SQLite";
     } catch (error) {
@@ -171,6 +242,74 @@
       min: day.min ?? Math.round(temp - 3),
       rain: Number(day.rain ?? state.ctx?.rain ?? 0),
       temp
+    };
+  }
+  function routeParts(value) {
+    return String(value || "")
+      .split(/\s*(?:→|->|—|－)\s*/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  function manualScheduleRows(parts, startMin, endMin, city) {
+    if (!parts.length) return [];
+    const span = Math.max(parts.length, endMin - startMin);
+    const slot = Math.max(1, Math.floor(span / parts.length));
+    return parts.map((title, index) => {
+      const start = Math.min(endMin, startMin + index * slot);
+      const end = Math.min(endMin, start + slot);
+      return {
+        type: "attraction", indoor: false, start, end, node: String(index + 1), title,
+        desc: `来自旅程规划的手动行程 · ${city}`,
+        meta: { text: "手动安排", pill: true, tone: "mint" },
+        placeName: title
+      };
+    });
+  }
+  function manualDayFromParts(parts, options) {
+    const { date, label, city, startMin, endMin, weatherDay } = options;
+    const rows = parts.length
+      ? manualScheduleRows(parts, startMin, endMin, city)
+      : [{
+          type: "free", start: startMin, end: endMin, node: "闲", title: "自由活动",
+          desc: "这一天还没有具体安排，可在行程页继续补充地点",
+          meta: { text: "尚未安排", pill: false, tone: "" }
+        }];
+    const items = rows.filter((row) => row.type === "attraction").map((row, index) => ({
+      name: row.title, indoor: false, big: false, famous: false, heat: 45, level: "手动安排", tone: "mint",
+      queueMin: 0, queueMax: 0, queueText: "—", duration: row.end - row.start,
+      reason: "来自旅程规划的手动行程", start: row.start, end: row.end, order: index + 1
+    }));
+    const visitMin = rows.filter((row) => row.type === "attraction").reduce((sum, row) => sum + row.end - row.start, 0);
+    return {
+      date, weatherDay, label, rows, items, overflow: [],
+      stats: { totalMin: endMin - startMin, scheduledMin: visitMin, freeMin: Math.max(0, endMin - startMin - visitMin), visitMin, mealMin: 0, transportMin: 0 }
+    };
+  }
+  function manualPlanFromRows(plan) {
+    const texts = (Array.isArray(plan?.itineraryRows) ? plan.itineraryRows : [])
+      .map((row) => String(row || "").trim())
+      .filter(Boolean);
+    if (!texts.length) return null;
+    const city = cleanCity(String(plan.city || "").split("·").at(-1) || defaultCity) || defaultCity;
+    const startDateMatch = String(plan.startDate || "").match(/\d{4}-\d{2}-\d{2}/);
+    const startDate = startDateMatch?.[0] || new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+    const startMin = toMinutes("09:00"), endMin = toMinutes("21:00");
+    const dayCount = isLong ? Math.max(1, Number(plan.days) || texts.length) : 1;
+    const days = isLong
+      ? Array.from({ length: dayCount }, (_, index) => {
+          const date = dateAfter(startDate, index);
+          const weatherDay = { date, weatherCode: 1, max: 20, min: 12, rain: 0, temp: 16 };
+          return manualDayFromParts(routeParts(texts[index] || ""), { date, label: `Day ${index + 1}`, city, startMin, endMin, weatherDay });
+        })
+      : [manualDayFromParts(routeParts(texts.join(" → ")), {
+          date: startDate, label: "当天", city, startMin, endMin,
+          weatherDay: { date: startDate, weatherCode: 1, max: 20, min: 12, rain: 0, temp: 16 }
+        })];
+    const placeNames = [...new Set(texts.flatMap(routeParts))];
+    return {
+      city,
+      places: placeNames.map((name) => ({ name, source: "plan" })),
+      plan: { mode: isLong ? "long" : "short", city, days, overflow: [], generatedAt: plan.updatedAt || new Date().toISOString(), manual: true }
     };
   }
   function targetPlacesForLong() {
@@ -899,8 +1038,28 @@
 
   async function initPlanner() {
     bindEvents();
-    const saved = await loadPlannerState();
-    if (saved) {
+    const linkedId = activePlanId();
+    const linkedPlan = await loadLinkedPlan(linkedId);
+    const scoped = linkedId ? await loadPlannerState(linkedId) : null;
+    let saved = scoped;
+    if (!hasUsableItinerary(saved) && hasUsableItinerary(linkedPlan?.itinerary)) saved = linkedPlan.itinerary;
+    const manual = linkedPlan ? manualPlanFromRows(linkedPlan) : null;
+    if (linkedId && !hasUsableItinerary(saved) && !manual) {
+      const globalState = await loadPlannerState();
+      const linkedCity = cleanCity(String(linkedPlan?.city || "").split("·").at(-1) || "");
+      const globalCity = cleanCity(String(globalState?.plan?.city || globalState?.city || "").split("·").at(-1) || "");
+      if (hasUsableItinerary(globalState) && linkedCity && globalCity === linkedCity) saved = globalState;
+    }
+    if (linkedPlan && manual && !hasUsableItinerary(saved)) {
+      state.city = manual.city;
+      state.loadedCity = manual.city;
+      state.places = manual.places;
+      state.plan = manual.plan;
+      state.start = "09:00";
+      state.end = "21:00";
+      state.activeDay = 0;
+      state.optimized = false;
+    } else if (saved) {
       state.city = saved.city || defaultCity;
       state.loadedCity = saved.city || null;
       state.places = Array.isArray(saved.places) ? saved.places.filter((place) => place?.name && !isObviousInvalidPlace(place.name)) : [];
@@ -909,9 +1068,17 @@
       state.plan = saved.plan || null;
       state.activeDay = 0;
       state.optimized = Boolean(saved.optimized);
+    } else if (linkedPlan) {
+      state.city = cleanCity(String(linkedPlan.city || "").split("·").at(-1) || defaultCity) || defaultCity;
+      state.loadedCity = state.city;
+      state.places = [];
+      state.plan = null;
     }
     renderAll();
     await loadRecommendations(state.city);
+    if (linkedId && hasUsableItinerary(state.plan) && !state.plan.manual && !hasUsableItinerary(scoped)) {
+      await savePlannerState();
+    }
   }
 
   window.xjInitItinerary = initPlanner;

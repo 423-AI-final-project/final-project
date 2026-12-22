@@ -1,6 +1,20 @@
 (function () {
   const page = location.pathname.split("/").pop() || "weather.html";
   const moduleKey = location.port === "3102" ? "long-trip" : "short-trip";
+  const planStorageKey = `xj-plan-id-${moduleKey}`;
+  const landingQuery = new URLSearchParams(location.search);
+  const requestedPlanId = landingQuery.get("plan") || "";
+  const startsNewJourney = landingQuery.get("new") === "1";
+  if (startsNewJourney) {
+    localStorage.removeItem(planStorageKey);
+    localStorage.removeItem(`${planStorageKey}-meta`);
+    try { sessionStorage.removeItem("xj-short-manual-date"); } catch {}
+  } else if (requestedPlanId) {
+    localStorage.setItem(planStorageKey, requestedPlanId);
+  }
+  if (requestedPlanId || startsNewJourney) {
+    try { history.replaceState(null, "", location.pathname); } catch {}
+  }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -51,6 +65,40 @@
     return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
   };
   const cleanCity = (value = "") => String(value).replace(/^.*?(省|自治区)/, "").replace(/[省市]$/, "").trim() || "当前城市";
+  function hasUsableItinerary(value) {
+    const days = value?.plan?.days;
+    return Array.isArray(days) && days.some((day) =>
+      (Array.isArray(day?.items) && day.items.length > 0)
+      || (Array.isArray(day?.rows) && day.rows.some((row) => row?.type === "attraction" || row?.type === "food"))
+    );
+  }
+  function itineraryRowsFromState(value) {
+    const days = value?.plan?.days;
+    if (!Array.isArray(days) || !days.length) return [];
+    return days.map((day) => {
+      const titles = (Array.isArray(day?.rows) ? day.rows : [])
+        .filter((row) => row && row.type !== "transport" && row.type !== "free")
+        .map((row) => String(row.title || row.placeName || "").trim())
+        .filter(Boolean);
+      if (titles.length) return titles.join(" → ");
+      const names = (Array.isArray(day?.items) ? day.items : []).map((item) => String(item?.name || "").trim()).filter(Boolean);
+      return names.join(" → ") || "自由活动";
+    });
+  }
+  function itineraryMatchesCity(value, city) {
+    const plannerCity = cleanCity(value?.plan?.city || value?.city || "");
+    return !plannerCity || plannerCity === "当前城市" || plannerCity === cleanCity(city);
+  }
+  let bootPlanContext = null;
+  let bootCityOverride = "";
+  let bootStartOverride = "";
+  let bootDaysOverride = 0;
+  async function linkedPlanForBoot() {
+    const planId = localStorage.getItem(planStorageKey);
+    if (!planId) return null;
+    try { return (await api(`/api/state/${encodeURIComponent("plan:" + planId)}`)).value || null; }
+    catch { return null; }
+  }
   const cityFromWeather = (weather = {}) => {
     for (const candidate of [weather.geo?.name, weather.search?.city, weather.city]) {
       const cleaned = cleanCity(candidate || "");
@@ -649,19 +697,32 @@
   async function ensureWeatherSnapshot(force = false) {
     const saved = await loadState("weather");
     const manualDate = getManualShortDate();
+    const requiredCity = bootCityOverride;
+    const requiredStart = bootStartOverride;
+    const requiredDays = bootDaysOverride;
     const defaults = moduleKey === "long-trip"
       ? { city: "成都", days: 5, start: "2026-12-18" }
       : { city: "杭州", days: 4, start: manualDate || todayShanghai() };
     const params = moduleKey === "long-trip"
-      ? { city: saved?.city || defaults.city, days: Number(saved?.days || defaults.days), start: saved?.start || defaults.start }
-      : { city: saved?.city || defaults.city, days: 4, start: manualDate || todayShanghai() };
+      ? { city: requiredCity || saved?.city || defaults.city, days: requiredDays || Number(saved?.days || defaults.days), start: requiredStart || saved?.start || defaults.start }
+      : { city: requiredCity || saved?.city || defaults.city, days: 4, start: requiredStart || manualDate || todayShanghai() };
     const age = saved?.snapshot?.fetchedAt ? Date.now() - Date.parse(saved.snapshot.fetchedAt) : Infinity;
-    const savedStart = saved?.snapshot?.search?.start || saved?.snapshot?.requestedStart || saved?.snapshot?.daily?.[0]?.date || "";
+    const savedStart = saved?.snapshot?.search?.start || saved?.start || saved?.snapshot?.requestedStart || saved?.snapshot?.daily?.[0]?.date || "";
     const sameShortDate = moduleKey !== "short-trip" || savedStart === params.start;
-    if (!force && saved?.snapshot?.current && age < 10 * 60_000 && sameShortDate) return saved.snapshot;
+    const savedCity = cleanCity(saved?.city || saved?.snapshot?.search?.city || saved?.snapshot?.geo?.name || "");
+    const sameContextCity = !requiredCity || savedCity === cleanCity(requiredCity);
+    if (!force && saved?.snapshot?.current && age < 10 * 60_000 && sameShortDate && sameContextCity) {
+      bootCityOverride = "";
+      bootStartOverride = "";
+      bootDaysOverride = 0;
+      return saved.snapshot;
+    }
     const data = await api(`/api/weather?city=${encodeURIComponent(params.city)}&days=${params.days}&start=${encodeURIComponent(params.start)}`);
     const snapshot = { ...data, fetchedAt: new Date().toISOString(), search: params };
     await saveState("weather", { ...params, updatedAt: data.current.time, snapshot });
+    bootCityOverride = "";
+    bootStartOverride = "";
+    bootDaysOverride = 0;
     return snapshot;
   }
 
@@ -689,11 +750,26 @@
       const ring = $(".aqi-badge circle:last-of-type"); if (ring) ring.style.strokeDashoffset = String(302 * (1 - Math.min(100, aqi) / 100));
     }
     const list = $(".hourly-list");
-    const wantedHours = ["08","10","12","14","16","18","20","22"];
-    const selectedHours = wantedHours.map((h) => dayHourIndices.find((x) => x.t.slice(11, 13) === h)).filter(Boolean);
+    const hourlyEntries = data.hourly.time.map((t, i) => ({ t, i }));
+    let selectedHours = [];
+    let currentPosition = -1;
+    if (isToday) {
+      const currentStamp = String(c.time || new Date(Date.now() + 8 * 3600_000).toISOString()).slice(0, 13);
+      const anchor = hourlyEntries.findIndex((item) => item.t.slice(0, 13) >= currentStamp);
+      if (anchor >= 0) {
+        selectedHours = [0, 2, 4, 6, 8, 10, 12, 14]
+          .map((offset) => hourlyEntries[anchor + offset])
+          .filter(Boolean);
+        currentPosition = 0;
+      }
+    }
+    if (!selectedHours.length) {
+      const wantedHours = ["08","10","12","14","16","18","20","22"];
+      selectedHours = wantedHours.map((h) => dayHourIndices.find((x) => x.t.slice(11, 13) === h)).filter(Boolean);
+    }
     if (selectedHours.length) list.innerHTML = selectedHours.map(({ t, i }, n) => {
       const rain = data.hourly.rain[i] ?? 0;
-      return `<div class="hour ${n === 3 ? "is-now" : ""}"><div class="hour-time">${t.slice(11,16)}</div><div class="hour-icon" style="font-size:22px">${iconFor(data.hourly.weatherCode[i])}</div><div class="hour-temp">${data.hourly.temperature[i]}°</div><div class="rain-meter"><i style="width:${rain}%"></i></div><div class="hour-rain">${rain}%</div></div>`;
+      return `<div class="hour ${n === currentPosition ? "is-now" : ""}"><div class="hour-time">${t.slice(11,16)}</div><div class="hour-icon" style="font-size:22px">${iconFor(data.hourly.weatherCode[i])}</div><div class="hour-temp">${data.hourly.temperature[i]}°</div><div class="rain-meter"><i style="width:${rain}%"></i></div><div class="hour-rain">${rain}%</div></div>`;
     }).join("");
     const windStats = $$(".wind-stats .wind-stat strong");
     if (windStats.length >= 2) { windStats[0].textContent = `${c.wind_speed_10m} km/h`; windStats[1].textContent = `${c.wind_gusts_10m} km/h`; }
@@ -794,7 +870,7 @@
       });
       if (existing?.current) {
         cityInput.value = existing.search?.city || existing.city;
-        dateInput.value = getManualShortDate() || todayShanghai();
+        dateInput.value = existing.search?.start || getManualShortDate() || todayShanghai();
         renderShortWeather(existing);
       }
       let lastKnownToday = todayShanghai();
@@ -954,7 +1030,7 @@
     button.type = "button";
     button.innerHTML = "▣ 保存到旅程规划";
     const pill = $(".plan-pill"); if (pill) bar.insertBefore(button, pill); else bar.appendChild(button);
-    const storageKey = `xj-plan-id-${moduleKey}`;
+    const storageKey = planStorageKey;
     let planId = localStorage.getItem(storageKey);
     let savingPlan = false;
     async function readState(key) { try { return (await api(`/api/state/${encodeURIComponent(moduleKey + ":" + key)}`)).value; } catch { return null; } }
@@ -980,9 +1056,10 @@
       savingPlan = true;
       try {
         if (await stopIfDeleted(silent)) return;
+        const existing = planId ? await readRawState(`plan:${planId}`) : null;
         const weather = await readState("weather");
         const geoName = weather?.snapshot?.geo?.name || weather?.snapshot?.city || weather?.city || (moduleKey === "long-trip" ? "成都" : "杭州");
-        const city = geoName.replace(/[省市]$/, "").replace(/^.*?(省|自治区)/, "");
+        const city = cleanCity(weather?.city || weather?.snapshot?.search?.city || geoName || existing?.city || (moduleKey === "long-trip" ? "成都" : "杭州"));
         const days = moduleKey === "long-trip"
           ? Math.max(1, Number(weather?.days || weather?.snapshot?.search?.days || 5))
           : 1;
@@ -990,20 +1067,42 @@
         const endDate = moduleKey === "long-trip"
           ? (weather?.snapshot?.daily?.[days - 1]?.date || weather?.snapshot?.daily?.at(-1)?.date || startDate)
           : startDate;
-        const [checklist, budget, itineraryManual, itineraryPlan] = await Promise.all([readState("checklist"), readState("budget"), readState("itinerary-manual-long"), readState("itinerary-planner")]);
-        const itinerary = itineraryPlan || itineraryManual;
+        const [checklist, budget, itineraryManual, itineraryPlan, itineraryScoped] = await Promise.all([
+          readState("checklist"), readState("budget"), readState("itinerary-manual-long"), readState("itinerary-planner"),
+          planId ? readRawState(`${moduleKey}:itinerary-planner:${planId}`) : Promise.resolve(null)
+        ]);
+        const manualRows = (Array.isArray(existing?.itineraryRows) ? existing.itineraryRows : [])
+          .map((row) => String(row || "").trim())
+          .filter(Boolean);
+        const directItinerary = [itineraryScoped, existing?.itinerary]
+          .find((candidate) => hasUsableItinerary(candidate) && itineraryMatchesCity(candidate, city)) || null;
+        const fallbackItinerary = manualRows.length ? null : [itineraryPlan, itineraryManual]
+          .find((candidate) => hasUsableItinerary(candidate) && itineraryMatchesCity(candidate, city)) || null;
+        const itinerary = directItinerary || fallbackItinerary;
+        const generatedRows = itineraryRowsFromState(itinerary);
+        const itineraryRows = generatedRows.length ? generatedRows : manualRows;
+        const hasItinerary = Boolean(itinerary || itineraryRows.length);
         const features = ["天气", "穿搭"];
-        if (itinerary) features.push("行程");
+        if (hasItinerary) features.push("行程");
         if (weather) features.push("交通");
         if (budget) features.push("预算");
         if (checklist) features.push("清单");
         if (!planId) planId = `plan-${Date.now()}`;
+        const existingFeatures = Array.isArray(existing?.features) ? existing.features.filter((item) => item !== "行程") : [];
+        const mergedFeatures = [...new Set([...existingFeatures, ...features])];
+        const sameCity = existing && cleanCity(existing.city || "") === city;
+        const generatedTitle = `${city} · ${moduleKey === "long-trip" ? `${days} 天多日远行` : "一日短途"}`;
+        const { itinerary: _previousItinerary, itineraryRows: _previousRows, ...existingWithoutItinerary } = existing || {};
         const value = {
-          title: `${city} · ${moduleKey === "long-trip" ? `${days} 天多日远行` : "一日短途"}`,
+          ...existingWithoutItinerary,
+          title: existing?.title && sameCity && existing.title !== "新旅程规划" ? existing.title : generatedTitle,
           module: moduleKey, type: moduleKey === "long-trip" ? "long" : "short", city,
-          startDate, endDate, days, people: 1, progress: Math.round(features.length / 7 * 100),
-          features: [...new Set(features)], updatedAt: new Date().toISOString()
+          startDate, endDate, days, people: Number(existing?.people) || 1,
+          progress: Math.round(mergedFeatures.length / 7 * 100),
+          features: mergedFeatures, updatedAt: new Date().toISOString()
         };
+        if (itinerary) value.itinerary = itinerary;
+        if (itineraryRows.length) value.itineraryRows = itineraryRows;
         await api(`/api/state/${encodeURIComponent("plan:" + planId)}`, { method: "PUT", body: JSON.stringify({ value }) });
         localStorage.setItem(storageKey, planId); localStorage.setItem(storageKey + "-meta", JSON.stringify(value));
         if (pill) pill.querySelector("strong").textContent = value.title;
@@ -1025,6 +1124,24 @@
   }
 
   (async function boot() {
+    bootPlanContext = await linkedPlanForBoot();
+    if (bootPlanContext?.city) {
+      const linkedCity = cleanCity(String(bootPlanContext.city).split("·").at(-1).trim());
+      if (linkedCity !== "当前城市") bootCityOverride = linkedCity;
+    }
+    if (bootPlanContext) {
+      const linkedStart = String(bootPlanContext.startDate || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "";
+      if (linkedStart) {
+        bootStartOverride = linkedStart;
+        if (moduleKey === "short-trip") {
+          try {
+            if (linkedStart === todayShanghai()) sessionStorage.removeItem("xj-short-manual-date");
+            else sessionStorage.setItem("xj-short-manual-date", linkedStart);
+          } catch {}
+        }
+      }
+      if (moduleKey === "long-trip") bootDaysOverride = Math.max(1, Number(bootPlanContext.days) || 0);
+    }
     let snapshot = null;
     try { snapshot = await ensureWeatherSnapshot(false); } catch (e) { console.warn("weather snapshot:", e.message); }
     await Promise.all([initWeather(snapshot), initCheckboxes(), initExpenses(), initItinerary(), initTransport(), initPlanSaveButton()]);

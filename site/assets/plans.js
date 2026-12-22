@@ -8,6 +8,80 @@
   }[char]));
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   let thumbSeq = 0;
+  const PLAN_STEPS = ["天气", "穿搭", "行程", "交通", "美食", "清单", "预算"];
+  const todayShanghai = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+  const dateOnly = (value) => {
+    const match = String(value || "").match(/\d{4}-\d{2}-\d{2}/);
+    return match ? match[0] : "";
+  };
+  const cleanCity = (value) => String(value || "")
+    .replace(/^.*?(省|自治区)/, "")
+    .replace(/[省市]$/, "")
+    .trim();
+
+  function planSnapshot(value = {}, module) {
+    const features = [...new Set(Array.isArray(value.features) ? value.features.filter((item) => PLAN_STEPS.includes(item)) : [])];
+    const progress = Array.isArray(value.features)
+      ? Math.round(features.length / PLAN_STEPS.length * 100)
+      : Math.max(0, Math.min(100, Math.round(Number(value.progress) || 0)));
+    const doneSteps = PLAN_STEPS.filter((step) => features.includes(step));
+    const remaining = PLAN_STEPS.filter((step) => !features.includes(step));
+    const start = dateOnly(value.startDate);
+    const end = dateOnly(value.endDate) || start;
+    const today = todayShanghai();
+    const complete = progress >= 100;
+    let state;
+
+    if (value.completed === true) {
+      state = { label: "旅行已完成", tone: "mint", note: "已标记为完成", done: true };
+    } else if (!start) {
+      state = {
+        label: complete ? "待定日期" : "规划中",
+        tone: complete ? "amber" : (module === "short-trip" ? "amber" : "sky"),
+        note: complete ? "内容齐全，还需填写出发日期" : "先确定日期，再继续完善内容",
+        done: false
+      };
+    } else if (start > today) {
+      state = {
+        label: complete ? "规划已完成" : "规划中",
+        tone: complete ? "mint" : (module === "short-trip" ? "amber" : "sky"),
+        note: complete ? "行前准备齐全，等待出发" : `还差${remaining.slice(0, 2).join("与")}`,
+        done: complete
+      };
+    } else if (end < today) {
+      state = value.recordCompleted
+        ? { label: "旅行已完成", tone: "mint", note: "已关联旅行记录", done: true }
+        : {
+            label: "行程已结束",
+            tone: "sky",
+            note: complete ? "规划齐全，可补充旅行记录" : `行程已结束，仍有 ${remaining.length} 项未完善`,
+            done: false
+          };
+    } else {
+      const label = start === end ? "今日出行" : end === today ? "今日返程" : "旅行中";
+      state = {
+        label,
+        tone: "amber",
+        note: complete ? "准备齐全，按计划出发" : `旅途中仍可继续完善：还差${remaining.slice(0, 2).join("与")}`,
+        done: false
+      };
+    }
+    return { features, doneSteps, remaining, progress, start, end, state };
+  }
+
+  function displayPlan(value = {}, module) {
+    const rawTitle = String(value.title || "").trim();
+    const titleCity = rawTitle.includes("·") ? cleanCity(rawTitle.split("·")[0]) : "";
+    const city = cleanCity(value.city) || titleCity || "地点待补充";
+    const titleSuffix = rawTitle.includes("·") ? rawTitle.split("·").slice(1).join("·").trim() : "";
+    const title = rawTitle && !rawTitle.startsWith("·")
+      ? rawTitle
+      : `${city} · ${titleSuffix || (module === "long-trip" ? "多日远行" : "一日短途")}`;
+    const dateText = value.startDate
+      ? `${dateOnly(value.startDate) || value.startDate}${value.endDate && dateOnly(value.endDate) !== dateOnly(value.startDate) ? " 至 " + (dateOnly(value.endDate) || value.endDate) : ""}`
+      : "日期待定";
+    return { title, city, dateText };
+  }
 
   function navigate(url) {
     if (window.__xjNavigate) window.__xjNavigate(url);
@@ -72,13 +146,8 @@
       (filter === "long" && item.module === "long-trip"));
     list.innerHTML = rows.length ? rows.map(({ id, module, value: v, updatedAt }) => {
       const short = module === "short-trip";
-      const done = Math.max(0, Math.min(100, Math.round(v.progress ?? Math.min(100, (v.features?.length || 1) / 7 * 100))));
-      const title = v.title || "未命名旅程";
-      const steps = ["天气", "穿搭", "行程", "交通", "美食", "清单", "预算"];
-      const doneSteps = steps.filter((step) => v.features?.includes(step));
-      const remaining = steps.filter((step) => !v.features?.includes(step));
-      const note = remaining.length ? `还差${remaining.slice(0, 2).join("与")}` : "全部功能已准备";
-      const dateText = `${v.startDate || ""}${v.endDate ? " 至 " + v.endDate : ""}`;
+      const { doneSteps, progress: done, state } = planSnapshot(v, module);
+      const { title, city, dateText } = displayPlan(v, module);
       return `<article class="card ticket-card plan-card ${short ? "short" : "long"}" data-url="/plan-editor.html?module=${module}&id=${encodeURIComponent(id)}">
         <div class="ticket-thumb">
           <div class="thumb-frame">
@@ -89,9 +158,9 @@
         <div class="ticket-main">
           <div class="ticket-title-row">
             <h2>${esc(title)}</h2>
-            <span class="pill ${done >= 80 ? "mint" : short ? "amber" : "sky"}">${done >= 100 ? "已完成" : "进行中"} · ${done}%</span>
+            <span class="pill ${state.tone}">${esc(state.label)} · ${done}%</span>
           </div>
-          <p class="ticket-date">${esc(dateText)} · ${v.people || 1} 人 · ${esc(v.city || "")} · ${short ? "短途一日" : "多日远行"}</p>
+          <p class="ticket-date">${esc(dateText)} · ${v.people || 1} 人 · ${esc(city)} · ${short ? "短途一日" : "多日远行"}</p>
           <div class="ticket-tags">
             <span># ${short ? "短途" : "长途"}</span>
             <span># ${v.days || 1} 天</span>
@@ -103,8 +172,8 @@
           <div class="progress-ring" style="--p:${done}%;"><strong>${done}%</strong></div>
           <div class="progress-copy">
             <span>PLAN COMPLETION</span>
-            <b>${esc(note)}</b>
-            <div class="mini-steps">${steps.slice(0, 4).map((step, index) => `<i class="${index < Math.ceil(doneSteps.length / 7 * 4) ? "done" : ""}"></i>`).join("")}</div>
+            <b>${esc(state.note)}</b>
+            <div class="mini-steps">${PLAN_STEPS.slice(0, 4).map((step, index) => `<i class="${index < Math.ceil(doneSteps.length / PLAN_STEPS.length * 4) ? "done" : ""}"></i>`).join("")}</div>
           </div>
         </div>
         <div class="ticket-stub">
@@ -161,7 +230,7 @@
     });
   });
   document.querySelector(".topbar .btn-primary")?.addEventListener("click", () => {
-    navigate("http://localhost:3101/");
+    navigate("http://localhost:3101/?new=1");
   });
 
   try {

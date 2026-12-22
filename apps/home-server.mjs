@@ -26,9 +26,25 @@ async function allItems(prefix, authHeaders = {}) {
   return results.flat().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
 async function activePlans(authHeaders = {}) {
-  const [plans, deleted] = await Promise.all([allItems("plan:", authHeaders), allItems("plan-deleted:", authHeaders)]);
+  const [plans, deleted, records, shortCity, longCity] = await Promise.all([
+    allItems("plan:", authHeaders),
+    allItems("plan-deleted:", authHeaders),
+    allItems("record:", authHeaders),
+    currentCityForModule("short-trip", authHeaders),
+    currentCityForModule("long-trip", authHeaders)
+  ]);
   const deletedKeys = new Set(deleted.map((item) => `${item.module}:${item.id}`));
-  return plans.filter((item) => !deletedKeys.has(`${item.module}:${item.id}`));
+  const fallbackCities = { "short-trip": shortCity, "long-trip": longCity };
+  return Promise.all(plans
+    .filter((item) => !deletedKeys.has(`${item.module}:${item.id}`))
+    .map(async (item) => {
+      const normalized = normalizePlanValue(item.value, item.module, fallbackCities[item.module]);
+      const value = await decoratePlanItinerary(item.module, normalized, item.id, authHeaders);
+      return {
+        ...item,
+        value: { ...value, recordCompleted: hasCompletedRecord(value, records) }
+      };
+    }));
 }
 async function planTombstone(module, id, authHeaders = {}) {
   const result = await moduleApi(module, `/api/state/${encodeURIComponent(`plan-deleted:${id}`)}`, {}, authHeaders).catch(() => ({ value: null }));
@@ -77,6 +93,138 @@ async function currentCityForModule(module, authHeaders) {
   } catch {
     return "";
   }
+}
+const PLAN_STEPS = ["天气", "穿搭", "行程", "交通", "美食", "清单", "预算"];
+function cleanPlanCity(value) {
+  return String(value || "")
+    .replace(/^.*?(省|自治区)/, "")
+    .replace(/[省市]$/, "")
+    .trim();
+}
+function cityFromPlan(value = {}) {
+  for (const candidate of [value.city, value.cityName, value.destination, value.location]) {
+    const city = cleanPlanCity(candidate);
+    if (city && city !== "未设置" && city !== "未填写地点") return city;
+  }
+  const title = geoText(value.title);
+  if (title.includes("·")) {
+    const prefix = cleanPlanCity(title.split("·")[0]);
+    if (prefix && !/^(新旅程|未命名|一日|多日)/.test(prefix)) return prefix;
+  }
+  return "";
+}
+function planDate(value) {
+  const match = String(value || "").match(/\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : "";
+}
+function normalizePlanValue(value = {}, module = "short-trip", fallbackCity = "") {
+  const city = cityFromPlan(value)
+    || cleanPlanCity(fallbackCity)
+    || (module === "long-trip" ? "成都" : "杭州");
+  const rawTitle = geoText(value.title);
+  const suffix = rawTitle.includes("·")
+    ? rawTitle.split("·").slice(1).join("·").trim()
+    : "";
+  const defaultSuffix = module === "long-trip" ? "多日远行" : "一日短途";
+  const title = !rawTitle || rawTitle.startsWith("·") || rawTitle === "未命名旅程" || rawTitle === "新旅程规划"
+    ? `${city} · ${suffix || defaultSuffix}`
+    : rawTitle;
+  const features = Array.isArray(value.features)
+    ? [...new Set(value.features.filter((item) => PLAN_STEPS.includes(item)))]
+    : [];
+  const storedProgress = Math.max(0, Math.min(100, Math.round(Number(value.progress) || 0)));
+  const progress = Array.isArray(value.features)
+    ? Math.round(features.length / PLAN_STEPS.length * 100)
+    : storedProgress;
+  return {
+    ...value,
+    title,
+    city,
+    features,
+    progress
+  };
+}
+function samePlanCity(left, right) {
+  const clean = (value) => String(value || "").replace(/[·\s]/g, "").replace(/^.*?(省|自治区)/, "").replace(/[省市]$/, "");
+  const a = clean(left), b = clean(right);
+  return Boolean(a && b && (a === b || a.includes(b) || b.includes(a)));
+}
+function hasCompletedRecord(plan, records) {
+  const start = planDate(plan.startDate);
+  return records.some((record) => {
+    const value = record.value || {};
+    const recordStart = planDate(value.startDate) || planDate(value.dateRange);
+    return record.module === plan.module
+      && value.complete === true
+      && samePlanCity(plan.city, value.city)
+      && (!start || !recordStart || start === recordStart);
+  });
+}
+function hasUsableItinerary(value) {
+  const days = value?.plan?.days;
+  if (!Array.isArray(days)) return false;
+  return days.some((day) =>
+    (Array.isArray(day?.items) && day.items.length > 0)
+    || (Array.isArray(day?.rows) && day.rows.some((row) => row?.type === "attraction" || row?.type === "food"))
+  );
+}
+function itineraryRowsFromState(value) {
+  const days = value?.plan?.days;
+  if (!Array.isArray(days) || !days.length) return [];
+  return days.map((day) => {
+    const rowTitles = (Array.isArray(day?.rows) ? day.rows : [])
+      .filter((row) => row && row.type !== "transport" && row.type !== "free")
+      .map((row) => geoText(row.title || row.placeName))
+      .filter(Boolean);
+    if (rowTitles.length) return rowTitles.join(" → ");
+    const names = (Array.isArray(day?.items) ? day.items : [])
+      .map((item) => geoText(item?.name))
+      .filter(Boolean);
+    return names.join(" → ") || "自由活动";
+  });
+}
+async function moduleStateValue(module, key, authHeaders) {
+  try {
+    return (await moduleApi(module, `/api/state/${encodeURIComponent(key)}`, {}, authHeaders)).value || null;
+  } catch {
+    return null;
+  }
+}
+async function planItineraryState(module, id, value, authHeaders) {
+  if (id) {
+    const scoped = await moduleStateValue(module, `${module}:itinerary-planner:${id}`, authHeaders);
+    if (hasUsableItinerary(scoped)) return scoped;
+  }
+  if (hasUsableItinerary(value?.itinerary)) return value.itinerary;
+  if ((Array.isArray(value?.itineraryRows) ? value.itineraryRows : []).some((row) => String(row || "").trim())) return null;
+  const current = await moduleStateValue(module, `${module}:itinerary-planner`, authHeaders);
+  if (hasUsableItinerary(current) && samePlanCity(current.plan?.city || current.city, value?.city)) return current;
+  return null;
+}
+async function decoratePlanItinerary(module, value, id, authHeaders, { allowLookup = true } = {}) {
+  const itinerary = allowLookup
+    ? await planItineraryState(module, id, value, authHeaders)
+    : (hasUsableItinerary(value?.itinerary) ? value.itinerary : null);
+  const generatedRows = itineraryRowsFromState(itinerary);
+  const manualRows = (Array.isArray(value.itineraryRows) ? value.itineraryRows : [])
+    .map((row) => String(row || "").trim())
+    .filter(Boolean);
+  const itineraryRows = generatedRows.length ? generatedRows : manualRows;
+  const hasItinerary = Boolean(itinerary || itineraryRows.length);
+  const features = (Array.isArray(value.features) ? value.features : [])
+    .filter((step) => PLAN_STEPS.includes(step) && step !== "行程");
+  if (hasItinerary) features.push("行程");
+  const progress = Math.round(features.length / PLAN_STEPS.length * 100);
+  const result = { ...value, features, progress };
+  if (itinerary) result.itinerary = itinerary;
+  else delete result.itinerary;
+  if (itineraryRows.length) result.itineraryRows = itineraryRows;
+  else delete result.itineraryRows;
+  return result;
+}
+async function normalizedPlan(module, value, authHeaders = {}) {
+  const fallbackCity = cityFromPlan(value) ? "" : await currentCityForModule(module, authHeaders);
+  return normalizePlanValue(value, module, fallbackCity);
 }
 async function geocodeMemoryPlace(query) {
   const keyword = String(query || "").trim();
@@ -193,7 +341,8 @@ http.createServer(async (req,res)=>{
     if(p==="/api/plans"&&req.method==="POST"){
       const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`plan-${Date.now()}`;
       if(body.id&&await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
-      const value={...body.value,module,updatedAt:new Date().toISOString()};
+      const normalized={...await normalizedPlan(module,body.value,authHeaders),module};
+      const value={...await decoratePlanItinerary(module,normalized,id,authHeaders),updatedAt:new Date().toISOString()};
       await moduleApi(module,`/api/state/${encodeURIComponent(`plan:${id}`)}`,{method:"PUT",body:JSON.stringify({value})},authHeaders);
       return json(res,200,{ok:true,id,module,value});
     }
@@ -203,11 +352,19 @@ http.createServer(async (req,res)=>{
         if(await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
         const d=await moduleApi(module,key,{},authHeaders);
         if(!d.value)return json(res,404,{ok:false,id,module,value:null,error:"未找到这条旅程规划"});
-        return json(res,200,{ok:true,id,module,value:d.value,updatedAt:d.updatedAt});
+        const normalized={...await normalizedPlan(module,d.value,authHeaders),module};
+        const value=await decoratePlanItinerary(module,normalized,id,authHeaders);
+        return json(res,200,{ok:true,id,module,value,updatedAt:d.updatedAt});
       }
       if(req.method==="PUT"){
         if(await planTombstone(module,id,authHeaders))return json(res,410,{ok:false,deleted:true,id,module,error:"该规划已删除"});
-        const body=await readBody(req),value={...body.value,module,updatedAt:new Date().toISOString()};
+        const [body,current]=await Promise.all([readBody(req),moduleApi(module,key,{},authHeaders)]);
+        const currentValue=current.value||{};
+        const fixedCity=cityFromPlan(currentValue)||cityFromPlan(body.value||{});
+        const candidate={...(body.value||{}),...(fixedCity?{city:fixedCity}:{}),...(currentValue.title?{title:currentValue.title}:{})};
+        const normalized={...await normalizedPlan(module,candidate,authHeaders),module};
+        const manualEdit=body.value&&!Object.prototype.hasOwnProperty.call(body.value,"itinerary")&&Array.isArray(body.value.itineraryRows);
+        const value={...await decoratePlanItinerary(module,normalized,id,authHeaders,{allowLookup:!manualEdit}),updatedAt:new Date().toISOString()};
         const d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})},authHeaders);
         return json(res,200,{ok:true,...d,value});
       }

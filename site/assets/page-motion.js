@@ -119,7 +119,7 @@
 
   function entryTarget(value) {
     const urls = publicUrls();
-    if (value === "start") return `${urls.short}/`;
+    if (value === "start") return `${urls.short}/?new=1`;
     if (value === "plan") return `${urls.home}/plans.html`;
     if (value === "record") return `${urls.home}/records.html`;
     if (value === "memory") return `${urls.home}/memories.html`;
