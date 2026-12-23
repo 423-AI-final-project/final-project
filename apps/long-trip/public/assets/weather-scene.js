@@ -22,6 +22,8 @@
     <div class="xj-cloud xj-cloud-e"></div>
     <div class="xj-cloud xj-cloud-f"></div>
     <div class="xj-cloud xj-cloud-g"></div>
+    <div class="xj-cloud xj-cloud-h"></div>
+    <div class="xj-cloud xj-cloud-i"></div>
     <div class="xj-sunny-motes"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="xj-rain-layer"></div>
     <div class="xj-snow-layer"></div>

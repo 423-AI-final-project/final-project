@@ -22,6 +22,8 @@
     <div class="xj-cloud xj-cloud-e"></div>
     <div class="xj-cloud xj-cloud-f"></div>
     <div class="xj-cloud xj-cloud-g"></div>
+    <div class="xj-cloud xj-cloud-h"></div>
+    <div class="xj-cloud xj-cloud-i"></div>
     <div class="xj-sunny-motes"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="xj-rain-layer"></div>
     <div class="xj-snow-layer"></div>
@@ -47,11 +49,12 @@
     const rain = Number(rainValue) || 0;
     const wind = Number(windValue) || 0;
     if (!Number.isFinite(code)) return "sunny";
-    if ([95, 96, 99, 65, 67, 82].includes(code)) return "storm";
-    if ([63, 66, 81].includes(code)) return "mid";
-    if ([56, 57].includes(code)) return "sleet";
-    if ([51, 53, 55, 61, 80].includes(code)) return rain >= 72 ? "mid" : "light";
+    if ([95, 96, 99].includes(code)) return "storm";
+    if ([56, 57, 66, 67].includes(code)) return "sleet";
     if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+    if ([65, 82].includes(code)) return "storm";
+    if ([53, 55, 63, 81].includes(code)) return "mid";
+    if ([51, 61, 80].includes(code)) return rain >= 72 ? "mid" : "light";
     if ([45, 48].includes(code)) return "fog";
     if (code === 3) return wind >= 24 ? "windy" : "overcast";
     if ([1, 2].includes(code)) return wind >= 24 ? "windy" : "partly";
@@ -91,28 +94,50 @@
     }
   }
 
+  const SNOWFLAKE_SVG = `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.2v19.6M4.4 6.6l15.2 10.8M19.6 6.6 4.4 17.4"/>
+        <path d="M9.3 4.5 12 6.6l2.7-2.1M9.3 19.5 12 17.4l2.7 2.1"/>
+        <path d="m5.4 10.4.4-3.2 3 .9M18.6 13.6l-.4 3.2-3-.9M5.4 13.6l.4 3.2 3-.9M18.6 10.4l-.4-3.2-3 .9"/>
+      </g>
+    </svg>`;
+
   function buildSnow(count) {
     snowLayer.innerHTML = "";
     for (let i = 0; i < count; i++) {
       const flake = document.createElement("span");
       flake.className = "xj-flake";
+      flake.innerHTML = SNOWFLAKE_SVG;
       flake.style.setProperty("--x", `${Math.random() * 102}%`);
-      flake.style.setProperty("--size", `${3 + Math.random() * 4}px`);
-      flake.style.setProperty("--dur", `${5 + Math.random() * 5}s`);
-      flake.style.setProperty("--delay", `${-Math.random() * 7}s`);
-      flake.style.setProperty("--op", `${.45 + Math.random() * .45}`);
-      flake.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
+      flake.style.setProperty("--size", `${12 + Math.random() * 9}px`);
+      flake.style.setProperty("--dur", `${5.5 + Math.random() * 5}s`);
+      flake.style.setProperty("--delay", `${-Math.random() * 8}s`);
+      flake.style.setProperty("--op", `${.72 + Math.random() * .26}`);
+      flake.style.setProperty("--drift", `${-90 + Math.random() * 180}px`);
+      flake.style.setProperty("--spin", `${6 + Math.random() * 6}s`);
       snowLayer.appendChild(flake);
     }
   }
 
   function applyWeather(data) {
     const active = data.activeDay || data.daily?.[0] || {};
-    const code = active.weatherCode ?? data.current?.weather_code ?? data.current?.weatherCode;
+    const currentTime = String(data.current?.time || "").slice(0, 10);
+    const activeDate = String(active.date || "").slice(0, 10);
+    const isCurrentDay = Boolean(currentTime && (!activeDate || currentTime === activeDate));
+    const realtimeCode = data.current?.weather_code ?? data.current?.weatherCode;
+    const code = isCurrentDay && Number.isFinite(Number(realtimeCode))
+      ? realtimeCode
+      : (active.weatherCode ?? realtimeCode);
     const rain = active.rain ?? data.daily?.[0]?.rain ?? data.current?.precipitation_probability ?? 0;
-    const wind = active.windSpeed ?? active.wind_speed_10m ?? data.current?.wind_speed_10m ?? data.current?.windSpeed ?? data.daily?.[0]?.wind_speed_10m_max ?? 0;
+    const wind = isCurrentDay
+      ? (data.current?.wind_speed_10m ?? data.current?.windSpeed ?? active.windSpeed ?? active.wind_speed_10m ?? 0)
+      : (active.windSpeed ?? active.wind_speed_10m ?? data.current?.wind_speed_10m ?? data.current?.windSpeed ?? 0);
     const state = weatherState(code, rain, wind);
     overlay.dataset.weather = state;
+    overlay.dataset.weatherCode = Number.isFinite(Number(code)) ? String(Number(code)) : "";
+    overlay.dataset.weatherDate = activeDate || currentTime;
+    overlay.dataset.weatherSource = isCurrentDay ? "realtime" : "forecast";
     const item = config[state] || config.sunny;
     buildRain(item.drops, state);
     buildSnow(item.flakes);
@@ -130,6 +155,7 @@
   });
 
   window.__xjWeatherSceneUpdate = applyWeather;
+  window.__xjWeatherSceneState = weatherState;
 
   setTimeout(async () => {
     if (receivedWeather) return;
