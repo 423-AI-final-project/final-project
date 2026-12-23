@@ -47,11 +47,12 @@
     const rain = Number(rainValue) || 0;
     const wind = Number(windValue) || 0;
     if (!Number.isFinite(code)) return "sunny";
-    if ([95, 96, 99, 65, 67, 82].includes(code)) return "storm";
-    if ([63, 66, 81].includes(code)) return "mid";
-    if ([56, 57].includes(code)) return "sleet";
-    if ([51, 53, 55, 61, 80].includes(code)) return rain >= 72 ? "mid" : "light";
+    if ([95, 96, 99].includes(code)) return "storm";
+    if ([56, 57, 66, 67].includes(code)) return "sleet";
     if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+    if ([65, 82].includes(code)) return "storm";
+    if ([53, 55, 63, 81].includes(code)) return "mid";
+    if ([51, 61, 80].includes(code)) return rain >= 72 ? "mid" : "light";
     if ([45, 48].includes(code)) return "fog";
     if (code === 3) return wind >= 24 ? "windy" : "overcast";
     if ([1, 2].includes(code)) return wind >= 24 ? "windy" : "partly";
@@ -119,11 +120,22 @@
 
   function applyWeather(data) {
     const active = data.activeDay || data.daily?.[0] || {};
-    const code = active.weatherCode ?? data.current?.weather_code ?? data.current?.weatherCode;
+    const currentTime = String(data.current?.time || "").slice(0, 10);
+    const activeDate = String(active.date || "").slice(0, 10);
+    const isCurrentDay = Boolean(currentTime && (!activeDate || currentTime === activeDate));
+    const realtimeCode = data.current?.weather_code ?? data.current?.weatherCode;
+    const code = isCurrentDay && Number.isFinite(Number(realtimeCode))
+      ? realtimeCode
+      : (active.weatherCode ?? realtimeCode);
     const rain = active.rain ?? data.daily?.[0]?.rain ?? data.current?.precipitation_probability ?? 0;
-    const wind = active.windSpeed ?? active.wind_speed_10m ?? data.current?.wind_speed_10m ?? data.current?.windSpeed ?? data.daily?.[0]?.wind_speed_10m_max ?? 0;
+    const wind = isCurrentDay
+      ? (data.current?.wind_speed_10m ?? data.current?.windSpeed ?? active.windSpeed ?? active.wind_speed_10m ?? 0)
+      : (active.windSpeed ?? active.wind_speed_10m ?? data.current?.wind_speed_10m ?? data.current?.windSpeed ?? 0);
     const state = weatherState(code, rain, wind);
     overlay.dataset.weather = state;
+    overlay.dataset.weatherCode = Number.isFinite(Number(code)) ? String(Number(code)) : "";
+    overlay.dataset.weatherDate = activeDate || currentTime;
+    overlay.dataset.weatherSource = isCurrentDay ? "realtime" : "forecast";
     const item = config[state] || config.sunny;
     buildRain(item.drops, state);
     buildSnow(item.flakes);
@@ -141,6 +153,7 @@
   });
 
   window.__xjWeatherSceneUpdate = applyWeather;
+  window.__xjWeatherSceneState = weatherState;
 
   setTimeout(async () => {
     if (receivedWeather) return;

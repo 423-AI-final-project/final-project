@@ -711,7 +711,7 @@
     const sameShortDate = moduleKey !== "short-trip" || savedStart === params.start;
     const savedCity = cleanCity(saved?.city || saved?.snapshot?.search?.city || saved?.snapshot?.geo?.name || "");
     const sameContextCity = !requiredCity || savedCity === cleanCity(requiredCity);
-    if (!force && saved?.snapshot?.current && age < 10 * 60_000 && sameShortDate && sameContextCity) {
+    if (!force && saved?.snapshot?.current && age < 3 * 60_000 && sameShortDate && sameContextCity) {
       bootCityOverride = "";
       bootStartOverride = "";
       bootDaysOverride = 0;
@@ -731,12 +731,14 @@
     const selectedDate = data.search?.start || d.date;
     const today = todayShanghai();
     const isToday = selectedDate === today;
+    const realtimeCode = Number(c.weather_code);
+    const conditionCode = isToday && Number.isFinite(realtimeCode) ? realtimeCode : d.weatherCode;
     const avg = Math.round((((d.max + d.min) / 2) + Number.EPSILON) * 10) / 10;
-    $(".page-title h1").textContent = `${data.geo.name} · ${isToday ? `今天 ${selectedDate}` : selectedDate} 约 ${avg}°C 的${weatherText(d.weatherCode)}`;
+    $(".page-title h1").textContent = `${data.geo.name} · ${isToday ? `今天 ${selectedDate}` : selectedDate} 约 ${avg}°C 的${weatherText(conditionCode)}`;
     $(".page-title p").textContent = `${data.source} · ${isToday ? "今天" : "所选日期"} ${selectedDate} · 天气数据更新于 ${c.time}`;
     $(".location-name").innerHTML = `<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 16.2C9 16.2 14 11.7 14 7.2C14 4.3 11.8 2.1 9 2.1C6.2 2.1 4 4.3 4 7.2C4 11.7 9 16.2 9 16.2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7.1" r="1.7" fill="currentColor"/></svg>${esc(data.geo.name)}<span class="pill mint"><i></i>${isToday ? "今天实时天气" : "所选日期预报"}</span>`;
     $(".updated-time").textContent = isToday ? `今天 · ${selectedDate}` : selectedDate;
-    $(".condition").textContent = weatherText(d.weatherCode); $(".temp-big").textContent = avg;
+    $(".condition").textContent = weatherText(conditionCode); $(".temp-big").textContent = avg;
     $$(".temp-meta").forEach((el) => { el.innerHTML = `<span>平均 <strong>${avg}°</strong></span><span>最高 <strong>${d.max}°</strong></span><span>最低 <strong>${d.min}°</strong></span>`; });
     const dayHourIndices = data.hourly.time.map((t, i) => ({ t, i })).filter((x) => x.t.startsWith(d.date));
     const midday = dayHourIndices.find((x) => x.t.includes("T14:00")) || dayHourIndices[Math.floor(dayHourIndices.length / 2)] || { i: 0 };
@@ -787,7 +789,7 @@
       const date = new Date(day.date + "T12:00:00+08:00");
       return `<div class="forecast-day ${i === 0 ? "is-today" : ""}"><div class="forecast-date"><strong>${i === 0 ? (isToday ? "今天" : "所选日") : i === 1 ? "后一天" : WEEK[date.getDay()]}</strong><span>${day.date.slice(5).replace("-","/")} · ${WEEK[date.getDay()]}</span></div><div class="forecast-middle"><div class="forecast-icon" style="font-size:27px">${iconFor(day.weatherCode)}</div><div class="forecast-temp"><strong>${day.max}°</strong><span>${day.min}°</span></div></div><div class="forecast-rain"><span>${weatherText(day.weatherCode)}</span><span>降水 ${day.rain}%</span></div></div>`;
     }).join("");
-    $(".advice-strip p").innerHTML = `<strong>${esc(data.geo.name)} ${selectedDate} 提示：</strong>${weatherText(d.weatherCode)}，平均 ${avg}°C（最高 ${d.max}° / 最低 ${d.min}°），降水概率 ${d.rain}%。${d.rain >= 50 ? "优先室内点位并带伞。" : "适合按原计划步行。"}`;
+    $(".advice-strip p").innerHTML = `<strong>${esc(data.geo.name)} ${selectedDate} 提示：</strong>${weatherText(conditionCode)}，平均 ${avg}°C（最高 ${d.max}° / 最低 ${d.min}°），降水概率 ${d.rain}%。${d.rain >= 50 ? "优先室内点位并带伞。" : "适合按原计划步行。"}`;
     const adviceLabel = $(".advice-label"); if (adviceLabel) adviceLabel.textContent = isToday ? "今天的一日提示" : `${selectedDate} 一日提示`;
     const source = $(".weather-source");
     if (source) source.innerHTML = `天气数据：${esc(data.source)} · ${selectedDate} ${String(c.time || "").slice(11, 16)}<br>AQI 为美国 AQI 数值；空气质量、风力和预报均为接口返回结果`;
@@ -801,10 +803,13 @@
       const form = $("#trip-search");
       function applyDay(data, index) {
         const d = data.daily[index]; if (!d) return;
+        const realtimeCode = Number(data.current?.weather_code);
+        const isCurrentDay = d.date === todayShanghai() || d.date === String(data.current?.time || "").slice(0, 10);
+        const conditionCode = isCurrentDay && Number.isFinite(realtimeCode) ? realtimeCode : d.weatherCode;
         $("#hero-day-label").textContent = `Day ${index + 1} · ${d.date}`;
-        $("#hero-theme").textContent = `${weatherText(d.weatherCode)}，最高 ${d.max}°C / 最低 ${d.min}°C`;
+        $("#hero-theme").textContent = `${weatherText(conditionCode)}，最高 ${d.max}°C / 最低 ${d.min}°C`;
         $("#hero-note").textContent = `降水概率 ${d.rain}% · 建议根据早晚温差分层穿衣`;
-        $("#hero-condition").textContent = weatherText(d.weatherCode); $("#hero-high").textContent = d.max;
+        $("#hero-condition").textContent = weatherText(conditionCode); $("#hero-high").textContent = d.max;
         $("#hero-low").textContent = fmtTemp(d.min); $("#hero-diff").textContent = `${(d.max - d.min).toFixed(1)}°`;
         $("#hero-sunrise").textContent = d.sunrise.slice(11, 16); $("#hero-sunset").textContent = d.sunset.slice(11, 16);
         $("#hero-rain").textContent = `${d.rain}%`; $("#hero-uv").textContent = `${d.uv} · ${d.uv >= 3 ? "中等" : "较弱"}`;
@@ -1155,7 +1160,7 @@
       } catch (e) { console.warn("live refresh:", e.message); }
     }
     window.__xjRefreshAll = refreshAll;
-    setInterval(refreshAll, 10 * 60_000);
+    setInterval(refreshAll, 5 * 60_000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshAll(); });
     // Subtle live status chip shared by every page.
     const pill = document.createElement("span"); pill.className = "pill mint"; pill.id = "live-status";
