@@ -80,6 +80,17 @@ async function restoreRecordFromTrash(module,id,authHeaders={}){
 const coords = { "三亚": [109.51,18.25], "海南": [109.51,18.25], "成都": [104.07,30.57], "四川": [104.07,30.57], "苏州": [120.58,31.30], "江苏": [120.58,31.30], "西安": [108.94,34.34], "陕西": [108.94,34.34], "杭州": [120.15,30.27], "浙江": [120.15,30.27], "上海": [121.47,31.23], "厦门": [118.09,24.48], "福建": [118.09,24.48], "北京": [116.40,39.90] };
 const memoryCoordCache = new Map();
 function geoText(value) { return Array.isArray(value) ? "" : String(value || "").trim(); }
+function normalizedRecordValue(value = {}) {
+  const city = geoText(value.city);
+  if (!city || value.citySource === "manual") return { ...value, city };
+  const days = Array.isArray(value.dayItems) ? value.dayItems : [];
+  const hasContent = Boolean(
+    value.thoughts || value.feelings || value.photos?.length || value.places?.length || value.activities?.length || value.expenses?.length
+    || days.some((day) => day?.thoughts || day?.feelings || day?.photos?.length || day?.places?.length || day?.activities?.length || day?.expenses?.length)
+  );
+  const defaultTitle = !value.title || value.title === "新的旅行记录" || value.title === "未命名旅行";
+  return defaultTitle && !hasContent ? { ...value, city: "", citySource: "" } : { ...value, city };
+}
 async function currentCityForModule(module, authHeaders) {
   try {
     const data = await moduleApi(module, `/api/state/${encodeURIComponent(`${module}:weather`)}`, {}, authHeaders);
@@ -287,7 +298,7 @@ async function memoryCoordinate(v, places, city, title, fallbackCity = "") {
   return null;
 }
 async function recordMemory(item, fallbackCity = "") {
-  const v = item.value || {}, title = v.title || "未命名旅行", day = v.dayItems?.[0] || v.days?.[0] || {};
+  const v = normalizedRecordValue(item.value || {}), title = v.title || "未命名旅行", day = v.dayItems?.[0] || v.days?.[0] || {};
   const dayItems = Array.isArray(v.dayItems) ? v.dayItems : [];
   const photos = [...new Set([...(Array.isArray(v.photos) ? v.photos : []), ...dayItems.flatMap((entry) => Array.isArray(entry.photos) ? entry.photos : [])])].filter(Boolean);
   const places = [...new Set([...(Array.isArray(v.places) ? v.places : []), ...dayItems.flatMap((entry) => Array.isArray(entry.places) ? entry.places : [])])].filter(Boolean);
@@ -372,15 +383,27 @@ http.createServer(async (req,res)=>{
     }
     if(p==="/api/records"&&req.method==="GET"){
       const rows=await allItems("record:",authHeaders);
-      const contexts={};
-      await Promise.all([...new Set(rows.map(item=>item.module))].map(async module=>{contexts[module]=await currentCityForModule(module,authHeaders);}));
-      return json(res,200,{ok:true,items:rows.map(item=>item.value?.city?item:{...item,value:{...item.value,city:contexts[item.module]||""}})});
+      return json(res,200,{ok:true,items:rows.map((item)=>({...item,value:normalizedRecordValue(item.value||{})}))});
     }
-    if(p==="/api/records"&&req.method==="POST"){const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`record-${Date.now()}`,fallbackCity=body.value?.city?"":await currentCityForModule(module,authHeaders),value={...body.value,city:body.value?.city||fallbackCity,module,updatedAt:new Date().toISOString()};await moduleApi(module,`/api/state/record:${id}`,{method:"PUT",body:JSON.stringify({value})},authHeaders);return json(res,200,{ok:true,id,module,value});}
+    if(p==="/api/records"&&req.method==="POST"){
+      const body=await readBody(req),module=body.module==="long-trip"?"long-trip":"short-trip",id=body.id||`record-${Date.now()}`;
+      const city=geoText(body.value?.city);
+      const value={...normalizedRecordValue({...body.value,city}),module,updatedAt:new Date().toISOString()};
+      await moduleApi(module,`/api/state/${encodeURIComponent(`record:${id}`)}`,{method:"PUT",body:JSON.stringify({value})},authHeaders);
+      return json(res,200,{ok:true,id,module,value});
+    }
     if(/^\/api\/records\/(short-trip|long-trip)\/[^/]+$/.test(p)){
       const[, , ,module,encodedId]=p.split("/"),id=decodeURIComponent(encodedId),key=`/api/state/${encodeURIComponent(`record:${id}`)}`;
-      if(req.method==="GET"){const d=await moduleApi(module,key,{},authHeaders);const value=d.value&&!d.value.city?{...d.value,city:await currentCityForModule(module,authHeaders)}:d.value;return json(res,200,{ok:true,id,module,value,updatedAt:d.updatedAt});}
-      if(req.method==="PUT"){const body=await readBody(req),fallbackCity=body.value?.city?"":await currentCityForModule(module,authHeaders),value={...body.value,city:body.value?.city||fallbackCity,module,updatedAt:new Date().toISOString()},d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})},authHeaders);return json(res,200,{ok:true,...d,value});}
+      if(req.method==="GET"){
+        const d=await moduleApi(module,key,{},authHeaders);
+        return json(res,200,{ok:true,id,module,value:d.value?normalizedRecordValue(d.value):d.value,updatedAt:d.updatedAt});
+      }
+      if(req.method==="PUT"){
+        const body=await readBody(req),city=geoText(body.value?.city);
+        const value={...normalizedRecordValue({...body.value,city}),module,updatedAt:new Date().toISOString()};
+        const d=await moduleApi(module,key,{method:"PUT",body:JSON.stringify({value})},authHeaders);
+        return json(res,200,{ok:true,...d,value});
+      }
       if(req.method==="DELETE")return json(res,200,await moveRecordToTrash(module,id,authHeaders));
     }
     if(p==="/api/records-trash"&&req.method==="GET")return json(res,200,{ok:true,items:await allItems("trash-record:",authHeaders)});
@@ -399,9 +422,8 @@ http.createServer(async (req,res)=>{
       return json(res,201,{...uploaded,url:`${module==="long-trip"?PUBLIC.long:PUBLIC.short}${uploaded.url}`,module});
     }
     if(p==="/api/memories"){
-      const rows=await allItems("record:",authHeaders),contexts={};
-      await Promise.all([...new Set(rows.map(item=>item.module))].map(async module=>{contexts[module]=await currentCityForModule(module,authHeaders);}));
-      return json(res,200,{ok:true,items:await Promise.all(rows.map(item=>recordMemory(item,contexts[item.module])))});
+      const rows=await allItems("record:",authHeaders);
+      return json(res,200,{ok:true,items:await Promise.all(rows.map(item=>recordMemory(item)))});
     }
     const target=path.join(SITE,p==="/"?"index.html":decodeURIComponent(p.slice(1)));
     if(!target.startsWith(SITE))return json(res,403,{error:"forbidden"});

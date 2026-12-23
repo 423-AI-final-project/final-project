@@ -60,7 +60,7 @@
       const totalSpend = totalAmount > 0 ? `¥${totalAmount.toFixed(2)}` : (v.totalSpend || v.totalCost || "¥0.00");
       const cover = photos[0];
       const title = v.title || "未命名旅行";
-      const city = v.city || places[0] || "未填写地点";
+      const city = v.city || "未填写地点";
       const thoughts = v.thoughts || v.feelings || dayItems.map((day) => day.thoughts || day.feelings).filter(Boolean).at(-1) || "还没有写下感受";
       const mood = v.mood || dayItems.map((day) => day.mood).filter(Boolean).at(-1) || "😊 开心";
       return `<article class="card record-card ${long ? "long" : ""}" data-url="/record-editor.html?module=${module}&id=${encodeURIComponent(id)}">
