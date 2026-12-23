@@ -82,14 +82,25 @@ const memoryCoordCache = new Map();
 function geoText(value) { return Array.isArray(value) ? "" : String(value || "").trim(); }
 function normalizedRecordValue(value = {}) {
   const city = geoText(value.city);
-  if (!city || value.citySource === "manual") return { ...value, city };
   const days = Array.isArray(value.dayItems) ? value.dayItems : [];
   const hasContent = Boolean(
     value.thoughts || value.feelings || value.photos?.length || value.places?.length || value.activities?.length || value.expenses?.length
     || days.some((day) => day?.thoughts || day?.feelings || day?.photos?.length || day?.places?.length || day?.activities?.length || day?.expenses?.length)
   );
   const defaultTitle = !value.title || value.title === "新的旅行记录" || value.title === "未命名旅行";
-  return defaultTitle && !hasContent ? { ...value, city: "", citySource: "" } : { ...value, city };
+  const effectiveCity = city && value.citySource !== "manual" && defaultTitle && !hasContent ? "" : city;
+  const explicitPlaces = [...new Set([
+    ...(Array.isArray(value.places) ? value.places : []),
+    ...days.flatMap((day) => Array.isArray(day?.places) ? day.places : [])
+  ].map(geoText).filter(Boolean))];
+  const visitedPlaces = explicitPlaces.length ? explicitPlaces : (effectiveCity ? [effectiveCity] : []);
+  return {
+    ...value,
+    title: effectiveCity && defaultTitle ? `${effectiveCity} · 旅行记录` : value.title,
+    city: effectiveCity,
+    citySource: effectiveCity ? value.citySource : "",
+    visitedPlaces
+  };
 }
 async function currentCityForModule(module, authHeaders) {
   try {
@@ -301,7 +312,7 @@ async function recordMemory(item, fallbackCity = "") {
   const v = normalizedRecordValue(item.value || {}), title = v.title || "未命名旅行", day = v.dayItems?.[0] || v.days?.[0] || {};
   const dayItems = Array.isArray(v.dayItems) ? v.dayItems : [];
   const photos = [...new Set([...(Array.isArray(v.photos) ? v.photos : []), ...dayItems.flatMap((entry) => Array.isArray(entry.photos) ? entry.photos : [])])].filter(Boolean);
-  const places = [...new Set([...(Array.isArray(v.places) ? v.places : []), ...dayItems.flatMap((entry) => Array.isArray(entry.places) ? entry.places : [])])].filter(Boolean);
+  const places = [...new Set([...(Array.isArray(v.places) ? v.places : []), ...(Array.isArray(v.visitedPlaces) ? v.visitedPlaces : []), ...dayItems.flatMap((entry) => Array.isArray(entry.places) ? entry.places : [])])].filter(Boolean);
   const city = geoText(v.city) || places[0] || geoText(fallbackCity) || "未填写地点";
   const point = await memoryCoordinate(v, places, city, title, fallbackCity);
   return { id:item.id, module:item.module, name:title, city, coord:point, date:v.dateRange || v.startDate || day.date || "", mood:v.mood || day.mood || "😊 开心", quote:v.thoughts || v.feelings || day.thoughts || day.feelings || "这一段旅程还没有写下感受。", places, photos, count:`${photos.length || v.photoCount || 0} 张照片`, spend:`旅行消费 ${v.totalSpend || v.totalCost || "¥0.00"}` };

@@ -50,6 +50,7 @@
       ])].filter(Boolean);
       const places = [...new Set([
         ...(Array.isArray(v.places) ? v.places : []),
+        ...(Array.isArray(v.visitedPlaces) ? v.visitedPlaces : []),
         ...dayItems.flatMap((day) => Array.isArray(day.places) ? day.places : [])
       ])].filter(Boolean);
       const expenses = [
@@ -60,13 +61,19 @@
       const totalSpend = totalAmount > 0 ? `¥${totalAmount.toFixed(2)}` : (v.totalSpend || v.totalCost || "¥0.00");
       const cover = photos[0];
       const title = v.title || "未命名旅行";
-      const city = v.city || "未填写地点";
+      const city = String(v.city || "").trim();
+      const cityLabel = city || "未填写旅行地点";
+      const detailedPlaces = places.filter((place) => place !== city);
+      const placeCount = places.length || (city ? 1 : 0);
+      const locationSummary = detailedPlaces.length
+        ? `${city ? `${city} · ` : ""}${detailedPlaces.slice(0, 3).join("、")}`
+        : cityLabel;
       const thoughts = v.thoughts || v.feelings || dayItems.map((day) => day.thoughts || day.feelings).filter(Boolean).at(-1) || "还没有写下感受";
       const mood = v.mood || dayItems.map((day) => day.mood).filter(Boolean).at(-1) || "😊 开心";
       return `<article class="card record-card ${long ? "long" : ""}" data-url="/record-editor.html?module=${module}&id=${encodeURIComponent(id)}">
         <div class="record-cover">${cover ? `<img src="${cover}" alt="${esc(title)}">` : '<svg viewBox="0 0 220 180"><rect width="220" height="180" fill="#bdeafa"/><path d="M0 130L80 70L140 115L220 55V180H0Z" fill="#42b9a0"/></svg>'}<span>${long ? `${v.days || 1} DAYS` : "DAY 1"} · 封面</span></div>
-        <div class="record-main"><div class="record-title-row"><h2 class="record-title">${esc(title)}</h2><span class="pill amber">${long ? "长途" : "短途"} · ${v.days || 1} 天</span><span class="pill mint">${v.complete ? "已完成记录" : "持续记录中"}</span></div><p class="record-desc">${esc(v.dateRange || v.startDate || "")} · ${esc(city)} · ${places.length ? esc(places.slice(0, 3).join("、")) : "尚未填写地点"} · ${photos.length} 张照片</p><div class="record-tags"><span># ${esc(city)}</span><span># 可继续编辑</span></div><p class="record-feelings">“${esc(thoughts.slice(0, 46))}”</p></div>
-        <div class="record-stats"><div class="stat"><span>去过地点</span><b>${places.length} 个</b></div><div class="stat"><span>照片</span><b>${photos.length} 张</b></div><div class="stat"><span>${long ? "整趟消费" : "当天消费"}</span><b>${esc(totalSpend)}</b></div><div class="mood-badge">${esc(mood)}</div></div>
+        <div class="record-main"><div class="record-title-row"><h2 class="record-title">${esc(title)}</h2><span class="pill amber">${long ? "长途" : "短途"} · ${v.days || 1} 天</span><span class="pill mint">${v.complete ? "已完成记录" : "持续记录中"}</span></div><p class="record-desc">${esc(v.dateRange || v.startDate || "")} · ${esc(locationSummary)} · ${photos.length} 张照片</p><div class="record-tags"><span># ${esc(cityLabel)}</span><span># 可继续编辑</span></div><p class="record-feelings">“${esc(thoughts.slice(0, 46))}”</p></div>
+        <div class="record-stats"><div class="stat"><span>去过地点</span><b>${placeCount} 个</b></div><div class="stat"><span>照片</span><b>${photos.length} 张</b></div><div class="stat"><span>${long ? "整趟消费" : "当天消费"}</span><b>${esc(totalSpend)}</b></div><div class="mood-badge">${esc(mood)}</div></div>
         <div class="record-side"><span>最后编辑</span><b>${new Date(updatedAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</b><button class="open-record" type="button">打开记录 →</button></div>
         <button class="delete-record" type="button" title="删除记录" aria-label="删除${esc(title)}" data-delete-id="${esc(id)}" data-delete-module="${module}" data-delete-title="${esc(title)}">×</button>
       </article>`;
@@ -104,7 +111,7 @@
       const deletedAt = v.deletedAt ? new Date(v.deletedAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : new Date(updatedAt).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
       return `<article class="trash-item">
         <span class="trash-icon">🗑</span>
-        <div class="trash-copy"><h3>${esc(v.title || "未命名旅行")}</h3><p>${long ? "长途" : "短途"} · ${esc(v.city || "")} · 删除于 ${esc(deletedAt)}</p></div>
+        <div class="trash-copy"><h3>${esc(v.title || "未命名旅行")}</h3><p>${long ? "长途" : "短途"} · ${esc(v.city || "未填写旅行地点")} · 删除于 ${esc(deletedAt)}</p></div>
         <button class="restore-record" type="button" data-restore-id="${esc(id)}" data-restore-module="${module}" data-restore-title="${esc(v.title || "未命名旅行")}">恢复</button>
       </article>`;
     }).join("") : `<div class="trash-empty"><strong>垃圾桶是空的</strong><span>被删除的旅行记录会暂时保留在这里。</span></div>`;
